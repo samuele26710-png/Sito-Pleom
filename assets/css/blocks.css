@@ -42,6 +42,12 @@
   view-timeline: --block block;
 }
 
+/* l'ultimo resta pieno mentre arriva il footer */
+.block:last-child {
+  --fade-out-start: 99%;
+  --fade-out-end: 100%;
+}
+
 .block-content {
   min-width: 0;
   display: grid;
