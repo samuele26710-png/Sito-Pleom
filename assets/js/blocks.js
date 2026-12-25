@@ -1,24 +1,108 @@
-/* Nuova home: navbar, etichette degli oggetti, tecnologie, dissolvenza. */
+/* Nuova home: blocchi in dissolvenza, oggetti dell'hero, tecnologie. */
 (function () {
   "use strict";
 
-  /* ---------- Navbar: si ritira scendendo, torna risalendo ---------- */
-  var body = document.body;
-  var nav = document.querySelector(".nav-wrap");
-  var lastY = window.scrollY;
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function updateNav() {
-    var y = Math.max(0, window.scrollY);
-    if (y < window.innerHeight * 0.3 || body.classList.contains("menu-open")) body.classList.remove("nav-hidden");
-    else if (y > lastY + 4) body.classList.add("nav-hidden");
-    else if (y < lastY - 4) body.classList.remove("nav-hidden");
-    else return;
-    lastY = y;
-  }
+  /* ---------- Blocchi fermi che si alternano in dissolvenza ----------
+     "pos" è il blocco mostrato: 1 = secondo blocco pieno, 1.5 = a metà fra il
+     secondo e il terzo. Segue lo scroll con un po' di morbidezza e, quando lo
+     scroll si ferma a metà, si posa sul blocco più vicino. */
+  var FADE = 0.6; // tratto di dissolvenza, in altezze di schermo
+  var onHeroVisible = null;
 
-  window.addEventListener("scroll", updateNav, { passive: true });
-  nav.addEventListener("focusin", function () { body.classList.remove("nav-hidden"); });
-  updateNav();
+  (function () {
+    var blocks = Array.prototype.map.call(document.querySelectorAll(".block"), function (el) {
+      return { el: el, content: el.querySelector(".block-content"), top: 0, extra: 0, o: -1, y: 0 };
+    });
+    var pos = null, idle = true, idleTimer = 0, raf = 0, last = 0, heroOn = null;
+    var vh = 0;
+    document.body.classList.add("is-stage");
+
+    // altezza dello schermo con le barre del browser aperte: non cambia
+    // mentre si scorre
+    var ruler = document.createElement("div");
+    ruler.style.cssText = "position:absolute;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
+    document.body.appendChild(ruler);
+
+    function clamp(v) { return Math.max(0, Math.min(1, v)); }
+
+    function measure() {
+      vh = ruler.offsetHeight;
+      blocks.forEach(function (b, i) {
+        var extra = i ? Math.max(0, b.content.offsetHeight - vh) : 0;
+        if (extra !== b.extra) {
+          b.extra = extra;
+          b.el.style.setProperty("--extra", extra + "px");
+        }
+      });
+      blocks.forEach(function (b) { b.top = b.el.offsetTop; });
+      wake();
+    }
+
+    function scrollPos() {
+      var y = window.scrollY, p = 0;
+      for (var i = 1; i < blocks.length; i++) p += clamp((y - blocks[i].top) / (FADE * vh) + 1);
+      return p;
+    }
+
+    function draw() {
+      var active = Math.round(pos);
+      blocks.forEach(function (b, i) {
+        var d = Math.abs(pos - i);
+        // i due blocchi si incrociano nella parte centrale della dissolvenza
+        var o = Math.round(clamp((0.75 - d) / 0.75) * 1000) / 1000;
+        if (o !== b.o) b.content.style.opacity = b.o = o;
+        b.content.classList.toggle("is-active", i === active);
+        if (b.extra || b.y) {
+          // contenuto più alto dello schermo: scorre quanto basta a vederlo tutto
+          var y = Math.max(0, Math.min(b.extra, window.scrollY - b.top));
+          if (y !== b.y) b.content.style.transform = y ? "translateY(" + -y + "px)" : "";
+          b.y = y;
+        }
+      });
+      var on = blocks[0].o > 0;
+      if (on !== heroOn) { heroOn = on; if (onHeroVisible) onHeroVisible(on); }
+    }
+
+    function frame(t) {
+      raf = 0;
+      var dt = last ? Math.min(0.05, (t - last) / 1000) : 1 / 60;
+      last = t;
+      var goal = scrollPos();
+      if (idle || still) goal = Math.round(goal);
+      if (pos === null || still) pos = goal;
+      else pos += (goal - pos) * (1 - Math.exp(-dt * (idle ? 7 : 14)));
+      if (Math.abs(goal - pos) < 0.002) pos = goal;
+      draw();
+      if (pos !== goal || !idle) raf = requestAnimationFrame(frame);
+      else last = 0;
+    }
+
+    function wake() { if (!raf) raf = requestAnimationFrame(frame); }
+
+    window.addEventListener("scroll", function () {
+      idle = false;
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(function () { idle = true; wake(); }, 160);
+      wake();
+    }, { passive: true });
+
+    // con il tasto Tab si arriva anche ai blocchi non visibili: ci si sposta
+    blocks.forEach(function (b, i) {
+      b.content.addEventListener("focusin", function () {
+        if (Math.round(scrollPos()) !== i) window.scrollTo({ top: b.top, behavior: "instant" });
+      });
+    });
+
+    window.addEventListener("resize", measure);
+    if ("ResizeObserver" in window) {
+      var ro = new ResizeObserver(measure);
+      blocks.forEach(function (b) { ro.observe(b.content); });
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    measure();
+  })();
 
   /* ---------- Hero: oggetti che scorrono da destra a sinistra ----------
      Ogni oggetto ha una profondità casuale z (0 = lontano, 1 = vicino) che ne
@@ -29,9 +113,9 @@
     var label = document.querySelector("[data-cursor-label]");
     if (!box || !label) return;
 
-    var hero = box.closest(".block");
+    var hero = box.closest(".block-content");
     var title = hero.querySelector("h1");
-    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var nav = document.querySelector(".navbar");
     var models = Array.prototype.slice.call(box.querySelectorAll(".hero-object"));
     var FRONT = 0.62; // oltre questa profondità l'oggetto è davanti al titolo
     var W = 0, H = 0, base = 0;
@@ -76,9 +160,9 @@
     // altezza: fra alcune casuali, la più lontana dagli oggetti vicini
     function pickY(o, avoidTitle) {
       var best = -Infinity;
-      var top = Math.min(110, H * 0.12);
+      var top = nav.getBoundingClientRect().bottom;
       for (var i = 0; i < 14; i++) {
-        var y = rand(top + o.h * 0.35, H - o.h * 0.4);
+        var y = rand(top + o.h * 0.55, H - o.h * 0.4);
         var score = Infinity;
         items.forEach(function (p) {
           if (p === o || p.x === undefined) return;
@@ -222,14 +306,12 @@
       items.forEach(draw);
     });
     document.addEventListener("visibilitychange", function () { last = 0; play(); });
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver(function (en) {
-        visible = en[en.length - 1].isIntersecting;
-        last = 0;
-        if (!visible) { pointer = null; setHot(null); }
-        play();
-      }).observe(hero);
-    }
+    onHeroVisible = function (on) {
+      visible = on;
+      last = 0;
+      if (!on) { pointer = null; setHot(null); }
+      play();
+    };
   })();
 
   /* ---------- Tecnologie: una aperta alla volta ---------- */
@@ -246,51 +328,4 @@
       techs.forEach(function (o) { setTech(o, o === t && open); });
     });
   });
-
-  /* ---------- Dissolvenza dei blocchi ----------
-     Solo per i browser senza animazioni legate allo scroll (gli altri la
-     fanno in CSS, vedi blocks.css). */
-  if (window.CSS && CSS.supports && CSS.supports("animation-timeline: view()")) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  var blocks = Array.prototype.map.call(document.querySelectorAll(".block"), function (el) {
-    var cs = getComputedStyle(el);
-    var pct = function (name) { return parseFloat(cs.getPropertyValue(name)) / 100; };
-    return {
-      el: el,
-      content: el.querySelector(".block-content"),
-      inA: pct("--fade-in-start"), inB: pct("--fade-in-end"),
-      outA: pct("--fade-out-start"), outB: pct("--fade-out-end"),
-      last: null
-    };
-  });
-  var ticking = false;
-
-  function clamp(v) { return Math.max(0, Math.min(1, v)); }
-
-  function update() {
-    ticking = false;
-    var vh = window.innerHeight;
-    blocks.forEach(function (b) {
-      var r = b.el.getBoundingClientRect();
-      var len = Math.min(vh, r.height);
-      var entry = (vh - r.top) / len;
-      var exit = (len - r.bottom) / len;
-      var o = exit > b.outA
-        ? 1 - clamp((exit - b.outA) / (b.outB - b.outA))
-        : clamp((entry - b.inA) / (b.inB - b.inA));
-      o = Math.round(o * 1000) / 1000;
-      if (o !== b.last) b.content.style.opacity = b.last = o;
-    });
-  }
-
-  function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(update);
-  }
-
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll);
-  update();
 })();

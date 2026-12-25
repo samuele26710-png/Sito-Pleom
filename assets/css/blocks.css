@@ -1,8 +1,10 @@
 /* ============================================================
-   Nuova home: blocchi a tutto schermo con dissolvenza.
-   Ogni .block riempie il viewport (o cresce se il contenuto è più alto);
-   .block-content entra ed esce in dissolvenza con lo scorrimento.
-   Niente position: sticky: su iOS renderebbe opaca la barra di Safari.
+   Nuova home: blocchi a tutto schermo che si alternano in dissolvenza.
+   Con lo scroll niente si sposta: ogni .block è solo un tratto di pagina da
+   scorrere, il suo .block-content è fisso nello schermo e blocks.js ne regola
+   l'opacità. I contenuti fissi sono senza sfondo (il bianco è della pagina),
+   così su iOS la barra di Safari resta trasparente.
+   Senza JavaScript i blocchi tornano uno sotto l'altro.
 
    Desktop: il design è 1480 x 925. --u è "1px del design" riscalato sulla
    finestra, così il blocco sta sempre intero nello schermo.
@@ -22,60 +24,61 @@
   background: var(--surface);
 }
 
-/* ---------- Blocchi e dissolvenza ---------- */
+/* ---------- Blocchi ---------- */
 
-.block {
-  /* % dell'entrata / uscita del blocco in cui avviene la dissolvenza */
-  --fade-in-start: 40%;
-  --fade-in-end: 95%;
-  --fade-out-start: 5%;
-  --fade-out-end: 60%;
-
-  position: relative;
-  box-sizing: border-box;
-  display: grid;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: 88px 20px 46px;
-  background: var(--surface);
-  color: var(--ink);
-  view-timeline: --block block;
+.new-home {
+  /* bordo inferiore della navbar, sempre visibile: i blocchi partono da lì */
+  --nav-bottom: 64px;
+  /* aria sopra e sotto il contenuto */
+  --pad-y: 28px;
+  --pad-x: 20px;
+  /* altezza di pill e campi su telefono: segue lo schermo */
+  --row: clamp(44px, 6vh, 56px);
+  --row: clamp(44px, 6svh, 56px);
 }
 
-/* l'ultimo resta pieno mentre arriva il footer */
-.block:last-child {
-  --fade-out-start: 99%;
-  --fade-out-end: 100%;
+.block {
+  position: relative;
+  padding: 0;
+  color: var(--ink);
 }
 
 .block-content {
-  min-width: 0;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--nav-bottom) + var(--pad-y)) var(--pad-x) var(--pad-y);
   display: grid;
   grid-template-rows: auto 1fr auto;
   align-items: center;
-  gap: 28px;
+  gap: 20px;
 }
 
-@keyframes block-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.is-stage .block {
+  /* tratto di scroll: sosta + dissolvenza verso il blocco dopo (+ quanto
+     serve a vedere tutto un contenuto più alto dello schermo) */
+  height: calc(140vh + var(--extra, 0px));
+  height: calc(140svh + var(--extra, 0px));
 }
 
-@keyframes block-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
+.is-stage .block:last-child {
+  height: calc(120vh + var(--extra, 0px));
+  height: calc(120svh + var(--extra, 0px));
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .block-content {
-      animation: block-in linear both, block-out linear forwards;
-      animation-timeline: --block, --block;
-      animation-range:
-        entry var(--fade-in-start) entry var(--fade-in-end),
-        exit var(--fade-out-start) exit var(--fade-out-end);
-    }
-  }
+.is-stage .block-content {
+  position: fixed;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.is-stage .block-content.is-active {
+  pointer-events: auto;
 }
 
 /* ---------- Testi ---------- */
@@ -110,14 +113,12 @@
 
 /* ---------- 1. Hero ---------- */
 
-.block--hero {
-  overflow: clip;
-  color: var(--black);
-}
-
 .block--hero .block-content {
-  position: static;
+  height: 100%;
+  padding: 0 var(--pad-x);
   grid-template-rows: 1fr;
+  overflow: hidden;
+  color: var(--black);
 }
 
 .block--hero h1 {
@@ -197,7 +198,7 @@
 .steps li {
   display: grid;
   place-items: center;
-  height: 64px;
+  height: calc(var(--row) + 8px);
   border-radius: 34px;
   background: var(--black);
   color: #ffffff;
@@ -208,7 +209,7 @@
 
 .techs {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .tech {
@@ -225,7 +226,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 54px;
+  min-height: var(--row);
   padding: 0 24px;
   border: 0;
   background: none;
@@ -292,7 +293,7 @@
 .contact-form {
   position: relative;
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 
 .contact-form input:not([type="checkbox"]),
@@ -303,7 +304,7 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  height: 54px;
+  height: var(--row);
   margin: 0;
   padding: 0 24px;
   border: 0;
@@ -319,8 +320,8 @@
 
 .contact-form textarea {
   display: block;
-  height: 110px;
-  padding: 17px 24px;
+  height: calc(var(--row) * 2);
+  padding: 14px 24px;
   border-radius: 28px;
   resize: none;
 }
@@ -345,7 +346,7 @@
 
 .contact-last {
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 
 .contact-check {
@@ -412,23 +413,14 @@
   outline-offset: -5px;
 }
 
-/* ---------- Navbar: si ritira scorrendo verso il basso ---------- */
-
-.new-home .nav-wrap,
-.new-home .mobile-menu {
-  transition: transform 0.45s var(--ease), height 0.4s cubic-bezier(0.22, 0.8, 0.3, 1);
-}
-
-.new-home.nav-hidden .nav-wrap,
-.new-home.nav-hidden .mobile-menu {
-  transform: translateY(-180px);
-}
+/* ---------- Navbar ---------- */
 
 .new-home .nav-links a,
 .new-home .nav-cta .btn {
   font-weight: 400;
 }
 
+/* il footer sale sopra l'ultimo blocco, che resta fermo */
 .new-home footer {
   background: var(--bg);
 }
@@ -436,8 +428,9 @@
 /* ---------- Schermi medi ---------- */
 
 @media (min-width: 600px) and (max-width: 1000px) {
-  .block {
-    padding: 120px 40px 60px;
+  .new-home {
+    --pad-y: 44px;
+    --pad-x: 40px;
   }
 
   .steps,
@@ -457,12 +450,18 @@
 
 }
 
+@media (min-width: 761px) and (max-width: 1000px) {
+  .new-home {
+    --nav-bottom: 90px;
+  }
+}
+
 /* ---------- Telefoni e tablet: tecnologie una sotto l'altra ---------- */
 
 @media (max-width: 1000px) {
   .tech-body {
     display: grid;
-    grid-template-columns: 116px 1fr;
+    grid-template-columns: 100px 1fr;
     align-items: center;
     gap: 18px;
     height: 0;
@@ -472,14 +471,14 @@
   }
 
   .tech.is-open .tech-body {
-    height: 134px;
+    height: 118px;
     opacity: 1;
     transition: height 0.45s var(--ease), opacity 0.3s ease 0.1s;
   }
 
   .tech-body img {
-    width: 116px;
-    height: 116px;
+    width: 100px;
+    height: 100px;
     border-radius: 18px;
     align-self: start;
   }
@@ -502,17 +501,20 @@
     --u: max(0.62px, min(100vw / 1480, 100svh / 925));
   }
 
+  .new-home {
+    --nav-bottom: calc(40 * var(--u) + 70px);
+    --pad-x: calc(100 * var(--u));
+    /* sotto la navbar, fra titolo, contenuto e testo, e in fondo: spazi uguali */
+    --pad-y: calc(74 * var(--u));
+  }
+
   .new-home .nav-wrap {
     top: calc(40 * var(--u));
     padding: 0 calc(40 * var(--u));
   }
 
-  .block {
-    padding: calc(100 * var(--u));
-  }
-
   .block-content {
-    gap: calc(30 * var(--u));
+    gap: calc(24 * var(--u));
   }
 
   .block h1,
@@ -520,11 +522,6 @@
     font-size: calc(48 * var(--u));
     line-height: 1;
     white-space: nowrap;
-  }
-
-  .block h2 {
-    position: relative;
-    top: calc(2 * var(--u));
   }
 
   .block--hero h1 {
@@ -549,8 +546,6 @@
   .projects-space,
   .contact-form {
     height: calc(397 * var(--u));
-    /* nel design il centro è 2,5px sotto la metà dello spazio */
-    margin-top: calc(5 * var(--u));
   }
 
   .steps {
@@ -705,8 +700,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .new-home .nav-wrap,
-  .new-home .mobile-menu,
   .tech,
   .tech-body,
   .tech-name,
