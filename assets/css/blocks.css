@@ -1,0 +1,68 @@
+/* ============================================================
+   Nuova home: blocchi a tutto schermo con dissolvenza.
+   Ogni .block riempie il viewport (o cresce se il contenuto è più alto);
+   .block-content entra ed esce in dissolvenza con lo scorrimento.
+   Niente position: sticky: su iOS renderebbe opaca la barra di Safari.
+   ============================================================ */
+
+.block {
+  /* % dell'entrata / uscita del blocco in cui avviene la dissolvenza */
+  --fade-in-start: 40%;
+  --fade-in-end: 95%;
+  --fade-out-start: 5%;
+  --fade-out-end: 60%;
+
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  /* in alto lascia libera la navbar */
+  padding: 110px calc((100% - var(--container)) / 2) 60px;
+  background: var(--surface);
+  color: var(--ink);
+  view-timeline: --block block;
+}
+
+.block--dark {
+  background: var(--dark);
+  color: var(--dark-ink);
+}
+
+.block--grey {
+  background: var(--bg);
+}
+
+.block-content {
+  min-width: 0;
+}
+
+@keyframes block-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes block-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .block-content {
+      animation: block-in linear both, block-out linear forwards;
+      animation-timeline: --block, --block;
+      animation-range:
+        entry var(--fade-in-start) entry var(--fade-in-end),
+        exit var(--fade-out-start) exit var(--fade-out-end);
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .block {
+    padding-top: 88px;
+    padding-bottom: 46px;
+  }
+}
