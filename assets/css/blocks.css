@@ -282,9 +282,10 @@
   line-height: 1.2;
 }
 
+/* stesso corpo dei paragrafi sotto (.block-text) */
 .tech-text p {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   line-height: 1.25;
 }
 
@@ -649,8 +650,9 @@
   .tech-text {
     position: absolute;
     left: calc(391 * var(--u));
-    top: calc(50 * var(--u));
-    width: calc(250 * var(--u));
+    /* 30u fra il "−" e il titolo, come fra la foto e il testo */
+    top: calc(65.5 * var(--u));
+    width: calc(256 * var(--u));
   }
 
   .tech-text h3 {
@@ -658,9 +660,9 @@
   }
 
   .tech-text p {
-    margin-top: calc(29 * var(--u));
-    font-size: max(12px, calc(14 * var(--u)));
-    line-height: 1.21;
+    margin-top: calc(24 * var(--u));
+    font-size: max(13px, calc(20 * var(--u)));
+    line-height: 1.2;
   }
 
   .contact-form {
