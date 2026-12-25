@@ -3,7 +3,26 @@
    Ogni .block riempie il viewport (o cresce se il contenuto è più alto);
    .block-content entra ed esce in dissolvenza con lo scorrimento.
    Niente position: sticky: su iOS renderebbe opaca la barra di Safari.
+
+   Desktop: il design è 1480 x 925. --u è "1px del design" riscalato sulla
+   finestra, così il blocco sta sempre intero nello schermo.
    ============================================================ */
+
+@font-face {
+  font-family: "Work Sans";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/work-sans-400-italic.woff2") format("woff2");
+}
+
+.new-home {
+  --black: #000000;
+  --u: 1px;
+  background: var(--surface);
+}
+
+/* ---------- Blocchi e dissolvenza ---------- */
 
 .block {
   /* % dell'entrata / uscita del blocco in cui avviene la dissolvenza */
@@ -15,27 +34,20 @@
   position: relative;
   box-sizing: border-box;
   display: grid;
-  align-items: center;
   min-height: 100vh;
   min-height: 100svh;
-  /* in alto lascia libera la navbar */
-  padding: 110px calc((100% - var(--container)) / 2) 60px;
+  padding: 88px 20px 46px;
   background: var(--surface);
   color: var(--ink);
   view-timeline: --block block;
 }
 
-.block--dark {
-  background: var(--dark);
-  color: var(--dark-ink);
-}
-
-.block--grey {
-  background: var(--bg);
-}
-
 .block-content {
   min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  gap: 28px;
 }
 
 @keyframes block-in {
@@ -60,9 +72,639 @@
   }
 }
 
-@media (max-width: 760px) {
+/* ---------- Testi ---------- */
+
+.block h1,
+.block h2 {
+  font-size: clamp(2.1rem, 8.6vw, 3rem);
+  font-weight: 400;
+  line-height: 1.06;
+}
+
+.block h2 em {
+  white-space: nowrap;
+}
+
+.br-d {
+  display: none;
+}
+
+.block-text {
+  max-width: 34em;
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.block-text a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+/* ---------- 1. Hero ---------- */
+
+.block--hero {
+  overflow: clip;
+  color: var(--black);
+}
+
+.block--hero .block-content {
+  position: static;
+  grid-template-rows: 1fr;
+}
+
+.block--hero h1 {
+  position: relative;
+  z-index: 50;
+  justify-self: center;
+  max-width: 8em;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Oggetti che scorrono da destra a sinistra (blocks.js decide profondità,
+   grandezza, velocità e altezza). Il titolo sta a z-index 50: sotto = dietro
+   la scritta, sopra = davanti. */
+.hero-objects {
+  display: contents;
+}
+
+.hero-object {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  /* il passaggio del cursore è calcolato sulla sagoma del PNG: solo
+     l'oggetto toccato davvero diventa cliccabile (.is-hot) */
+  pointer-events: none;
+  will-change: transform;
+}
+
+.hero-object.is-on {
+  visibility: visible;
+}
+
+.hero-object.is-hot {
+  pointer-events: auto;
+}
+
+.hero-object img {
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.cursor-label {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 90;
+  padding: 0 10px;
+  border-radius: 16px;
+  background: var(--black);
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 31px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.cursor-label.is-on {
+  opacity: 1;
+}
+
+/* ---------- 2. Processo ---------- */
+
+.steps {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: grid;
+  place-items: center;
+  height: 64px;
+  border-radius: 34px;
+  background: var(--black);
+  color: #ffffff;
+  font-size: 1.15rem;
+}
+
+/* ---------- 3. Tecnologie ---------- */
+
+.techs {
+  display: grid;
+  gap: 10px;
+}
+
+.tech {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--black);
+  color: #ffffff;
+}
+
+.tech-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 54px;
+  padding: 0 24px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 1.05rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tech-sign {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.tech-sign::before,
+.tech-sign::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 2.4px;
+  margin-top: -1.2px;
+  background: currentColor;
+  transition: transform 0.4s var(--ease);
+}
+
+.tech-sign::after {
+  transform: rotate(90deg);
+}
+
+.tech.is-open .tech-sign::after {
+  transform: rotate(0deg);
+}
+
+.tech-body {
+  visibility: hidden;
+}
+
+.tech.is-open .tech-body {
+  visibility: visible;
+}
+
+.tech-body img {
+  object-fit: cover;
+}
+
+.tech-text h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.tech-text p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+/* ---------- 5. Contatti ---------- */
+
+.contact-form {
+  position: relative;
+  display: grid;
+  gap: 12px;
+}
+
+.contact-form input:not([type="checkbox"]),
+.contact-form select,
+.contact-form textarea,
+.contact-check,
+.contact-form button {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 54px;
+  margin: 0;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 34px;
+  background: var(--black);
+  color: #ffffff;
+  font: inherit;
+  font-size: 1.05rem;
+  line-height: 1.25;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.contact-form textarea {
+  display: block;
+  height: 110px;
+  padding: 17px 24px;
+  border-radius: 28px;
+  resize: none;
+}
+
+.contact-form ::placeholder,
+.contact-form select:invalid {
+  color: rgba(255, 255, 255, 0.6);
+  opacity: 1;
+}
+
+.contact-form option {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.contact-form .form-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+}
+
+.contact-last {
+  display: grid;
+  gap: 12px;
+}
+
+.contact-check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+}
+
+.contact-check a:hover {
+  text-decoration: underline;
+}
+
+.contact-check input {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  border: 1.5px solid #ffffff;
+  border-radius: 0;
+  background: none;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.contact-check input:checked::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: #ffffff;
+}
+
+.contact-form button {
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.25s ease;
+}
+
+.contact-form button:hover {
+  background: #2a2a2a;
+}
+
+.contact-form.is-sending button {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.contact-form .form-status {
+  margin: 0;
+}
+
+.contact-form .form-status:empty {
+  display: none;
+}
+
+.contact-form :focus-visible,
+.tech-toggle:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -5px;
+}
+
+/* ---------- Navbar: si ritira scorrendo verso il basso ---------- */
+
+.new-home .nav-wrap,
+.new-home .mobile-menu {
+  transition: transform 0.45s var(--ease), height 0.4s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.new-home.nav-hidden .nav-wrap,
+.new-home.nav-hidden .mobile-menu {
+  transform: translateY(-180px);
+}
+
+.new-home .nav-links a,
+.new-home .nav-cta .btn {
+  font-weight: 400;
+}
+
+.new-home footer {
+  background: var(--bg);
+}
+
+/* ---------- Schermi medi ---------- */
+
+@media (min-width: 600px) and (max-width: 1000px) {
   .block {
-    padding-top: 88px;
-    padding-bottom: 46px;
+    padding: 120px 40px 60px;
+  }
+
+  .steps,
+  .contact-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .contact-form textarea,
+  .contact-form .form-status {
+    grid-column: 1 / -1;
+  }
+
+  .contact-last {
+    grid-column: 1 / -1;
+    grid-template-columns: 2fr 1fr;
+  }
+
+}
+
+/* ---------- Telefoni e tablet: tecnologie una sotto l'altra ---------- */
+
+@media (max-width: 1000px) {
+  .tech-body {
+    display: grid;
+    grid-template-columns: 116px 1fr;
+    align-items: center;
+    gap: 18px;
+    height: 0;
+    padding: 0 18px;
+    opacity: 0;
+    transition: height 0.45s var(--ease), opacity 0.3s ease, visibility 0s 0.45s;
+  }
+
+  .tech.is-open .tech-body {
+    height: 134px;
+    opacity: 1;
+    transition: height 0.45s var(--ease), opacity 0.3s ease 0.1s;
+  }
+
+  .tech-body img {
+    width: 116px;
+    height: 116px;
+    border-radius: 18px;
+    align-self: start;
+  }
+
+  .tech-text {
+    align-self: start;
+  }
+
+  /* il nome è già nella riga sopra */
+  .tech-text h3 {
+    display: none;
+  }
+}
+
+/* ---------- Desktop: misure del design ---------- */
+
+@media (min-width: 1001px) {
+  .new-home {
+    --u: max(0.62px, min(100vw / 1480, 100vh / 925));
+    --u: max(0.62px, min(100vw / 1480, 100svh / 925));
+  }
+
+  .new-home .nav-wrap {
+    top: calc(40 * var(--u));
+    padding: 0 calc(40 * var(--u));
+  }
+
+  .block {
+    padding: calc(100 * var(--u));
+  }
+
+  .block-content {
+    gap: calc(30 * var(--u));
+  }
+
+  .block h1,
+  .block h2 {
+    font-size: calc(48 * var(--u));
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .block h2 {
+    position: relative;
+    top: calc(2 * var(--u));
+  }
+
+  .block--hero h1 {
+    max-width: none;
+  }
+
+  .block-text {
+    font-size: max(13px, calc(20 * var(--u)));
+    line-height: 1.2;
+  }
+
+  .block-text {
+    max-width: none;
+  }
+
+  .br-d {
+    display: inline;
+  }
+
+  .steps,
+  .techs,
+  .projects-space,
+  .contact-form {
+    height: calc(397 * var(--u));
+    /* nel design il centro è 2,5px sotto la metà dello spazio */
+    margin-top: calc(5 * var(--u));
+  }
+
+  .steps {
+    grid-template: auto auto / auto auto;
+    grid-auto-flow: column;
+    place-content: space-between;
+    gap: 0;
+  }
+
+  .steps li {
+    width: calc(301.25 * var(--u));
+    height: calc(68 * var(--u));
+    border-radius: calc(34 * var(--u));
+    font-size: calc(20 * var(--u));
+  }
+
+  .techs {
+    display: flex;
+    gap: calc(25 * var(--u));
+  }
+
+  .tech {
+    flex: none;
+    width: calc(68 * var(--u));
+    height: 100%;
+    border-radius: calc(34 * var(--u));
+    transition: width 0.6s var(--ease), border-radius 0.6s var(--ease);
+  }
+
+  .tech.is-open {
+    width: calc(677 * var(--u));
+    border-radius: calc(50 * var(--u));
+  }
+
+  .tech-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    display: block;
+    width: calc(68 * var(--u));
+    height: 100%;
+    padding: 0;
+    font-size: calc(20 * var(--u));
+  }
+
+  .tech.is-open .tech-toggle {
+    right: calc(7 * var(--u));
+    height: calc(80 * var(--u));
+  }
+
+  .tech-sign {
+    position: absolute;
+    left: 50%;
+    top: calc(40 * var(--u));
+    width: calc(16 * var(--u));
+    height: calc(16 * var(--u));
+    transform: translate(-50%, -50%);
+  }
+
+  .tech-name {
+    position: absolute;
+    left: 50%;
+    bottom: calc(30 * var(--u));
+    writing-mode: vertical-rl;
+    transform: translateX(-50%) rotate(180deg);
+    line-height: 1;
+    white-space: nowrap;
+    transition: opacity 0.25s ease 0.25s;
+  }
+
+  .tech.is-open .tech-name {
+    opacity: 0;
+    transition: opacity 0.1s ease;
+  }
+
+  .tech-body {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(677 * var(--u));
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.2s ease, visibility 0s 0.2s;
+  }
+
+  .tech.is-open .tech-body {
+    opacity: 1;
+    transition: opacity 0.4s ease 0.15s;
+  }
+
+  .tech-body img {
+    position: absolute;
+    left: calc(30 * var(--u));
+    top: calc(30 * var(--u));
+    width: calc(331 * var(--u));
+    height: calc(337 * var(--u));
+    border-radius: calc(23.5 * var(--u));
+  }
+
+  .tech-text {
+    position: absolute;
+    left: calc(391 * var(--u));
+    top: calc(50 * var(--u));
+    width: calc(250 * var(--u));
+  }
+
+  .tech-text h3 {
+    font-size: calc(20 * var(--u));
+  }
+
+  .tech-text p {
+    margin-top: calc(29 * var(--u));
+    font-size: max(12px, calc(14 * var(--u)));
+    line-height: 1.21;
+  }
+
+  .contact-form {
+    grid-template: 68fr 68fr 118fr 68fr / 1fr 1fr;
+    gap: calc(25 * var(--u));
+  }
+
+  .contact-form input:not([type="checkbox"]),
+  .contact-form select,
+  .contact-form textarea,
+  .contact-check,
+  .contact-form button {
+    height: 100%;
+    padding: 0 calc(30 * var(--u));
+    border-radius: calc(34 * var(--u));
+    font-size: calc(20 * var(--u));
+    line-height: 1.2;
+  }
+
+  .contact-form textarea {
+    grid-column: 1 / -1;
+    padding-top: calc(34 * var(--u));
+  }
+
+  .contact-last {
+    grid-column: 1 / -1;
+    grid-template-columns: 855fr 400fr;
+    gap: calc(25 * var(--u));
+  }
+
+  .contact-form .form-status {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 8 * var(--u));
+    font-size: max(12px, calc(14 * var(--u)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-home .nav-wrap,
+  .new-home .mobile-menu,
+  .tech,
+  .tech-body,
+  .tech-name,
+  .tech-sign::after {
+    transition: none !important;
   }
 }

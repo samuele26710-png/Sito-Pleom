@@ -20,8 +20,9 @@
 <meta property="og:image:alt" content="Logo Pleom">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/work-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css?v=347">
-<link rel="stylesheet" href="assets/css/blocks.css?v=1">
+<link rel="preload" href="assets/fonts/work-sans-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css?v=348">
+<link rel="stylesheet" href="assets/css/blocks.css?v=3">
 </head>
 <body class="home new-home">
 
@@ -32,7 +33,7 @@
     <div class="nav-links">
       <a href="./" class="active">Home</a>
       <a href="servizi">Servizi</a>
-      <a href="vision">Vision</a>
+      <a href="#progetti">Progetti</a>
       <a href="sostenibilita">Sostenibilità</a>
     </div>
     <div class="nav-cta">
@@ -47,42 +48,168 @@
 <div class="mobile-menu">
   <a href="./" class="active">Home</a>
   <a href="servizi">Servizi</a>
-  <a href="vision">Vision</a>
+  <a href="#progetti">Progetti</a>
   <a href="sostenibilita">Sostenibilità</a>
   <a href="#contatti" class="btn btn-primary">Contattaci</a>
 </div>
 
 <main>
 
-  <!-- BLOCCO 1: segnaposto, in attesa dello screenshot -->
-  <section class="block block--dark" id="blocco-1">
+  <!-- 1. HERO -->
+  <section class="block block--hero" id="inizio">
     <div class="block-content">
-      <h2>Blocco 1</h2>
+      <!-- Un oggetto per progetto. Per aggiungerne uno: PNG/WebP trasparente
+           in assets/img/oggetti e una riga <a> qui, con il nome in data-name.
+           Quando ci sarà la pagina del progetto basta aggiungere href. -->
+      <div class="hero-objects" data-hero-objects>
+        <a class="hero-object" data-name="Centrotavola Wedge"><img src="assets/img/oggetti/centrotavola-wedge.webp" width="343" height="272" alt="Centrotavola Wedge" draggable="false"></a>
+        <a class="hero-object" data-name="Sottobicchiere Giro"><img src="assets/img/oggetti/sottobicchiere-giro.webp" width="680" height="672" alt="Sottobicchiere Giro" draggable="false"></a>
+      </div>
+      <h1>Con noi, potrai <em>toccare</em> il tuo brand.</h1>
     </div>
   </section>
 
-  <!-- BLOCCO 2: segnaposto, in attesa dello screenshot -->
-  <section class="block" id="blocco-2">
+  <!-- 2. PROCESSO -->
+  <section class="block" id="processo">
     <div class="block-content">
-      <h2>Blocco 2</h2>
+      <h2>Progetti <em>su misura</em>, dall’idea alla produzione.</h2>
+      <ol class="steps">
+        <li>Concept</li>
+        <li>Progettazione</li>
+        <li>Prototipazione</li>
+        <li>Produzione</li>
+      </ol>
+      <p class="block-text">Non siamo un semplice studio creativo: seguiamo i nostri<br class="br-d"> partner lungo tutto il percorso progettuale per garantire<br class="br-d"> qualità e trasparenza, tutto in tempi contenuti.</p>
     </div>
   </section>
 
-  <!-- BLOCCO 3: segnaposto, in attesa dello screenshot -->
-  <section class="block block--dark" id="blocco-3">
+  <!-- 3. TECNOLOGIE -->
+  <section class="block" id="tecnologie">
     <div class="block-content">
-      <h2>Blocco 3</h2>
+      <h2>Piccole quantità? <em>No problem</em>.</h2>
+      <ul class="techs">
+        <li class="tech is-open" data-tech>
+          <button type="button" class="tech-toggle" aria-expanded="true" aria-controls="tech-fdm">
+            <span class="tech-name">Stampa 3D FDM</span>
+            <span class="tech-sign" aria-hidden="true"></span>
+          </button>
+          <div class="tech-body" id="tech-fdm">
+            <img src="assets/img/tecnologie/fdm.webp" width="720" height="720" loading="lazy" decoding="async" alt="Stampa 3D a filamento (FDM)">
+            <div class="tech-text">
+              <h3>Stampa 3D FDM</h3>
+              <p>Soluzione cost-effective per progetti con poche unità da produrre.</p>
+            </div>
+          </div>
+        </li>
+        <li class="tech" data-tech>
+          <button type="button" class="tech-toggle" aria-expanded="false" aria-controls="tech-sls">
+            <span class="tech-name">Stampa 3D SLS</span>
+            <span class="tech-sign" aria-hidden="true"></span>
+          </button>
+          <div class="tech-body" id="tech-sls">
+            <img src="assets/img/tecnologie/sls.webp" width="720" height="720" loading="lazy" decoding="async" alt="Stampa 3D a polvere (SLS)">
+            <div class="tech-text">
+              <h3>Stampa 3D SLS</h3>
+              <p>Pezzi resistenti in polvere sinterizzata, adatti a geometrie complesse e piccole serie.</p>
+            </div>
+          </div>
+        </li>
+        <li class="tech" data-tech>
+          <button type="button" class="tech-toggle" aria-expanded="false" aria-controls="tech-sla">
+            <span class="tech-name">Stampa 3D SLA</span>
+            <span class="tech-sign" aria-hidden="true"></span>
+          </button>
+          <div class="tech-body" id="tech-sla">
+            <img src="assets/img/tecnologie/sla.webp" width="720" height="720" loading="lazy" decoding="async" alt="Stampa 3D a resina (SLA)">
+            <div class="tech-text">
+              <h3>Stampa 3D SLA</h3>
+              <p>Stampa in resina per dettagli fini e superfici lisce.</p>
+            </div>
+          </div>
+        </li>
+        <li class="tech" data-tech>
+          <button type="button" class="tech-toggle" aria-expanded="false" aria-controls="tech-cnc">
+            <span class="tech-name">Lavorazioni CNC</span>
+            <span class="tech-sign" aria-hidden="true"></span>
+          </button>
+          <div class="tech-body" id="tech-cnc">
+            <img src="assets/img/tecnologie/cnc.webp" width="720" height="720" loading="lazy" decoding="async" alt="Lavorazione CNC">
+            <div class="tech-text">
+              <h3>Lavorazioni CNC</h3>
+              <p>Fresatura di precisione per componenti robusti e finiture pulite.</p>
+            </div>
+          </div>
+        </li>
+        <li class="tech" data-tech>
+          <button type="button" class="tech-toggle" aria-expanded="false" aria-controls="tech-laser">
+            <span class="tech-name">Taglio e incisione laser</span>
+            <span class="tech-sign" aria-hidden="true"></span>
+          </button>
+          <div class="tech-body" id="tech-laser">
+            <img src="assets/img/tecnologie/laser.webp" width="720" height="720" loading="lazy" decoding="async" alt="Taglio laser">
+            <div class="tech-text">
+              <h3>Taglio e incisione laser</h3>
+              <p>Tagli netti, grafiche e loghi incisi direttamente sul materiale.</p>
+            </div>
+          </div>
+        </li>
+        <li class="tech" data-tech>
+          <button type="button" class="tech-toggle" aria-expanded="false" aria-controls="tech-post-processing">
+            <span class="tech-name">Post-processing e finiture</span>
+            <span class="tech-sign" aria-hidden="true"></span>
+          </button>
+          <div class="tech-body" id="tech-post-processing">
+            <img src="assets/img/tecnologie/post-processing.webp" width="720" height="720" loading="lazy" decoding="async" alt="Post-processing su misura">
+            <div class="tech-text">
+              <h3>Post-processing e finiture</h3>
+              <p>Rifiniamo ogni pezzo a mano, perché arrivi pronto per il cliente finale.</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+      <p class="block-text">Realizziamo tutti i progetti tramite<br class="br-d"> digital manufacturing: nessuna MOQ,<br class="br-d"> ma possiamo anche produrre in serie.</p>
     </div>
   </section>
 
-  <!-- BLOCCO 4: segnaposto, in attesa dello screenshot -->
-  <section class="block" id="blocco-4">
+  <!-- 4. PROGETTI (lo spazio centrale nel design è ancora vuoto) -->
+  <section class="block" id="progetti">
     <div class="block-content">
-      <h2>Blocco 4</h2>
+      <h2>Il <em>prossimo prodotto</em> potrebbe essere il tuo.</h2>
+      <div class="projects-space"></div>
+      <p class="block-text">Questi sono solo alcuni dei progetti che<br class="br-d"> abbiamo realizzato per i nostri partner,<br class="br-d"> per la lista completa <a href="progetti">vai all’archivio</a>.</p>
+    </div>
+  </section>
+
+  <!-- 5. CONTATTI -->
+  <section class="block" id="contatti">
+    <div class="block-content">
+      <h2>Raccontaci <em>la tua idea!</em></h2>
+      <form class="contact-form" data-inquiry-form data-endpoint="" data-mailto="info@pleom.design" aria-label="Richiesta di informazioni">
+        <input type="text" name="nome" placeholder="Nome" aria-label="Nome" autocomplete="name" required>
+        <input type="email" name="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
+        <input type="text" name="azienda" placeholder="Azienda" aria-label="Azienda" autocomplete="organization">
+        <select name="tipo" aria-label="Tipo di richiesta" required>
+          <option value="" disabled selected>Tipo di richiesta</option>
+          <option>Preventivo</option>
+          <option>Prototipo</option>
+          <option>Informazioni</option>
+          <option>Collaborazione</option>
+        </select>
+        <textarea name="messaggio" placeholder="Raccontaci la tua idea (allega eventuali file nella mail)" aria-label="Messaggio" required></textarea>
+        <input type="text" name="_gotcha" class="form-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="contact-last">
+          <label class="contact-check"><span>Ho letto e accetto la <a href="privacy" target="_blank" rel="noopener">privacy policy</a></span><input type="checkbox" name="privacy" required></label>
+          <button type="submit">Invia richiesta</button>
+        </div>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="block-text">Restiamo a tua disposizione per<br class="br-d"> qualsiasi richiesta personalizzata,<br class="br-d"> inviaci una mail e parliamone!</p>
     </div>
   </section>
 
 </main>
+
+<span class="cursor-label" data-cursor-label aria-hidden="true"></span>
 
 <footer>
   <div class="footer-panel">
@@ -130,6 +257,6 @@
 </div>
 
 <script src="assets/js/main.js?v=38"></script>
-<script src="assets/js/blocks.js?v=1"></script>
+<script src="assets/js/blocks.js?v=3"></script>
 </body>
 </html>
