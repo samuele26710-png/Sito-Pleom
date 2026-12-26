@@ -7,7 +7,9 @@ Le modifiche vanno sul branch `main` e sono subito online.
 ## 1. Richieste di Samuele
 
 - [ ] **Ottimizzare il sito da mobile** (home, Servizi, Progetti, menu, footer)
-  - [x] home più rapida: su telefono e tablet le sezioni scorrono normalmente (non più ferme in dissolvenza), foto piccole (`assets/img/small`)
+  - [x] sezioni bloccate anche su telefono, senza script che insegue lo scroll; foto piccole (`assets/img/small`)
+  - [x] card come su desktop: foto a sinistra, titolo a destra, senza descrizioni
+  - [x] menu e footer con Home, Servizi, Progetti in tutte le pagine
 - [ ] **Riscrivere meglio i testi di tutte le card**
   - [ ] 4 fasi del processo
   - [ ] 6 tecnologie
@@ -31,9 +33,9 @@ Le modifiche vanno sul branch `main` e sono subito online.
 ## 3. Pagine
 
 - [ ] Footer nuovo (ora è provvisorio)
-- [ ] Decidere se tenere Vision e Sostenibilità: sono ancora con la grafica vecchia e linkate nel footer; Sostenibilità è anche nel menu da telefono
+- [ ] Decidere se eliminare Vision e Sostenibilità: non sono più linkate, ma sono ancora online e nella sitemap
 - [ ] Decidere se fare ora le pagine dei singoli progetti; fino ad allora le card dell'archivio e gli oggetti dell'hero non portano da nessuna parte
-- [ ] Portare Privacy e 404 alla grafica nuova (con Vision e Sostenibilità hanno ancora la navbar vecchia, senza Progetti)
+- [ ] Portare Privacy e 404 alla grafica nuova (la navbar è già aggiornata)
 
 ## 4. Funzioni e parte legale
 

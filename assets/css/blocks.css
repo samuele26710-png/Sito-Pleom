@@ -4,8 +4,9 @@
    scorrere, il suo .block-content è fisso nello schermo e blocks.js ne regola
    l'opacità. I contenuti fissi sono senza sfondo (il bianco è della pagina),
    così su iOS la barra di Safari resta trasparente.
-   Su telefono e tablet (body.is-flow) e senza JavaScript i blocchi stanno uno
-   sotto l'altro e la pagina scorre normalmente.
+   Su telefono e tablet (body.is-snap) la dissolvenza non segue lo scroll: è
+   una transizione. Senza JavaScript, o se i contenuti non ci stanno
+   (body.is-flow), i blocchi sono uno sotto l'altro.
 
    Desktop: il design è 1480 x 925. --u è "1px del design" riscalato sulla
    finestra, così il blocco sta sempre intero nello schermo.
@@ -14,6 +15,10 @@
 .new-home {
   --black: #000000;
   --u: 1px;
+}
+
+/* Privacy e 404 usano solo la navbar nuova: tengono il loro sfondo scuro */
+.new-home:not(.legal-page, .page-404) {
   background: var(--surface);
 }
 
@@ -92,7 +97,7 @@
   transition-delay: 0.24s;
 }
 
-/* telefono e tablet: scorrimento normale, un blocco sotto l'altro */
+/* un blocco sotto l'altro: solo se i contenuti non stanno nello schermo */
 @media (max-width: 1000px) {
   .is-flow .block {
     scroll-margin-top: var(--nav-bottom);
@@ -112,6 +117,168 @@
   .is-flow.no-fade .block:not(.block--hero) .block-content > * {
     opacity: 1;
     transition: opacity 0.45s ease;
+  }
+}
+
+/* ---------- Telefono e tablet: blocchi fermi ----------
+   Nessuna animazione è legata alla posizione dello scroll. Ogni strisciata
+   si ferma su un blocco (scroll-snap, lo fa il browser); blocks.js mette
+   .is-active a quello giusto e la dissolvenza è una transizione. */
+@media (max-width: 1000px) {
+  .has-snap {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: auto;
+  }
+
+  /* mentre si scrive nel form lo scroll è libero */
+  .has-snap.is-typing {
+    scroll-snap-type: none;
+  }
+
+  .is-snap {
+    /* strada fra un blocco e l'altro: basta una strisciata breve, e una lunga
+       non ne salta uno */
+    --step: 50vh;
+    --step: 50svh;
+    --pad-y: clamp(12px, 2.6vh, 28px);
+    --pad-y: clamp(12px, 2.6svh, 28px);
+    --row: clamp(38px, 6vh, 56px);
+    --row: clamp(38px, 6svh, 56px);
+  }
+
+  .is-snap .block {
+    height: var(--step);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .is-snap .block-content {
+    position: fixed;
+    top: 0;
+    left: 0;
+    gap: clamp(12px, 2.2vh, 20px);
+    gap: clamp(12px, 2.2svh, 20px);
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity;
+    transition: opacity 0.16s ease;
+  }
+
+  .is-snap .block-content.is-active {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.32s ease 0.12s;
+  }
+
+  .is-snap .block--hero .block-content {
+    /* fissa: non cambia quando le barre del browser si aprono e chiudono */
+    height: 100vh;
+    height: 100svh;
+    overflow: visible;
+    overflow-x: clip;
+  }
+
+  /* L'ultimo blocco parte insieme al precedente e resta attaccato in alto
+     (sticky) finché non arriva il footer, che lo spinge via scorrendo: è
+     fermo come gli altri, ma senza script. */
+  .is-snap .block:last-child {
+    height: calc(var(--step) + 100vh);
+    height: calc(var(--step) + 100lvh);
+    margin-top: calc(-1 * var(--step));
+    scroll-margin-top: calc(-1 * var(--step));
+    pointer-events: none;
+  }
+
+  .is-snap .block:last-child .block-content {
+    position: sticky;
+  }
+
+  .is-snap footer {
+    position: relative;
+    scroll-snap-align: end;
+  }
+
+  .is-snap .block h2 {
+    font-size: clamp(1.7rem, min(8.6vw, 5vh), 3rem);
+    font-size: clamp(1.7rem, min(8.6vw, 5svh), 3rem);
+  }
+}
+
+/* Card del processo: 3D solo mentre girano. Ferme sono piatte, così il blocco
+   è un livello grafico solo e la dissolvenza pesa molto meno. */
+@media (max-width: 1000px) {
+  .is-snap .flip:not(.is-turning) .flip-face {
+    -webkit-backface-visibility: visible;
+    backface-visibility: visible;
+    transform: none;
+    transition: none;
+  }
+
+  .is-snap .flip:not(.is-turning, .is-flipped) .flip-back,
+  .is-snap .flip.is-flipped:not(.is-turning) .flip-front {
+    visibility: hidden;
+  }
+
+  .is-snap .flip.is-ready .flip-face {
+    transition: none;
+  }
+}
+
+/* schermi bassi: tutto un po' più compatto, per stare intero */
+@media (max-width: 760px) and (max-height: 850px) {
+  .new-home.is-snap {
+    --photo: clamp(80px, 15.5vh, 120px);
+    --photo: clamp(80px, 15.5svh, 120px);
+  }
+
+  .is-snap .folds {
+    gap: 6px;
+  }
+
+  .is-snap .block-text {
+    font-size: 0.97rem;
+    line-height: 1.2;
+  }
+}
+
+@media (max-width: 760px) and (max-height: 630px) {
+  .new-home.is-snap {
+    --photo: 80px;
+  }
+}
+
+@media (max-width: 760px) and (max-height: 600px) {
+  .is-snap {
+    --row: 34px;
+    --pad-y: 8px;
+  }
+
+  .is-snap .block-content {
+    gap: 9px;
+  }
+
+  .is-snap .step-text {
+    font-size: 0.82rem;
+  }
+}
+
+/* le quattro card del processo riempiono lo spazio fra titolo e testo */
+@media (max-width: 760px) {
+  .is-snap .process {
+    align-self: stretch;
+    display: grid;
+    align-items: center;
+  }
+
+  .is-snap .steps {
+    grid-auto-rows: minmax(136px, 1fr);
+    height: 100%;
+    max-height: calc(100vw - 2 * var(--pad-x));
+  }
+
+  .is-snap .step-card {
+    height: 100%;
+    aspect-ratio: auto;
   }
 }
 
@@ -643,7 +810,7 @@
   opacity: 0.6;
 }
 
-/* descrizione: per ora solo su desktop */
+/* descrizione: solo su desktop */
 .project-text {
   display: none;
 }
@@ -691,7 +858,7 @@
    sopra: dal bordo dello schermo c'è il colore della pagina, che sfuma dietro
    la barra e finisce prima del suo bordo inferiore (sotto farebbe un alone). */
 @media (min-width: 761px) {
-  .new-home .nav-wrap::before {
+  .new-home:not(.legal-page, .page-404) .nav-wrap::before {
     content: "";
     position: absolute;
     z-index: -1;
@@ -782,7 +949,7 @@
   }
 }
 
-.new-home footer {
+.new-home:not(.legal-page, .page-404) footer {
   background: var(--bg);
 }
 
@@ -821,58 +988,191 @@
   }
 }
 
-/* ---------- Telefoni e tablet: card una sotto l'altra ---------- */
-
-@media (max-width: 1000px) {
-  .fold-body {
-    display: grid;
-    grid-template-columns: 100px 1fr;
-    align-items: center;
-    gap: 18px;
-    height: 0;
-    padding: 0 18px;
-    opacity: 0;
-    transition: height 0.45s var(--ease), opacity 0.3s ease, visibility 0s 0.45s;
-  }
-
-  /* foto (100px) o testo, se è più alto: --text lo misura blocks.js */
-  .fold.is-open .fold-body {
-    height: max(118px, var(--text, 0px) + 20px);
-    opacity: 1;
-    transition: height 0.45s var(--ease), opacity 0.3s ease 0.1s;
-  }
-
-  .fold-body img {
-    width: 100px;
-    height: 100px;
-    border-radius: 18px;
-    align-self: start;
-  }
-
-  .fold-text {
-    align-self: start;
-  }
-
-  /* il nome è già nella riga sopra */
-  .fold-text h3 {
-    display: none;
+/* telefoni stretti: la riga della privacy resta su una riga sola */
+@media (max-width: 385px) {
+  .contact-check {
+    padding: 0 20px;
+    gap: 8px;
+    font-size: min(0.98rem, 4.15vw);
+    white-space: nowrap;
   }
 }
 
 @media (max-width: 345px) {
+  .step-back {
+    padding: 12px 11px;
+  }
+
+  .is-snap .step-back .step-text {
+    margin-top: 5px;
+    font-size: 0.74rem;
+  }
+}
+
+.is-measuring .fold {
+  transition: none !important;
+}
+
+/* ---------- Telefoni e tablet: card una sotto l'altra ----------
+   Come su desktop: foto a sinistra e titolo a destra, senza descrizioni.
+   --in è lo spazio fra bordo e foto, --photo il suo lato. */
+
+@media (max-width: 1000px) {
+  .new-home {
+    --photo: 120px;
+    --photo: clamp(92px, 17svh, 120px);
+    --in: 14px;
+  }
+
+  .fold {
+    height: var(--row);
+    transition: height 0.45s var(--ease), background 0.25s ease, transform 0.25s var(--ease);
+  }
+
+  .fold.is-open {
+    height: calc(var(--photo) + 2 * var(--in));
+  }
+
+  .fold-toggle {
+    z-index: 1;
+    height: var(--row);
+  }
+
+  .fold-name {
+    transition: opacity 0.25s ease 0.2s;
+  }
+
+  .fold.is-open .fold-name {
+    opacity: 0;
+    transition: opacity 0.1s ease;
+  }
+
   .fold-body {
-    grid-template-columns: 72px 1fr;
-    gap: 14px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    display: grid;
+    grid-template-columns: var(--photo) 1fr;
+    gap: 18px;
+    padding: var(--in);
+    opacity: 0;
+    transition: opacity 0.2s ease, visibility 0s 0.2s;
+  }
+
+  .fold.is-open .fold-body {
+    opacity: 1;
+    transition: opacity 0.35s ease 0.12s;
   }
 
   .fold-body img {
-    width: 72px;
-    height: 72px;
+    width: var(--photo);
+    height: var(--photo);
+    border-radius: 18px;
   }
 
-  .fold-text p {
-    font-size: 0.95rem;
+  /* prima riga del titolo alla stessa altezza del "−" */
+  .fold-text {
+    display: flex;
+    flex-direction: column;
+    padding-top: calc(var(--row) / 2 - var(--in) - 0.69rem);
   }
+
+  .fold-text h3 {
+    padding-right: 36px;
+  }
+
+  .fold-text p:not(.fold-client) {
+    display: none;
+  }
+
+  .fold-client {
+    margin-top: 3px;
+  }
+
+  /* in fondo, allineati al bordo della foto */
+  .scales {
+    flex-direction: column;
+    gap: 7px;
+    margin-top: auto;
+    padding-bottom: 5px;
+  }
+
+  .scale {
+    gap: 5px;
+  }
+
+  .scale svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  /* pagina Progetti */
+  .projects {
+    gap: 8px;
+  }
+
+  .project-card {
+    grid-template: auto 1fr / var(--photo) 1fr auto;
+    column-gap: 18px;
+    padding: var(--in);
+    border-radius: 28px;
+  }
+
+  .project-card img {
+    grid-area: 1 / 1 / 3 / 2;
+    width: var(--photo);
+    height: var(--photo);
+    margin: 0;
+  }
+
+  .project-card h2 {
+    grid-column: 2;
+    padding-top: 6px;
+    font-size: 1.15rem;
+    line-height: 1.2;
+  }
+
+  .project-card p {
+    grid-column: 2 / -1;
+    margin-top: 3px;
+  }
+
+  .project-card svg {
+    align-self: start;
+    margin: 10px 10px 0 0;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1000px) {
+  .new-home {
+    --photo: 150px;
+  }
+}
+
+@media (max-width: 345px) {
+  .new-home {
+    --photo: 104px;
+  }
+
+  .fold-body,
+  .project-card {
+    column-gap: 14px;
+  }
+
+  .fold-text h3,
+  .project-card h2 {
+    font-size: 1rem;
+  }
+}
+
+/* menu da telefono: stessi pesi delle voci su desktop */
+.new-home .mobile-menu a {
+  font-weight: 400;
+}
+
+.new-home .mobile-menu .btn {
+  font-weight: 600;
 }
 
 /* ---------- Desktop: misure del design ---------- */
@@ -1280,6 +1580,7 @@
   .flip,
   .flip-face,
   .is-stage .block-content > *,
+  .is-snap .block-content,
   .block--page .block-content > *,
   .archive h1,
   .projects li,

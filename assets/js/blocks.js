@@ -104,12 +104,18 @@
     // con il blocco, le altre scorrendo). Solo desktop; altrove tutto visibile.
     var phases = makePhases(document.querySelector("[data-phases]"));
     var host = phases && blocks.filter(function (b) { return b.el.contains(phases.el); })[0];
-    // Solo su desktop i blocchi stanno fermi e si alternano (body.is-stage).
-    // Su telefono e tablet la pagina scorre in modo nativo (body.is-flow):
-    // nessun lavoro durante lo scroll, i contenuti compaiono quando entrano.
-    var stage = null;
+    // Tre modi, uno alla volta, come classe del body:
+    // "stage" (desktop): blocchi fermi, la dissolvenza segue lo scroll;
+    // "snap" (telefono e tablet): blocchi fermi, ma niente insegue il dito.
+    //   È il browser a fermare lo scroll su un blocco per volta (scroll-snap)
+    //   e a eseguire le dissolvenze (transizioni CSS): qui si cambia solo il
+    //   blocco attivo. Su iPhone la posizione dello scroll arriva allo script
+    //   in ritardo: ciò che la insegue va a scatti;
+    // "flow": un blocco sotto l'altro, se a schermo intero non ci stanno.
+    var mode = null, shown = 0, heroTimer = 0;
+    // processo su desktop: q è la fase raggiunta, da 0 a 4
     var q = 0, scrub = false, range = 1;
-
+    var root = document.documentElement;
     // altezza dello schermo con le barre del browser aperte: non cambia
     // mentre si scorre
     var ruler = document.createElement("div");
@@ -118,11 +124,13 @@
 
     function clamp(v) { return Math.max(0, Math.min(1, v)); }
 
-    function setMode() {
-      if (stage === wide.matches) return;
-      stage = wide.matches;
-      document.body.classList.toggle("is-stage", stage);
-      document.body.classList.toggle("is-flow", !stage);
+    function setMode(next) {
+      if (mode === next) return;
+      mode = next;
+      ["stage", "snap", "flow"].forEach(function (m) {
+        document.body.classList.toggle("is-" + m, m === mode);
+      });
+      root.classList.toggle("has-snap", mode === "snap");
       cancelAnimationFrame(raf);
       clearTimeout(idleTimer);
       raf = last = 0;
@@ -135,7 +143,51 @@
         b.content.style.opacity = b.content.style.transform = "";
         b.content.classList.remove("is-active", "is-in", "is-released");
       });
+      if (mode === "snap") show(shown);
     }
+
+    /* ---- telefono e tablet: blocchi fermi ---- */
+
+    // punto di scroll in cui il blocco è fermo (l'ultimo comincia sotto il
+    // precedente, vedi blocks.css)
+    function stop(b) {
+      return b.el.offsetTop - (parseFloat(getComputedStyle(b.el).scrollMarginTop) || 0);
+    }
+
+    function show(i) {
+      shown = i;
+      blocks.forEach(function (b, k) { b.content.classList.toggle("is-active", k === i); });
+      clearTimeout(heroTimer);
+      if (!onHeroVisible) return;
+      if (!i) onHeroVisible(true);
+      else heroTimer = setTimeout(function () { onHeroVisible(false); }, 400);
+    }
+
+    // superato un terzo della strada verso un altro blocco, si passa a quello
+    function pick() {
+      var p = Math.max(0, Math.min(blocks.length - 1, window.scrollY / step));
+      if (Math.abs(p - shown) > 0.33) show(Math.round(p + (p > shown ? 0.17 : -0.17)));
+    }
+
+    function goTo(b) { window.scrollTo({ top: mode === "stage" ? b.top : stop(b), behavior: "instant" }); }
+
+    // i link a un blocco ci arrivano subito, senza sfogliare gli altri
+    document.addEventListener("click", function (e) {
+      var a = mode === "snap" && e.target.closest && e.target.closest('a[href^="#"]');
+      var b = a && blocks.filter(function (x) { return "#" + x.el.id === a.getAttribute("href"); })[0];
+      if (!b) return;
+      e.preventDefault();
+      goTo(b);
+      pick();
+    });
+
+    // con la tastiera aperta lo scroll torna libero
+    document.addEventListener("focusin", function (e) {
+      if (e.target.matches("input:not([type=checkbox]), textarea, select")) root.classList.add("is-typing");
+    });
+    document.addEventListener("focusout", function () { root.classList.remove("is-typing"); });
+
+    /* ---- blocchi uno sotto l'altro ---- */
 
     // scorrimento nativo: ogni parte compare quando entra nello schermo
     if ("IntersectionObserver" in window) {
@@ -143,7 +195,7 @@
       var seen = new IntersectionObserver(function (list) {
         list.forEach(function (e) {
           if (e.target === blocks[0].content) {
-            if (!stage && onHeroVisible) onHeroVisible(e.isIntersecting);
+            if (mode === "flow" && onHeroVisible) onHeroVisible(e.isIntersecting);
           } else e.target.classList.toggle("is-seen", e.isIntersecting);
         });
       });
@@ -151,16 +203,35 @@
       seen.observe(blocks[0].content);
     } else document.body.classList.add("no-fade");
 
+    var size = "", step = 1;
     function measure() {
-      setMode();
       vh = ruler.offsetHeight;
+      if (!wide.matches) {
+        // solo se cambia davvero lo schermo, non con le barre del browser
+        var now = window.innerWidth + "x" + vh;
+        if (now !== size) {
+          // misure senza transizioni, altrimenti si leggono altezze a metà
+          document.body.classList.add("is-measuring");
+          setMode("snap");
+          if (blocks.some(function (b) { return b.content.offsetHeight > vh + 1; })) setMode("flow");
+          document.body.offsetWidth;
+          document.body.classList.remove("is-measuring");
+          if (size && mode === "snap") goTo(blocks[shown]);
+          size = now;
+        }
+        step = blocks[1].el.offsetTop || 1;
+        if (mode === "snap") pick();
+      } else {
+        size = "";
+        setMode("stage");
+      }
       if (phases) {
         scrub = wide.matches && !still;
         host.el.classList.toggle("has-phases", scrub);
         phases.measure();
-        if (!stage) phases.draw(4);
+        if (mode !== "stage") phases.draw(4);
       }
-      if (!stage) return;
+      if (mode !== "stage") return;
       blocks.forEach(function (b, i) {
         var extra = i ? Math.max(0, b.content.offsetHeight - vh) : 0;
         if (extra !== b.extra) {
@@ -240,7 +311,8 @@
     function wake() { if (!raf) raf = requestAnimationFrame(frame); }
 
     window.addEventListener("scroll", function () {
-      if (!stage) return;
+      if (mode === "snap") pick();
+      if (mode !== "stage") return;
       idle = false;
       clearTimeout(idleTimer);
       idleTimer = setTimeout(function () { idle = true; wake(); }, 160);
@@ -250,7 +322,8 @@
     // con il tasto Tab si arriva anche ai blocchi non visibili: ci si sposta
     blocks.forEach(function (b, i) {
       b.content.addEventListener("focusin", function (e) {
-        if (!stage) return;
+        if (mode === "snap" && i !== shown) { goTo(b); pick(); }
+        if (mode !== "stage") return;
         var y = b.top, step = -1;
         // una card del processo non ancora apparsa: si va alla sua fase
         if (b === host && scrub) step = phases.indexOf(e.target);
@@ -264,7 +337,7 @@
       var ro = new ResizeObserver(measure);
       blocks.forEach(function (b) { ro.observe(b.content); });
     }
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { size = ""; measure(); });
     measure();
 
     // arrivo da un'altra pagina con #contatti: i tratti hanno ora la loro
@@ -272,7 +345,10 @@
     var nav = document.querySelector(".navbar");
     function toHash() {
       var b = blocks.filter(function (x) { return "#" + x.el.id === location.hash; })[0];
-      if (b) window.scrollTo({ top: stage ? b.top : b.el.offsetTop - nav.offsetHeight, behavior: "instant" });
+      if (!b) return;
+      if (mode === "flow") window.scrollTo({ top: b.el.offsetTop - nav.offsetHeight, behavior: "instant" });
+      else goTo(b);
+      if (mode === "snap") pick();
     }
     if (performance.getEntriesByType("navigation").every(function (n) { return n.type === "navigate"; })) {
       toHash();
@@ -577,8 +653,16 @@
 
   /* ---------- Card che si girano (processo) ---------- */
   document.querySelectorAll("[data-flip]").forEach(function (card) {
-    var faces = card.querySelectorAll(".flip-face");
+    var faces = card.querySelectorAll(".flip-face"), turning = 0;
     card.addEventListener("click", function () {
+      // su telefono la card è in 3D solo mentre gira (vedi blocks.css)
+      if (!card.classList.contains("is-turning")) {
+        card.classList.add("is-turning", "is-ready");
+        card.offsetWidth; // posizione di partenza, senza animarla
+        card.classList.remove("is-ready");
+      }
+      clearTimeout(turning);
+      turning = setTimeout(function () { card.classList.remove("is-turning"); }, 800);
       var back = card.classList.toggle("is-flipped");
       card.setAttribute("aria-pressed", back);
       faces[0].setAttribute("aria-hidden", back);
@@ -589,16 +673,6 @@
   /* ---------- Tecnologie, progetti e servizi: una card aperta per fila ---------- */
   document.querySelectorAll("[data-folds]").forEach(function (row) {
     var folds = Array.prototype.slice.call(row.querySelectorAll(".fold"));
-
-    // altezza dei testi, per aprire le card quanto serve su telefono
-    function measure() {
-      folds.forEach(function (f) {
-        f.style.setProperty("--text", f.querySelector(".fold-text").offsetHeight + "px");
-      });
-    }
-    measure();
-    window.addEventListener("resize", measure);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
 
     function set(f, open) {
       f.classList.toggle("is-open", open);
