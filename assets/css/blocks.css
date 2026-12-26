@@ -840,15 +840,16 @@
   }
 
   .new-home {
-    --nav-bottom: calc(40 * var(--u) + 66px);
-    --pad-x: calc(100 * var(--u));
+    --nav-bottom: calc(20 * var(--u) + 66px);
+    /* i contenuti rientrano di 60u rispetto alla navbar */
+    --pad-x: calc(80 * var(--u));
     /* sotto la navbar, fra titolo, contenuto e testo, e in fondo: spazi uguali */
-    --pad-y: calc(74 * var(--u));
+    --pad-y: calc(78 * var(--u));
   }
 
   .new-home .nav-wrap {
-    top: calc(40 * var(--u));
-    padding: 0 calc(40 * var(--u));
+    top: calc(20 * var(--u));
+    padding: 0 calc(20 * var(--u));
   }
 
   .block-content {
@@ -883,13 +884,13 @@
   .process,
   .folds,
   .contact-form {
-    height: calc(397 * var(--u));
+    height: calc(407 * var(--u));
   }
 
-  /* card da 301u, 25u di spazio e linea delle fasi: insieme fanno 397u */
+  /* card da 311u, 25u di spazio e linea delle fasi: insieme fanno 407u */
   .process {
     display: grid;
-    grid-template-rows: calc(301.25 * var(--u)) 1fr;
+    grid-template-rows: calc(311.25 * var(--u)) 1fr;
     gap: calc(25 * var(--u));
   }
 
@@ -1068,18 +1069,18 @@
     position: absolute;
     left: calc(30 * var(--u));
     top: calc(30 * var(--u));
-    width: calc(331 * var(--u));
-    height: calc(337 * var(--u));
+    width: calc(341 * var(--u));
+    height: calc(347 * var(--u));
     border-radius: calc(23.5 * var(--u));
   }
 
   .fold-text {
     position: absolute;
-    left: calc(391 * var(--u));
+    left: calc(401 * var(--u));
     /* 30u fra il "−" e il titolo, come fra la foto e il testo */
     top: calc(65.5 * var(--u));
     /* fissa, così il testo non va a capo mentre la card si allarga */
-    width: calc(394 * var(--u));
+    width: calc(424 * var(--u));
   }
 
   .fold-text h3 {
@@ -1120,12 +1121,12 @@
 
   /* Le card vanno dal bordo alto delle card della home al fondo del
      paragrafo che le segue. --free è lo spazio fra navbar e fondo pagina,
-     --drop la distanza dal titolo (come .block-content: 48u il titolo, 397u
+     --drop la distanza dal titolo (come .block-content: 48u il titolo, 407u
      le card, 72u il testo). La larghezza segue: la foto resta 331 x 337. */
   .is-row {
     --free: calc(100vh - var(--nav-bottom) - 2 * var(--pad-y));
     --free: calc(100svh - var(--nav-bottom) - 2 * var(--pad-y));
-    --drop: max(24 * var(--u), (var(--free) - 517 * var(--u)) / 2);
+    --drop: max(24 * var(--u), (var(--free) - 527 * var(--u)) / 2);
     --card: calc(var(--free) - 48 * var(--u) - var(--drop));
     --photo: calc(var(--card) - 90 * var(--u) - 2.4 * max(13px, 20 * var(--u)));
   }

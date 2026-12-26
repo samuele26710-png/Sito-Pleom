@@ -61,3 +61,4 @@ Il lavoro è sul branch `nuovo-sito`; il sito online non cambia finché non è t
 - [x] Pagina Progetti (archivio) per desktop
 - [x] Pagina Servizi per desktop
 - [x] Navbar nuova
+- [x] Navbar più larga e più in alto, con i contenuti di tutte le pagine riallineati (desktop)
