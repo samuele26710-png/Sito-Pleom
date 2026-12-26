@@ -1,4 +1,4 @@
-/* Nuova home: blocchi in dissolvenza, oggetti dell'hero, tecnologie. */
+/* Nuova home: blocchi in dissolvenza, oggetti dell'hero, card apribili. */
 (function () {
   "use strict";
 
@@ -314,18 +314,20 @@
     };
   })();
 
-  /* ---------- Tecnologie: una aperta alla volta ---------- */
-  var techs = Array.prototype.slice.call(document.querySelectorAll("[data-tech]"));
+  /* ---------- Tecnologie e progetti: una card aperta per fila ---------- */
+  document.querySelectorAll("[data-folds]").forEach(function (row) {
+    var folds = Array.prototype.slice.call(row.querySelectorAll(".fold"));
 
-  function setTech(t, open) {
-    t.classList.toggle("is-open", open);
-    t.querySelector(".tech-toggle").setAttribute("aria-expanded", open);
-  }
+    function set(f, open) {
+      f.classList.toggle("is-open", open);
+      f.querySelector(".fold-toggle").setAttribute("aria-expanded", open);
+    }
 
-  techs.forEach(function (t) {
-    t.querySelector(".tech-toggle").addEventListener("click", function () {
-      var open = !t.classList.contains("is-open");
-      techs.forEach(function (o) { setTech(o, o === t && open); });
+    folds.forEach(function (f) {
+      f.querySelector(".fold-toggle").addEventListener("click", function () {
+        var open = !f.classList.contains("is-open");
+        folds.forEach(function (o) { set(o, o === f && open); });
+      });
     });
   });
 })();

@@ -193,14 +193,14 @@
   font-size: 1.15rem;
 }
 
-/* ---------- 3. Tecnologie ---------- */
+/* ---------- 3 e 4. Tecnologie e progetti: card apribili in fila ---------- */
 
-.techs {
+.folds {
   display: grid;
   gap: 8px;
 }
 
-.tech {
+.fold {
   position: relative;
   overflow: hidden;
   border-radius: 28px;
@@ -208,7 +208,7 @@
   color: #ffffff;
 }
 
-.tech-toggle {
+.fold-toggle {
   position: relative;
   display: flex;
   align-items: center;
@@ -224,15 +224,15 @@
   cursor: pointer;
 }
 
-.tech-sign {
+.fold-sign {
   position: relative;
   flex: none;
   width: 16px;
   height: 16px;
 }
 
-.tech-sign::before,
-.tech-sign::after {
+.fold-sign::before,
+.fold-sign::after {
   content: "";
   position: absolute;
   left: 0;
@@ -244,37 +244,42 @@
   transition: transform 0.4s var(--ease);
 }
 
-.tech-sign::after {
+.fold-sign::after {
   transform: rotate(90deg);
 }
 
-.tech.is-open .tech-sign::after {
+.fold.is-open .fold-sign::after {
   transform: rotate(0deg);
 }
 
-.tech-body {
+.fold-body {
   visibility: hidden;
 }
 
-.tech.is-open .tech-body {
+.fold.is-open .fold-body {
   visibility: visible;
 }
 
-.tech-body img {
+.fold-body img {
   object-fit: cover;
+  object-position: 50% var(--focus, 50%);
 }
 
-.tech-text h3 {
+.fold-text h3 {
   font-size: 1.15rem;
   font-weight: 600;
   line-height: 1.2;
 }
 
 /* stesso corpo dei paragrafi sotto (.block-text) */
-.tech-text p {
+.fold-text p {
   margin: 0;
   font-size: 1.05rem;
   line-height: 1.25;
+}
+
+.fold-text .fold-client {
+  opacity: 0.6;
 }
 
 /* ---------- 5. Contatti ---------- */
@@ -397,7 +402,7 @@
 }
 
 .contact-form :focus-visible,
-.tech-toggle:focus-visible {
+.fold-toggle:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: -5px;
 }
@@ -445,10 +450,10 @@
   }
 }
 
-/* ---------- Telefoni e tablet: tecnologie una sotto l'altra ---------- */
+/* ---------- Telefoni e tablet: card una sotto l'altra ---------- */
 
 @media (max-width: 1000px) {
-  .tech-body {
+  .fold-body {
     display: grid;
     grid-template-columns: 100px 1fr;
     align-items: center;
@@ -459,26 +464,49 @@
     transition: height 0.45s var(--ease), opacity 0.3s ease, visibility 0s 0.45s;
   }
 
-  .tech.is-open .tech-body {
+  .fold.is-open .fold-body {
     height: 118px;
     opacity: 1;
     transition: height 0.45s var(--ease), opacity 0.3s ease 0.1s;
   }
 
-  .tech-body img {
+  .fold-body img {
     width: 100px;
     height: 100px;
     border-radius: 18px;
     align-self: start;
   }
 
-  .tech-text {
+  .fold-text {
     align-self: start;
   }
 
   /* il nome è già nella riga sopra */
-  .tech-text h3 {
+  .fold-text h3 {
     display: none;
+  }
+}
+
+/* telefoni stretti: il testo della card va su più righe */
+@media (max-width: 389px) {
+  .fold.is-open .fold-body {
+    height: 140px;
+  }
+}
+
+@media (max-width: 345px) {
+  .fold-body {
+    grid-template-columns: 72px 1fr;
+    gap: 14px;
+  }
+
+  .fold-body img {
+    width: 72px;
+    height: 72px;
+  }
+
+  .fold-text p {
+    font-size: 0.95rem;
   }
 }
 
@@ -531,8 +559,7 @@
   }
 
   .steps,
-  .techs,
-  .projects-space,
+  .folds,
   .contact-form {
     height: calc(397 * var(--u));
   }
@@ -551,25 +578,25 @@
     font-size: calc(20 * var(--u));
   }
 
-  .techs {
+  .folds {
     display: flex;
     gap: calc(25 * var(--u));
   }
 
-  .tech {
+  .fold {
     flex: 0 0 calc(68 * var(--u));
     height: 100%;
     border-radius: calc(34 * var(--u));
     transition: flex-grow 0.6s var(--ease), border-radius 0.6s var(--ease);
   }
 
-  .tech.is-open {
+  .fold.is-open {
     /* prende tutto lo spazio rimasto: la fila arriva al margine destro */
     flex-grow: 1;
     border-radius: calc(50 * var(--u));
   }
 
-  .tech-toggle {
+  .fold-toggle {
     position: absolute;
     top: 0;
     right: 0;
@@ -581,12 +608,12 @@
     font-size: calc(20 * var(--u));
   }
 
-  .tech.is-open .tech-toggle {
+  .fold.is-open .fold-toggle {
     right: calc(7 * var(--u));
     height: calc(80 * var(--u));
   }
 
-  .tech-sign {
+  .fold-sign {
     position: absolute;
     left: 50%;
     top: calc(40 * var(--u));
@@ -595,7 +622,7 @@
     transform: translate(-50%, -50%);
   }
 
-  .tech-name {
+  .fold-name {
     position: absolute;
     left: 50%;
     bottom: calc(30 * var(--u));
@@ -606,12 +633,12 @@
     transition: opacity 0.25s ease 0.25s;
   }
 
-  .tech.is-open .tech-name {
+  .fold.is-open .fold-name {
     opacity: 0;
     transition: opacity 0.1s ease;
   }
 
-  .tech-body {
+  .fold-body {
     position: absolute;
     left: 0;
     top: 0;
@@ -621,12 +648,12 @@
     transition: opacity 0.2s ease, visibility 0s 0.2s;
   }
 
-  .tech.is-open .tech-body {
+  .fold.is-open .fold-body {
     opacity: 1;
     transition: opacity 0.4s ease 0.15s;
   }
 
-  .tech-body img {
+  .fold-body img {
     position: absolute;
     left: calc(30 * var(--u));
     top: calc(30 * var(--u));
@@ -635,7 +662,7 @@
     border-radius: calc(23.5 * var(--u));
   }
 
-  .tech-text {
+  .fold-text {
     position: absolute;
     left: calc(391 * var(--u));
     /* 30u fra il "−" e il titolo, come fra la foto e il testo */
@@ -644,14 +671,18 @@
     width: calc(394 * var(--u));
   }
 
-  .tech-text h3 {
+  .fold-text h3 {
     font-size: calc(20 * var(--u));
   }
 
-  .tech-text p {
+  .fold-text p {
     margin-top: calc(24 * var(--u));
     font-size: max(13px, calc(20 * var(--u)));
     line-height: 1.2;
+  }
+
+  .fold-text h3 + .fold-client {
+    margin-top: 0;
   }
 
   .contact-form {
@@ -691,10 +722,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tech,
-  .tech-body,
-  .tech-name,
-  .tech-sign::after {
+  .fold,
+  .fold-body,
+  .fold-name,
+  .fold-sign::after {
     transition: none !important;
   }
 }
