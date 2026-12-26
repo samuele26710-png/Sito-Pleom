@@ -211,13 +211,16 @@
   list-style: none;
 }
 
-/* Card quadrate che si girano. Ogni faccia ruota per conto suo, con la sua
+/* Card che si girano (.flip). Ogni faccia ruota per conto suo, con la sua
    prospettiva: su Safari il retro non traspare mai dal fronte. */
 .step-card {
+  aspect-ratio: 1;
+}
+
+.flip {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 1;
   padding: 0;
   border: 0;
   background: none;
@@ -228,7 +231,7 @@
   transition: transform 0.25s var(--ease);
 }
 
-.step-face {
+.flip-face {
   position: absolute;
   inset: 0;
   border-radius: 34px;
@@ -238,16 +241,16 @@
   transition: transform 0.7s var(--ease), background 0.25s ease;
 }
 
-.step-front,
-.step-card.is-flipped .step-back {
+.flip-front,
+.flip.is-flipped .flip-back {
   transform: perspective(1200px) rotateY(0deg);
 }
 
-.step-back {
+.flip-back {
   transform: perspective(1200px) rotateY(-180deg);
 }
 
-.step-card.is-flipped .step-front {
+.flip.is-flipped .flip-front {
   transform: perspective(1200px) rotateY(180deg);
 }
 
@@ -520,7 +523,7 @@
   outline-offset: -5px;
 }
 
-.step-card:focus-visible {
+.flip:focus-visible {
   outline: 2px solid var(--black);
   outline-offset: 4px;
   border-radius: 34px;
@@ -591,6 +594,51 @@
   height: 16px;
 }
 
+/* pagina Servizi: stessa card, ma si gira e dietro ha la descrizione */
+.service-card {
+  height: 100%;
+}
+
+.service-front {
+  position: relative;
+  inset: auto;
+}
+
+/* .project-card ha una sua transizione: qui vale quella della rotazione */
+.flip .service-front {
+  transition: transform 0.7s var(--ease), background 0.25s ease;
+}
+
+.service-name {
+  font-weight: 600;
+}
+
+.project-card .step-turn {
+  position: static;
+}
+
+.service-back {
+  box-sizing: border-box;
+  padding: 22px;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.service-back .service-name,
+.service-text {
+  display: block;
+}
+
+.service-text {
+  margin-top: 18px;
+}
+
+.service-back .step-turn {
+  top: auto;
+  right: 18px;
+  bottom: 25px;
+}
+
 .archive h1,
 .projects li {
   animation: archive-in 0.5s ease both;
@@ -657,7 +705,7 @@
   .contact-form select:hover,
   .contact-form textarea:hover,
   .project-card[href]:hover,
-  .step-card:hover .step-face,
+  .flip:hover .flip-face,
   .fold:not(.is-open):hover {
     background: #2a2a2a;
   }
@@ -669,7 +717,7 @@
 
 .new-home .btn:active,
 .contact-form button:active,
-.step-card:active,
+.flip:active,
 .project-card[href]:active,
 .fold:not(.is-open):active {
   transform: scale(0.97);
@@ -891,7 +939,7 @@
     height: calc(215svh + var(--extra, 0px));
   }
 
-  .step-face {
+  .flip-face {
     border-radius: calc(50 * var(--u));
   }
 
@@ -1067,6 +1115,7 @@
     height: 100svh;
     padding-bottom: 0;
     overflow: hidden;
+    overflow: clip;
   }
 
   /* Le card vanno dal bordo alto delle card della home al fondo del
@@ -1106,6 +1155,32 @@
   .is-row .project-card img {
     height: var(--photo);
     aspect-ratio: auto;
+  }
+
+  /* qui sotto la foto c'è una riga sola: la foto prende il posto dell'altra */
+  .is-row .service-front img {
+    height: calc(var(--photo) + 1.2 * max(13px, 20 * var(--u)));
+  }
+
+  .project-card .step-turn {
+    width: calc(22 * var(--u));
+    height: calc(22 * var(--u));
+  }
+
+  .service-back {
+    padding: calc(36 * var(--u));
+    font-size: max(13px, calc(20 * var(--u)));
+    line-height: 1.2;
+  }
+
+  .service-text {
+    margin-top: calc(24 * var(--u));
+  }
+
+  .service-back .step-turn {
+    top: auto;
+    right: calc(30 * var(--u));
+    bottom: calc(31 * var(--u));
   }
 
   .project-card svg {
@@ -1154,8 +1229,8 @@
   .fold-body,
   .fold-name,
   .fold-sign::after,
-  .step-card,
-  .step-face,
+  .flip,
+  .flip-face,
   .is-stage .block-content > *,
   .archive h1,
   .projects li {

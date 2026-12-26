@@ -528,16 +528,15 @@
     // con il tasto Tab la riga va fino alla card selezionata
     row.addEventListener("focusin", function (e) {
       var li = e.target.closest("li");
-      if (!on || !li) return;
-      box.querySelector(".archive-pin").scrollLeft = 0;
+      if (!on || !li || !e.target.matches(":focus-visible")) return; // non con il clic
       window.scrollTo({ top: box.offsetTop + Math.min(travel, li.offsetLeft - row.offsetLeft), behavior: "instant" });
     });
     measure();
   })();
 
-  /* ---------- Processo: card che si girano ---------- */
+  /* ---------- Card che si girano (processo e servizi) ---------- */
   document.querySelectorAll("[data-flip]").forEach(function (card) {
-    var faces = card.querySelectorAll(".step-face");
+    var faces = card.querySelectorAll(".flip-face");
     card.addEventListener("click", function () {
       var back = card.classList.toggle("is-flipped");
       card.setAttribute("aria-pressed", back);
