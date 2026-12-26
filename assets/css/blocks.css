@@ -419,7 +419,19 @@
 
 /* ---------- Navbar ---------- */
 
+/* pagina corrente e pulsante hanno la stessa altezza (navbar: 42 + 24 = 66px,
+   vedi --nav-bottom) */
+.new-home .nav-links a,
+.new-home .nav-cta .btn {
+  box-sizing: border-box;
+  height: 42px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
 .new-home .nav-links a {
+  display: flex;
+  align-items: center;
   font-weight: 400;
 }
 
@@ -467,7 +479,7 @@
 
 @media (min-width: 761px) and (max-width: 1000px) {
   .new-home {
-    --nav-bottom: 90px;
+    --nav-bottom: 86px;
   }
 }
 
@@ -540,7 +552,7 @@
   }
 
   .new-home {
-    --nav-bottom: calc(40 * var(--u) + 70px);
+    --nav-bottom: calc(40 * var(--u) + 66px);
     --pad-x: calc(100 * var(--u));
     /* sotto la navbar, fra titolo, contenuto e testo, e in fondo: spazi uguali */
     --pad-y: calc(74 * var(--u));
