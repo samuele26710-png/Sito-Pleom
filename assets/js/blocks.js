@@ -387,6 +387,17 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(true); });
   })();
 
+  /* ---------- Processo: card che si girano ---------- */
+  document.querySelectorAll("[data-flip]").forEach(function (card) {
+    var faces = card.querySelectorAll(".step-face");
+    card.addEventListener("click", function () {
+      var back = card.classList.toggle("is-flipped");
+      card.setAttribute("aria-pressed", back);
+      faces[0].setAttribute("aria-hidden", back);
+      faces[1].setAttribute("aria-hidden", !back);
+    });
+  });
+
   /* ---------- Tecnologie e progetti: una card aperta per fila ---------- */
   document.querySelectorAll("[data-folds]").forEach(function (row) {
     var folds = Array.prototype.slice.call(row.querySelectorAll(".fold"));

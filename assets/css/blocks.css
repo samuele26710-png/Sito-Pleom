@@ -203,20 +203,99 @@
 
 .steps {
   display: grid;
-  gap: 14px;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.steps li {
-  display: grid;
-  place-items: center;
-  height: calc(var(--row) + 8px);
+/* Card quadrate che si girano. Ogni faccia ruota per conto suo, con la sua
+   prospettiva: su Safari il retro non traspare mai dal fronte. */
+.step-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffffff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease);
+}
+
+.step-face {
+  position: absolute;
+  inset: 0;
   border-radius: 34px;
   background: var(--black);
-  color: #ffffff;
-  font-size: 1.15rem;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transition: transform 0.7s var(--ease), background 0.25s ease;
+}
+
+.step-front,
+.step-card.is-flipped .step-back {
+  transform: perspective(1200px) rotateY(0deg);
+}
+
+.step-back {
+  transform: perspective(1200px) rotateY(-180deg);
+}
+
+.step-card.is-flipped .step-front {
+  transform: perspective(1200px) rotateY(180deg);
+}
+
+.step-turn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 15px;
+  height: 15px;
+  overflow: visible;
+}
+
+.step-icon {
+  position: absolute;
+  left: 50%;
+  top: 20%;
+  width: 68px;
+  height: 68px;
+  transform: translateX(-50%);
+}
+
+.step-name {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.step-front .step-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 15%;
+  text-align: center;
+}
+
+.step-back {
+  padding: 15px 14px;
+}
+
+.step-back .step-name {
+  padding-right: 22px;
+}
+
+.step-text {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.88rem;
+  line-height: 1.2;
 }
 
 /* ---------- 3 e 4. Tecnologie e progetti: card apribili in fila ---------- */
@@ -431,6 +510,12 @@
   outline-offset: -5px;
 }
 
+.step-card:focus-visible {
+  outline: 2px solid var(--black);
+  outline-offset: 4px;
+  border-radius: 34px;
+}
+
 /* ---------- Navbar ---------- */
 
 /* pagina corrente e pulsante hanno la stessa altezza (navbar: 42 + 24 = 66px,
@@ -498,6 +583,7 @@
   .contact-form input:not([type="checkbox"]):hover,
   .contact-form select:hover,
   .contact-form textarea:hover,
+  .step-card:hover .step-face,
   .fold:not(.is-open):hover {
     background: #2a2a2a;
   }
@@ -509,6 +595,7 @@
 
 .new-home .btn:active,
 .contact-form button:active,
+.step-card:active,
 .fold:not(.is-open):active {
   transform: scale(0.97);
 }
@@ -534,7 +621,6 @@
     --pad-x: 40px;
   }
 
-  .steps,
   .contact-form {
     grid-template-columns: 1fr 1fr;
   }
@@ -552,6 +638,10 @@
 }
 
 @media (min-width: 761px) and (max-width: 1000px) {
+  .steps {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
   .new-home {
     --nav-bottom: 86px;
   }
@@ -671,18 +761,53 @@
     height: calc(397 * var(--u));
   }
 
+  /* quattro quadrati da 301u, sfalsati di 96u: insieme fanno i 397u */
   .steps {
-    grid-template: auto auto / auto auto;
-    grid-auto-flow: column;
-    place-content: space-between;
-    gap: 0;
+    grid-template-columns: repeat(4, 1fr);
+    gap: calc(25 * var(--u));
   }
 
-  .steps li {
-    width: calc(301.25 * var(--u));
-    height: calc(68 * var(--u));
-    border-radius: calc(34 * var(--u));
+  .steps li:nth-child(odd) {
+    align-self: end;
+  }
+
+  .step-face {
+    border-radius: calc(50 * var(--u));
+  }
+
+  .step-turn {
+    top: calc(33 * var(--u));
+    right: calc(33 * var(--u));
+    width: calc(22 * var(--u));
+    height: calc(22 * var(--u));
+  }
+
+  .step-icon {
+    top: calc(51 * var(--u));
+    width: calc(136 * var(--u));
+    height: calc(136 * var(--u));
+  }
+
+  .step-name {
     font-size: calc(20 * var(--u));
+  }
+
+  .step-front .step-name {
+    top: calc(231 * var(--u));
+    bottom: auto;
+  }
+
+  .step-back {
+    padding: calc(33 * var(--u)) calc(36 * var(--u));
+  }
+
+  .step-back .step-name {
+    padding-right: calc(24 * var(--u));
+  }
+
+  .step-text {
+    margin-top: calc(24 * var(--u));
+    font-size: max(13px, calc(20 * var(--u)));
   }
 
   .folds {
@@ -834,6 +959,8 @@
   .fold-name,
   .fold-sign::after,
   .nav-pill,
+  .step-card,
+  .step-face,
   .is-stage .block-content > * {
     transition: none !important;
   }
