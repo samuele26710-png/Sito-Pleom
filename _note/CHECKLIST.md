@@ -7,6 +7,7 @@ Le modifiche vanno sul branch `main` e sono subito online.
 ## 1. Richieste di Samuele
 
 - [ ] **Ottimizzare il sito da mobile** (home, Servizi, Progetti, menu, footer)
+  - [x] home più rapida: tratti di scorrimento corti, contenuti subito pronti, foto piccole (`assets/img/small`)
 - [ ] **Riscrivere meglio i testi di tutte le card**
   - [ ] 4 fasi del processo
   - [ ] 6 tecnologie

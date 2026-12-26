@@ -9,6 +9,7 @@
      secondo e il terzo. Segue lo scroll con un po' di morbidezza e, quando lo
      scroll si ferma a metà, si posa sul blocco più vicino. */
   var FADE = 0.6; // tratto di dissolvenza, in altezze di schermo
+  var wide = window.matchMedia("(min-width: 1001px)");
   /* ---------- Processo: le card e la linea delle fasi ----------
      La linea è un solo tracciato: quattro pill unite da un collo. Ogni pill
      nasce come una goccia dalla precedente e si allunga verso destra. */
@@ -103,7 +104,9 @@
     // con il blocco, le altre scorrendo). Solo desktop; altrove tutto visibile.
     var phases = makePhases(document.querySelector("[data-phases]"));
     var host = phases && blocks.filter(function (b) { return b.el.contains(phases.el); })[0];
-    var wide = window.matchMedia("(min-width: 1001px)");
+    // su telefono e tablet tutto più immediato: il dito deve vedere subito
+    // l'effetto (i tratti più corti sono in blocks.css)
+    var fade = FADE, chase = 14, settle = 7, pause = 160;
     var q = 0, scrub = false, range = 1;
     document.body.classList.add("is-stage");
 
@@ -117,6 +120,10 @@
 
     function measure() {
       vh = ruler.offsetHeight;
+      fade = wide.matches ? FADE : 0.5;
+      chase = wide.matches ? 14 : 26;
+      settle = wide.matches ? 7 : 13;
+      pause = wide.matches ? 160 : 90;
       if (phases) {
         scrub = wide.matches && !still;
         host.el.classList.toggle("has-phases", scrub);
@@ -139,7 +146,7 @@
 
     function scrollPos() {
       var y = window.scrollY, p = 0;
-      for (var i = 1; i < blocks.length; i++) p += clamp((y - blocks[i].top) / (FADE * vh) + 1);
+      for (var i = 1; i < blocks.length; i++) p += clamp((y - blocks[i].top) / (fade * vh) + 1);
       return p;
     }
 
@@ -190,7 +197,7 @@
       var goal = scrollPos();
       if (idle || still) goal = Math.round(goal);
       if (pos === null || still) pos = goal;
-      else pos += (goal - pos) * (1 - Math.exp(-dt * (idle ? 7 : 14)));
+      else pos += (goal - pos) * (1 - Math.exp(-dt * (idle ? settle : chase)));
       if (Math.abs(goal - pos) < 0.002) pos = goal;
       draw();
       var settled = advance(dt);
@@ -203,7 +210,7 @@
     window.addEventListener("scroll", function () {
       idle = false;
       clearTimeout(idleTimer);
-      idleTimer = setTimeout(function () { idle = true; wake(); }, 160);
+      idleTimer = setTimeout(function () { idle = true; wake(); }, pause);
       wake();
     }, { passive: true });
 
@@ -424,7 +431,9 @@
         o.el.style.transition = "none";
         o.el.classList.remove("is-on");
         o.el.offsetWidth; // applica subito la trasparenza
-        o.el.style.transition = "opacity 0.9s ease " + (0.2 + i * 0.28 + rand(0, 0.12)).toFixed(2) + "s";
+        o.el.style.transition = wide.matches
+          ? "opacity 0.9s ease " + (0.2 + i * 0.28 + rand(0, 0.12)).toFixed(2) + "s"
+          : "opacity 0.6s ease " + (i * 0.14).toFixed(2) + "s";
       });
       // due fotogrammi: la pagina è già disegnata quando parte la dissolvenza
       requestAnimationFrame(function () {

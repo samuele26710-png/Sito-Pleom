@@ -91,6 +91,25 @@
   transition-delay: 0.24s;
 }
 
+/* telefono e tablet: tratti corti, così una strisciata cambia blocco, e
+   contenuti subito pronti, senza cascata */
+@media (max-width: 1000px) {
+  .is-stage .block {
+    height: calc(65vh + var(--extra, 0px));
+    height: calc(65svh + var(--extra, 0px));
+  }
+
+  .is-stage .block:last-child {
+    height: calc(105vh + var(--extra, 0px));
+    height: calc(105svh + var(--extra, 0px));
+  }
+
+  .is-stage .block:not(.block--hero) .block-content > * {
+    opacity: 1;
+    transition: none;
+  }
+}
+
 /* ultimo blocco: quando entra il footer si stacca dallo schermo e scorre
    con la pagina, attaccato al footer */
 .is-stage .block-content.is-released {
