@@ -259,10 +259,14 @@
     var TITLE = 0.8;
     // per ogni piano: vicinanza e punto del giro da cui parte (0 = entra da
     // destra, 1 = esce a sinistra) l'oggetto che passa sopra il titolo
-    var PLANES = [{ k: 0.45, at: 0.56 }, { k: 0.82, at: 0.84 }, { k: 1.18, at: 0.31 }];
+    // Ogni prodotto è in scena una volta sola: servono 6 prodotti per tre
+    // piani, con meno se ne usano due.
+    var PLANES = models.length < 6
+      ? [{ k: 1.18, at: 0.31 }, { k: 0.7, at: 0.84 }]
+      : [{ k: 1.18, at: 0.31 }, { k: 0.82, at: 0.84 }, { k: 0.45, at: 0.56 }];
     var W = 0, H = 0, base = 0, speed = 0, reach = 0.76; // lato e px al secondo a k = 1
     var items = [], bench = [], pointer = null, hot = null;
-    var visible = true, raf = 0, last = 0, touchTimer = 0;
+    var visible = true, raf = 0, last = 0, touchTimer = 0, entered = false;
 
     function lerp(a, b, t) { return a + (b - a) * t; }
     function rand(a, b) { return lerp(a, b, Math.random()); }
@@ -398,42 +402,46 @@
     }
 
     function build() {
-      // in scena ce n'è un numero fisso; gli altri aspettano in panchina e
-      // danno il cambio a chi esce. Con pochi progetti si aggiungono copie.
-      var count = PLANES.length * 2;
-      var total = Math.max(models.length, Math.ceil((count + 2) / models.length) * models.length);
-      for (var i = 0; i < total; i++) {
-        var el = models[i % models.length];
-        if (i >= models.length) {
-          el = el.cloneNode(true);
-          el.setAttribute("aria-hidden", "true");
-          el.tabIndex = -1;
-          box.appendChild(el);
-        }
-        bench.push({ el: el, img: el.querySelector("img"), px: +el.querySelector("img").getAttribute("width"), name: el.getAttribute("data-name"), tilt: +el.getAttribute("data-tilt") || 40 });
-      }
+      models.forEach(function (el) {
+        var img = el.querySelector("img");
+        bench.push({ el: el, img: img, px: +img.getAttribute("width"), name: el.getAttribute("data-name"), tilt: +el.getAttribute("data-tilt") || 40 });
+      });
       bench.sort(function () { return Math.random() - 0.5; });
       PLANES.forEach(function (p, i) {
         [true, false].forEach(function (above) {
+          if (!bench.length) return;
           var o = { k: p.k, above: above, at: (p.at + (above ? 0 : 0.5)) % 1, f: (i * 0.37 + (above ? 0.2 : 0.7)) % 1, pace: 1, late: 0 };
           items.push(o);
           swap(o);
           vary(o);
-          if (o.ready) o.ready();
         });
       });
     }
 
-    // chi entra: il primo della panchina che non sia già in scena, o almeno
-    // non sullo stesso piano. I file piccoli stanno lontani, per non sgranarsi
-    function next(o) {
-      var best = 0, low = Infinity;
-      bench.forEach(function (m, i) {
-        var cost = m.px * 1.2 < base * o.k * Math.sqrt(m.img.width / m.img.height || 1) ? 10 : 0;
-        items.forEach(function (p) {
-          if (p !== o && p.thing && p.thing.name === m.name) cost += p.k === o.k ? 3 : p.above === o.above ? 2 : 1;
+    // entrata: i prodotti compaiono uno alla volta, in ordine sparso
+    function enter() {
+      items.slice().sort(function () { return Math.random() - 0.5; }).forEach(function (o, i) {
+        o.el.style.transition = "none";
+        o.el.classList.remove("is-on");
+        o.el.offsetWidth; // applica subito la trasparenza
+        o.el.style.transition = "opacity 0.9s ease " + (0.2 + i * 0.28 + rand(0, 0.12)).toFixed(2) + "s";
+      });
+      // due fotogrammi: la pagina è già disegnata quando parte la dissolvenza
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          entered = true;
+          items.forEach(function (o) { if (o.ready) o.ready(); });
         });
-        if (cost < low) { low = cost; best = i; }
+      });
+    }
+
+    // chi entra: il primo della panchina, dove può c'è sempre un prodotto
+    // nuovo. I file piccoli stanno lontani, per non sgranarsi
+    function next(o) {
+      var best = 0;
+      bench.some(function (m, i) {
+        best = i;
+        return m.px * 1.2 >= base * o.k * Math.sqrt(m.img.width / m.img.height || 1);
       });
       return bench.splice(best, 1)[0];
     }
@@ -442,6 +450,7 @@
     function swap(o) {
       if (o.thing) {
         if (hot === o) setHot(null);
+        o.thing.el.style.transition = "none"; // è fuori dallo schermo
         o.thing.el.classList.remove("is-on");
         bench.push(o.thing);
         o.thing = null;
@@ -462,12 +471,18 @@
         m.el.classList.add("is-on");
       }
       if (m.img.complete && m.img.naturalWidth) o.ready = ready;
-      else { o.ready = null; m.img.addEventListener("load", ready, { once: true }); }
+      else {
+        o.ready = null;
+        m.img.addEventListener("load", function () { o.ready = ready; if (entered) ready(); }, { once: true });
+      }
     }
 
     measure();
     build();
+    enter();
     play();
+    // tornando indietro da un'altra pagina il browser la ripresenta com'era
+    window.addEventListener("pageshow", function (e) { if (e.persisted) { last = 0; enter(); play(); } });
 
     hero.addEventListener("pointermove", function (e) {
       if (e.pointerType !== "mouse") return;
@@ -497,6 +512,25 @@
       if (!on) { pointer = null; setHot(null); }
       play();
     };
+  })();
+
+  /* ---------- Archivio: le card compaiono man mano che si scende ---------- */
+  (function () {
+    var cards = document.querySelectorAll(".projects li");
+    if (!cards.length) return;
+    if (!("IntersectionObserver" in window)) {
+      cards.forEach(function (li) { li.classList.add("is-in"); });
+      return;
+    }
+    var seen = new IntersectionObserver(function (list) {
+      list.forEach(function (e) {
+        // anche quelle già passate, se si arriva a metà pagina
+        if (!e.isIntersecting && e.boundingClientRect.top > 0) return;
+        e.target.classList.add("is-in");
+        seen.unobserve(e.target);
+      });
+    }, { threshold: 0.2 });
+    cards.forEach(function (li) { seen.observe(li); });
   })();
 
   /* ---------- Card che si girano (processo) ---------- */

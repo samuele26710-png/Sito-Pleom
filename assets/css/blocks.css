@@ -160,11 +160,13 @@
   /* il passaggio del cursore è calcolato sulla sagoma del PNG: solo
      l'oggetto toccato davvero diventa cliccabile (.is-hot) */
   pointer-events: none;
+  opacity: 0;
   will-change: transform;
 }
 
 .hero-object.is-on {
   visibility: visible;
+  opacity: 1;
 }
 
 .hero-object.is-hot {
@@ -401,6 +403,32 @@
   opacity: 0.6;
 }
 
+/* costi e tempi delle tecnologie, da 1 a 5 */
+.scales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 12px;
+}
+
+.scale {
+  display: flex;
+  gap: 4px;
+}
+
+.scale svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+}
+
+.scale .is-off {
+  opacity: 0.6;
+}
+
 /* ---------- 5. Contatti ---------- */
 
 .contact-form {
@@ -603,14 +631,26 @@
 }
 
 .block--page .block-content > *,
-.archive h1,
-.projects li {
+.archive h1 {
   animation: archive-in 0.5s ease both;
 }
 
-.projects li:nth-child(3n + 1) { animation-delay: 0.12s; }
-.projects li:nth-child(3n + 2) { animation-delay: 0.2s; }
-.projects li:nth-child(3n) { animation-delay: 0.28s; }
+/* le card compaiono quando entrano nello schermo (blocks.js aggiunge .is-in);
+   senza JavaScript sono sempre visibili */
+@media (scripting: enabled) {
+  .projects li {
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  .projects li:nth-child(even) {
+    transition-delay: 0.15s;
+  }
+
+  .projects li.is-in {
+    opacity: 1;
+  }
+}
 
 .block--page .folds { animation-delay: 0.12s; }
 .block--page .block-text { animation-delay: 0.24s; }
@@ -1039,6 +1079,26 @@
     width: calc(424 * var(--u));
   }
 
+  /* in fondo, alla stessa distanza dal bordo della foto che c'è in alto fra
+     la foto e il titolo */
+  .scales {
+    position: absolute;
+    left: 0;
+    top: calc(220.7 * var(--u));
+    flex-direction: column;
+    gap: calc(8 * var(--u));
+    margin: 0;
+  }
+
+  .scale {
+    gap: calc(7 * var(--u));
+  }
+
+  .scale svg {
+    width: calc(21 * var(--u));
+    height: calc(21 * var(--u));
+  }
+
   .fold-text h3 {
     font-size: calc(20 * var(--u));
   }
@@ -1179,7 +1239,8 @@
   .is-stage .block-content > *,
   .block--page .block-content > *,
   .archive h1,
-  .projects li {
+  .projects li,
+  .hero-object {
     animation: none;
     transition: none !important;
   }

@@ -12,8 +12,8 @@ Il lavoro è sul branch `nuovo-sito`; il sito online non cambia finché non è t
   - [ ] 5 servizi e il testo in fondo alla pagina Servizi
   - [ ] 6 progetti in home e 7 in archivio
 - [ ] **Aggiungere elementi alle card delle tecnologie** (simboli come euro e tempo, per dare un'idea a primo impatto)
-  - [ ] decidere quali simboli usare
-  - [ ] decidere i valori di ogni tecnologia
+  - [x] simboli: euro e cronometro, su scala 5
+  - [ ] confermare i valori di ogni tecnologia (ora sono una stima)
 - [ ] **Card dei progetti**
   - [ ] aggiungere elementi alle card (da definire quali)
   - [ ] sistemare i progetti esposti in home (ora 6)
@@ -24,7 +24,7 @@ Il lavoro è sul branch `nuovo-sito`; il sito online non cambia finché non è t
 - [ ] Cambiare le foto di Bridge Manufacturing e Custom branding in Servizi (ora sono le stesse di Progetti)
 - [ ] Confermare che "Decorazioni natalizie" sia il progetto di Frolla e che la foto sia giusta
 - [ ] Confermare il nome "Organizer da scrivania" nell'hero
-- [ ] Altri oggetti per l'hero, e un PNG più grande del centrotavola (almeno 900 px)
+- [ ] Almeno altri 2 oggetti per l'hero (con 6 diversi se ne vedono 6 alla volta, ora 4), e un PNG più grande del centrotavola (almeno 900 px)
 
 ## 3. Pagine
 
@@ -61,6 +61,8 @@ Il lavoro è sul branch `nuovo-sito`; il sito online non cambia finché non è t
 - [x] Pagina Servizi per desktop: card apribili come nella home e testo sotto
 - [x] Navbar nuova
 - [x] Processo: titoli nella linea sotto le card, al posto di "Fase 1-4" (desktop)
-- [x] Oggetti dell'hero più grandi, con un flusso costante sopra e sotto il titolo
+- [x] Oggetti dell'hero più grandi, con un flusso costante sopra e sotto il titolo, senza doppioni e con entrata in dissolvenza
+- [x] Nuova frase dell'hero: "Il tuo Brand come non l'hai mai toccato."
+- [x] Card dell'archivio che compaiono in dissolvenza scendendo
 - [x] Arashiyama tolto dai progetti, Portachiavi per Casali Solutions in home e archivio
 - [x] Navbar più larga e più in alto, con i contenuti di tutte le pagine riallineati (desktop)
