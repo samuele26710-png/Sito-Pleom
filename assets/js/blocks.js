@@ -496,6 +496,65 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(true); });
   })();
 
+  /* ---------- Archivio progetti: una riga che scorre in orizzontale ----------
+     Un pixel di scroll in giù sposta la riga di un pixel a sinistra. Funziona
+     anche con lo scroll orizzontale del trackpad. Solo desktop: altrove le
+     card restano una sotto l'altra. */
+  (function () {
+    var box = document.querySelector("[data-row]");
+    if (!box) return;
+    var row = box.querySelector(".projects");
+    var wide = window.matchMedia("(min-width: 1001px)");
+    var on = false, travel = 0, x = null, raf = 0, last = 0;
+
+    function measure() {
+      on = wide.matches;
+      box.classList.toggle("is-row", on);
+      row.style.transform = "";
+      travel = 0;
+      if (on) {
+        // la riga finisce con lo stesso margine che ha all'inizio
+        travel = Math.max(0, row.offsetWidth + 2 * row.offsetLeft - document.documentElement.clientWidth);
+        row.querySelectorAll("img").forEach(function (img) { img.loading = "eager"; });
+      }
+      box.style.setProperty("--travel", travel + "px");
+      x = null;
+      wake();
+    }
+
+    function frame(t) {
+      raf = 0;
+      if (!on) return;
+      var dt = last ? Math.min(0.05, (t - last) / 1000) : 1 / 60;
+      last = t;
+      var goal = Math.max(0, Math.min(travel, window.scrollY - box.offsetTop));
+      if (x === null || still) x = goal;
+      else x += (goal - x) * (1 - Math.exp(-dt * 14));
+      if (Math.abs(goal - x) < 0.3) x = goal;
+      row.style.transform = "translate3d(" + (-x).toFixed(2) + "px, 0, 0)";
+      if (x !== goal) raf = requestAnimationFrame(frame);
+      else last = 0;
+    }
+
+    function wake() { if (!raf) raf = requestAnimationFrame(frame); }
+
+    window.addEventListener("scroll", wake, { passive: true });
+    window.addEventListener("resize", measure);
+    box.addEventListener("wheel", function (e) {
+      if (!on || e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      window.scrollBy({ top: e.deltaX, behavior: "instant" });
+    }, { passive: false });
+    // con il tasto Tab la riga va fino alla card selezionata
+    row.addEventListener("focusin", function (e) {
+      var li = e.target.closest("li");
+      if (!on || !li) return;
+      box.querySelector(".archive-pin").scrollLeft = 0;
+      window.scrollTo({ top: box.offsetTop + Math.min(travel, li.offsetLeft - row.offsetLeft), behavior: "instant" });
+    });
+    measure();
+  })();
+
   /* ---------- Processo: card che si girano ---------- */
   document.querySelectorAll("[data-flip]").forEach(function (card) {
     var faces = card.querySelectorAll(".step-face");

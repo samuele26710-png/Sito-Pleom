@@ -531,8 +531,13 @@
    una card e l'altra. */
 
 .archive {
-  padding: calc(var(--nav-bottom) + var(--pad-y)) var(--pad-x) calc(var(--pad-y) * 1.5);
+  padding: 0;
   color: var(--ink);
+}
+
+.archive-pin {
+  box-sizing: border-box;
+  padding: calc(var(--nav-bottom) + var(--pad-y)) var(--pad-x) calc(var(--pad-y) * 1.5);
 }
 
 .projects {
@@ -546,6 +551,7 @@
 .project-card {
   display: grid;
   grid-template-columns: 1fr auto;
+  align-content: start;
   height: 100%;
   box-sizing: border-box;
   padding: 18px 18px 22px;
@@ -1061,6 +1067,30 @@
   .projects {
     grid-template-columns: repeat(3, 1fr);
     gap: calc(25 * var(--u));
+  }
+
+  /* una riga sola: la schermata resta ferma e lo scroll fa scorrere le card
+     da destra a sinistra. --travel, la strada da fare, la misura blocks.js */
+  .archive.is-row {
+    height: calc(100vh + var(--travel, 0px));
+    height: calc(100svh + var(--travel, 0px));
+  }
+
+  .is-row .archive-pin {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+
+  .is-row .projects {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: calc(410 * var(--u));
+    width: max-content;
+    will-change: transform;
   }
 
   .project-card {
