@@ -109,10 +109,13 @@
     measure();
   })();
 
-  /* ---------- Hero: oggetti che scorrono da destra a sinistra ----------
-     Ogni oggetto ha una profondità casuale z (0 = lontano, 1 = vicino) che ne
-     decide grandezza, velocità e se passa dietro o davanti al titolo. Uscito a
-     sinistra rientra da destra con profondità, altezza e rotazione nuove. */
+  /* ---------- Hero: oggetti in uno spazio 3D ----------
+     Come in una vera prospettiva, tutto dipende dalla vicinanza k: un oggetto
+     con k doppio è grande il doppio e si muove al doppio della velocità, sia
+     mentre scorre da destra a sinistra sia quando il mouse sposta il punto di
+     vista. Ogni oggetto ha il suo piano (dal più lontano al più vicino, con un
+     po' di caso), così la scena è sempre profonda. Il titolo sta a TITLE: chi è
+     più lontano gli passa dietro, chi è più vicino davanti. */
   (function () {
     var box = document.querySelector("[data-hero-objects]");
     var label = document.querySelector("[data-cursor-label]");
@@ -122,7 +125,10 @@
     var title = hero.querySelector("h1");
     var nav = document.querySelector(".navbar");
     var models = Array.prototype.slice.call(box.querySelectorAll(".hero-object"));
-    var FRONT = 0.62; // oltre questa profondità l'oggetto è davanti al titolo
+    var FAR = 0.3, NEAR = 1.65, TITLE = 0.8;
+    var SPEED = 0.4;  // scorrimento a k = 1, in lati di un oggetto al secondo
+    var CAMERA = 0.2; // spostamento massimo dato dal mouse a k = 1, in lati
+    var cam = { x: 0, y: 0 }, aim = { x: 0, y: 0 };
     var W = 0, H = 0, base = 0;
     var items = [], pointer = null, hot = null;
     var visible = true, raf = 0, last = 0, touchTimer = 0;
@@ -143,24 +149,27 @@
     }
 
     function size(o) {
-      var side = base * lerp(0.62, 1.42, o.z);
+      var side = base * o.k;
       var k = Math.sqrt(o.ratio);
       o.w = side * k;
       o.h = side / k;
       o.r = Math.sqrt(o.w * o.w + o.h * o.h) / 2;
-      o.speed = base * lerp(0.12, 0.42, o.z); // px al secondo
+      o.speed = base * SPEED * o.k; // px al secondo
       o.el.style.width = o.w.toFixed(1) + "px";
-      o.el.style.zIndex = o.z > FRONT ? 51 + Math.round(o.z * 40) : Math.round(o.z * 40);
+      var z = Math.round(o.k * 20);
+      o.el.style.zIndex = o.k > TITLE ? 51 + z : z;
     }
 
-    // profondità: metà circa dietro e metà davanti, mai due uguali di fila
-    var side = Math.random() < 0.5;
+    // vicinanza e rotazione nuove, restando nel proprio piano
     function shuffleDepth(o) {
-      side = !side;
-      o.z = side ? rand(FRONT + 0.03, 1) : rand(0, FRONT - 0.05);
+      o.k = FAR * Math.pow(NEAR / FAR, (o.plane + rand(0.05, 0.95)) / items.length);
       o.rot = rand(-40, 40);
       size(o);
     }
+
+    // posizione sullo schermo: il mouse sposta di più gli oggetti vicini
+    function sx(o) { return o.x - cam.x * base * CAMERA * o.k; }
+    function sy(o) { return o.y - cam.y * base * CAMERA * o.k * 0.6; }
 
     // altezza: fra alcune casuali, la più lontana dagli oggetti vicini
     function pickY(o, avoidTitle) {
@@ -173,7 +182,7 @@
           if (p === o || p.x === undefined) return;
           score = Math.min(score, Math.sqrt(Math.pow(p.x - o.x, 2) + Math.pow(p.y - y, 2)) - p.r - o.r);
         });
-        if (avoidTitle && o.z > FRONT && Math.abs(y - H / 2) < o.r + title.offsetHeight / 2 && Math.abs(o.x - W / 2) < o.r + title.offsetWidth / 2) score -= 5000;
+        if (avoidTitle && o.k > TITLE && Math.abs(y - H / 2) < o.r + title.offsetHeight / 2 && Math.abs(o.x - W / 2) < o.r + title.offsetWidth / 2) score -= 5000;
         if (score > best) { best = score; o.y = y; }
       }
     }
@@ -192,7 +201,7 @@
 
     function hits(o, px, py) {
       var a = -o.rot * Math.PI / 180;
-      var dx = px - o.x, dy = py - o.y;
+      var dx = px - sx(o), dy = py - sy(o);
       var u = (dx * Math.cos(a) - dy * Math.sin(a)) / o.w + 0.5;
       var v = (dx * Math.sin(a) + dy * Math.cos(a)) / o.h + 0.5;
       if (u < 0 || v < 0 || u >= 1 || v >= 1) return false;
@@ -216,7 +225,7 @@
       if (pointer) {
         var r = hero.getBoundingClientRect();
         items.forEach(function (o) {
-          if (hits(o, pointer.x - r.left, pointer.y - r.top) && (!found || o.z > found.z)) found = o;
+          if (hits(o, pointer.x - r.left, pointer.y - r.top) && (!found || o.k > found.k)) found = o;
         });
       }
       setHot(found);
@@ -227,20 +236,23 @@
     }
 
     function draw(o) {
-      o.el.style.transform = "translate(" + (o.x - o.w / 2).toFixed(2) + "px, " + (o.y - o.h / 2).toFixed(2) + "px) rotate(" + o.rot.toFixed(2) + "deg)";
+      o.el.style.transform = "translate(" + (sx(o) - o.w / 2).toFixed(2) + "px, " + (sy(o) - o.h / 2).toFixed(2) + "px) rotate(" + o.rot.toFixed(2) + "deg)";
     }
 
     function frame(t) {
       raf = 0;
       var dt = Math.min(0.05, (t - (last || t)) / 1000);
       last = t;
+      var ease = 1 - Math.exp(-dt * 4);
+      cam.x += (aim.x - cam.x) * ease;
+      cam.y += (aim.y - cam.y) * ease;
       items.forEach(function (o) {
         // sotto il cursore rallenta, così si riesce a cliccarlo
         o.pace += ((o === hot ? 0.15 : 1) - o.pace) * Math.min(1, dt * 6);
         o.x -= o.speed * o.pace * dt;
-        if (o.x < -o.r) {
+        if (o.x < -o.r - base * CAMERA * o.k) {
           shuffleDepth(o);
-          o.x = W + o.r + rand(0, W * 0.12);
+          o.x = W + o.r + base * CAMERA * o.k + rand(0, W * 0.25);
           pickY(o);
         }
         draw(o);
@@ -255,7 +267,7 @@
 
     function build() {
       // sempre abbastanza oggetti da riempire la scena, anche con pochi progetti
-      var count = Math.max(models.length, W > 1000 ? 7 : 5);
+      var count = Math.max(models.length, W > 1000 ? 10 : 6);
       for (var i = 0; i < count; i++) {
         var el = models[i % models.length];
         if (i >= models.length) {
@@ -268,7 +280,9 @@
         items.push({ el: el, img: img, name: el.getAttribute("data-name"), ratio: img.width / img.height || 1, pace: 1 });
       }
       var slots = items.map(function (_, i) { return i; }).sort(function () { return Math.random() - 0.5; });
+      var planes = slots.slice().sort(function () { return Math.random() - 0.5; });
       items.forEach(function (o, i) {
+        o.plane = planes[i];
         shuffleDepth(o);
         o.x = (slots[i] + rand(0.3, 0.7)) / items.length * (W + base) - base / 2;
         pickY(o, true);
@@ -292,9 +306,15 @@
     hero.addEventListener("pointermove", function (e) {
       if (e.pointerType !== "mouse") return;
       pointer = { x: e.clientX, y: e.clientY };
+      aim.x = e.clientX / W * 2 - 1;
+      aim.y = e.clientY / H * 2 - 1;
       if (still) updateHot();
     });
-    hero.addEventListener("pointerleave", function () { pointer = null; updateHot(); });
+    hero.addEventListener("pointerleave", function () {
+      pointer = null;
+      aim.x = aim.y = 0;
+      updateHot();
+    });
     // touch: un tocco sull'oggetto mostra il nome per un attimo
     hero.addEventListener("click", function (e) {
       if (e.pointerType === "mouse") return;
