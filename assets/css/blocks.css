@@ -626,22 +626,6 @@
   font-weight: 600;
 }
 
-/* la pill della voce attiva è un elemento a sé, che scivola (blocks.js) */
-.nav-pill {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: -1;
-  height: 100%;
-  border-radius: var(--radius);
-  background: rgba(16, 16, 16, 0.07);
-  transition: transform 0.5s var(--ease), width 0.5s var(--ease), opacity 0.25s ease;
-}
-
-.nav-links.has-pill a.active {
-  background: none;
-}
-
 /* ---------- Risposta al mouse e al clic, uguale ovunque ----------
    Superfici nere: si schiariscono al passaggio e cedono appena al clic.
    Link nel testo: si attenuano al passaggio. */
@@ -1170,7 +1154,6 @@
   .fold-body,
   .fold-name,
   .fold-sign::after,
-  .nav-pill,
   .step-card,
   .step-face,
   .is-stage .block-content > *,

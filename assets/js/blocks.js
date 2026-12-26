@@ -90,7 +90,7 @@
     };
   }
 
-  var onHeroVisible = null, onSection = null, section = 0;
+  var onHeroVisible = null;
 
   (function () {
     var blocks = Array.prototype.map.call(document.querySelectorAll(".block"), function (el) {
@@ -164,7 +164,6 @@
           b.y = y;
         }
       });
-      if (active !== section) { section = active; if (onSection) onSection(blocks[active].el.id); }
       var on = blocks[0].o > 0;
       if (on !== heroOn) { heroOn = on; if (onHeroVisible) onHeroVisible(on); }
     }
@@ -475,49 +474,6 @@
       if (!on) { pointer = null; setHot(null); }
       play();
     };
-  })();
-
-  /* ---------- Navbar: la pill grigia scivola sulla voce della sezione ----------
-     Una sezione senza voce propria appartiene a Home. Nei contatti la pill
-     svanisce: lì la voce è il pulsante nero. */
-  (function () {
-    var nav = document.querySelector(".nav-links");
-    if (!nav || !document.querySelector(".block")) return;
-    var links = Array.prototype.slice.call(nav.querySelectorAll("a"));
-    var pill = document.createElement("span");
-    var current = links[0];
-    pill.className = "nav-pill";
-    nav.insertBefore(pill, nav.firstChild);
-    nav.classList.add("has-pill");
-
-    function place(jump) {
-      if (jump) pill.style.transition = "none";
-      pill.style.opacity = current ? 1 : 0;
-      if (current) {
-        pill.style.width = current.offsetWidth + "px";
-        pill.style.transform = "translateX(" + current.offsetLeft + "px)";
-      }
-      if (jump) { pill.offsetWidth; pill.style.transition = ""; }
-    }
-
-    function set(id) {
-      var hash = "#" + id;
-      var was = current;
-      current = links.filter(function (a) { return a.getAttribute("data-section") === id || a.getAttribute("href") === hash; })[0] ||
-        (document.querySelector('.nav-cta a[href="' + hash + '"]') ? null : links[0]);
-      links.forEach(function (a) {
-        a.classList.toggle("active", a === current);
-        if (a === current) a.setAttribute("aria-current", "true");
-        else a.removeAttribute("aria-current");
-      });
-      place(!was); // se era nascosta ricompare già al suo posto
-    }
-
-    onSection = set;
-    set(document.querySelectorAll(".block")[section].id);
-    place(true);
-    window.addEventListener("resize", function () { place(true); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(true); });
   })();
 
   /* ---------- Archivio progetti: una riga che scorre in orizzontale ----------
