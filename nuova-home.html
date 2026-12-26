@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/work-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css?v=349">
-<link rel="stylesheet" href="assets/css/blocks.css?v=15">
+<link rel="stylesheet" href="assets/css/blocks.css?v=16">
 </head>
 <body class="home new-home">
 
@@ -71,6 +71,7 @@
   <section class="block" id="processo">
     <div class="block-content">
       <h2>Progetti su misura, dall’idea alla produzione.</h2>
+      <div class="process" data-phases>
       <ol class="steps">
         <li>
           <button type="button" class="step-card" aria-pressed="false" data-flip>
@@ -129,6 +130,12 @@
           </button>
         </li>
       </ol>
+      <!-- la linea nera la disegna blocks.js, allungandola con lo scroll -->
+      <div class="phases" aria-hidden="true">
+        <svg><path/></svg>
+        <span>Fase 1</span><span>Fase 2</span><span>Fase 3</span><span>Fase 4</span>
+      </div>
+      </div>
       <p class="block-text">Non siamo un semplice studio creativo: seguiamo i nostri<br class="br-d"> partner lungo tutto il percorso progettuale per garantire<br class="br-d"> qualità e trasparenza, tutto in tempi contenuti.</p>
     </div>
   </section>
@@ -391,6 +398,6 @@
 </div>
 
 <script src="assets/js/main.js?v=38"></script>
-<script src="assets/js/blocks.js?v=9"></script>
+<script src="assets/js/blocks.js?v=10"></script>
 </body>
 </html>

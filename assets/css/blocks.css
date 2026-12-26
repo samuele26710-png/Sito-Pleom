@@ -283,6 +283,10 @@
   text-align: center;
 }
 
+.step-front .step-name {
+  font-weight: 400;
+}
+
 .step-back {
   padding: 15px 14px;
 }
@@ -296,6 +300,11 @@
   margin-top: 8px;
   font-size: 0.88rem;
   line-height: 1.2;
+}
+
+/* linea delle fasi: per ora solo su desktop */
+.phases {
+  display: none;
 }
 
 /* ---------- 3 e 4. Tecnologie e progetti: card apribili in fila ---------- */
@@ -755,35 +764,90 @@
     display: inline;
   }
 
-  .steps,
+  .process,
   .folds,
   .contact-form {
     height: calc(397 * var(--u));
   }
 
-  /* quattro quadrati da 301u, sfalsati di 96u: insieme fanno i 397u */
-  .steps {
+  /* card da 301u, 25u di spazio e linea delle fasi: insieme fanno 397u */
+  .process {
+    display: grid;
+    grid-template-rows: calc(301.25 * var(--u)) 1fr;
+    gap: calc(25 * var(--u));
+  }
+
+  .steps,
+  .phases {
+    display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: calc(25 * var(--u));
   }
 
-  .steps li:nth-child(odd) {
-    align-self: end;
+  .step-card {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .phases {
+    position: relative;
+    color: #ffffff;
+    font-size: calc(20 * var(--u));
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .phases svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: var(--black);
+  }
+
+  .phases span {
+    position: relative;
+    display: grid;
+    place-items: center;
+    border-radius: 100px;
+    background: var(--black);
+  }
+
+  .phases.is-drawn span {
+    background: none;
+  }
+
+  /* tratto più lungo: 1.2 schermi per far apparire le fasi 2, 3 e 4 */
+  .is-stage .block.has-phases {
+    height: calc(215vh + var(--extra, 0px));
+    height: calc(215svh + var(--extra, 0px));
   }
 
   .step-face {
     border-radius: calc(50 * var(--u));
   }
 
+  /* icona e nome centrati insieme nella card, sul disegno delle lettere e
+     non sulla riga di testo (che sotto ha lo spazio delle discendenti) */
+  .step-front {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: calc(43 * var(--u));
+  }
+
+  /* stessa distanza dal bordo nero del "−" nelle card apribili */
   .step-turn {
-    top: calc(33 * var(--u));
+    top: calc(32 * var(--u));
     right: calc(33 * var(--u));
     width: calc(22 * var(--u));
     height: calc(22 * var(--u));
   }
 
   .step-icon {
-    top: calc(51 * var(--u));
+    position: static;
+    transform: none;
     width: calc(136 * var(--u));
     height: calc(136 * var(--u));
   }
@@ -793,8 +857,8 @@
   }
 
   .step-front .step-name {
-    top: calc(231 * var(--u));
-    bottom: auto;
+    position: static;
+    margin-bottom: calc(-5 * var(--u));
   }
 
   .step-back {

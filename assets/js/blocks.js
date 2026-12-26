@@ -9,6 +9,87 @@
      secondo e il terzo. Segue lo scroll con un po' di morbidezza e, quando lo
      scroll si ferma a metà, si posa sul blocco più vicino. */
   var FADE = 0.6; // tratto di dissolvenza, in altezze di schermo
+  /* ---------- Processo: le card e la linea delle fasi ----------
+     La linea è un solo tracciato: quattro pill unite da un collo. Ogni pill
+     nasce come una goccia dalla precedente e si allunga verso destra. */
+  function makePhases(el) {
+    if (!el) return null;
+    var cards = Array.prototype.slice.call(el.querySelectorAll(".steps li"));
+    var line = el.querySelector(".phases");
+    var tags = Array.prototype.slice.call(line.querySelectorAll("span"));
+    var path = line.querySelector("path");
+    var R = 0, box = [], drawn = -1;
+    line.classList.add("is-drawn");
+
+    function clamp(v) { return Math.max(0, Math.min(1, v)); }
+    function n(v) { return v.toFixed(2); }
+
+    function pill(l, r, h) {
+      var arc = "A" + n(h) + " " + n(h) + " 0 0 1 ";
+      return "M" + n(l + h) + " " + n(R - h) + "H" + n(r - h) + arc + n(r - h) + " " + n(R + h) +
+        "H" + n(l + h) + arc + n(l + h) + " " + n(R - h) + "Z";
+    }
+
+    // collo fra due estremità tonde: due archi tangenti a entrambe
+    function neck(x1, r1, x2, r2) {
+      var D = x2 - x1, min = R * 0.21;
+      if (D <= Math.abs(r1 - r2) + 0.5) return "";
+      function solve(f) {
+        var x = (D * D + (r1 + f) * (r1 + f) - (r2 + f) * (r2 + f)) / (2 * D);
+        return { x: x, y: Math.sqrt(Math.max(0, (r1 + f) * (r1 + f) - x * x)) };
+      }
+      min = Math.min(min, r2 * 0.6);
+      var f = R * 0.556, c = solve(f);
+      if (c.y - f < min) {
+        // troppo lontane per quel raggio: se ne cerca uno che lasci il collo
+        for (var a = f, b = R * 60, i = 0; i < 26; i++) {
+          f = (a + b) / 2;
+          c = solve(f);
+          if (c.y - f < min) a = f; else b = f;
+        }
+      }
+      var ax = x1 + c.x * r1 / (r1 + f), ay = c.y * r1 / (r1 + f);
+      var bx = x2 - (D - c.x) * r2 / (r2 + f), by = c.y * r2 / (r2 + f);
+      var arc = "A" + n(f) + " " + n(f) + " 0 0 0 ";
+      return "M" + n(ax) + " " + n(R - ay) + arc + n(bx) + " " + n(R - by) +
+        "V" + n(R + by) + arc + n(ax) + " " + n(R + ay) + "Z";
+    }
+
+    return {
+      el: el,
+      indexOf: function (node) {
+        return cards.indexOf(node.closest ? node.closest("li") : null);
+      },
+      measure: function () {
+        R = line.clientHeight / 2;
+        box = tags.map(function (t) { return { l: t.offsetLeft, r: t.offsetLeft + t.offsetWidth }; });
+        drawn = -1;
+      },
+      draw: function (q) {
+        if (q === drawn) return;
+        drawn = q;
+        var d = "";
+        cards.forEach(function (card, i) {
+          var t = clamp(q - i), o = clamp((t - 0.25) / 0.6);
+          card.style.opacity = o === 1 ? "" : o;
+          // non "hidden": con il tasto Tab ci si deve poter arrivare
+          card.style.pointerEvents = o > 0.5 ? "" : "none";
+          card.style.transform = o === 1 ? "" : "translateX(" + n((o - 1) * R) + "px)";
+          tags[i].style.opacity = clamp((t - 0.6) / 0.4);
+          if (!t || !R) return;
+          var start = i ? box[i - 1].r : box[0].l;
+          var end = start + (box[i].r - start) * t;
+          // la goccia si gonfia fino all'altezza della linea, poi si allunga
+          var h = i ? R * (0.5 + 0.5 * clamp((end - start) / (box[i].l - start + 2 * R))) : Math.min(R, (end - start) / 2);
+          var left = Math.min(box[i].l, end - 2 * h);
+          d += pill(left, end, h);
+          if (i) d += neck(box[i - 1].r - R, R, left + h, h);
+        });
+        path.setAttribute("d", d);
+      }
+    };
+  }
+
   var onHeroVisible = null, onSection = null, section = 0;
 
   (function () {
@@ -17,6 +98,12 @@
     });
     var pos = null, idle = true, idleTimer = 0, raf = 0, last = 0, heroOn = null;
     var vh = 0, release = Infinity;
+    // blocco del processo: q è la fase raggiunta, da 0 a 4 (la prima appare
+    // con il blocco, le altre scorrendo). Solo desktop; altrove tutto visibile.
+    var phases = makePhases(document.querySelector("[data-phases]"));
+    var host = phases && blocks.filter(function (b) { return b.el.contains(phases.el); })[0];
+    var wide = window.matchMedia("(min-width: 1001px)");
+    var q = 0, scrub = false, range = 1;
     document.body.classList.add("is-stage");
 
     // altezza dello schermo con le barre del browser aperte: non cambia
@@ -29,6 +116,11 @@
 
     function measure() {
       vh = ruler.offsetHeight;
+      if (phases) {
+        scrub = wide.matches && !still;
+        host.el.classList.toggle("has-phases", scrub);
+        phases.measure();
+      }
       blocks.forEach(function (b, i) {
         var extra = i ? Math.max(0, b.content.offsetHeight - vh) : 0;
         if (extra !== b.extra) {
@@ -38,6 +130,7 @@
       });
       blocks.forEach(function (b) { b.top = b.el.offsetTop; });
       // da qui in poi il footer è nello schermo: l'ultimo blocco lo segue
+      if (scrub) range = host.el.offsetHeight - host.extra - (FADE + 0.35) * vh;
       var end = blocks[blocks.length - 1];
       release = end.top + end.el.offsetHeight - end.content.offsetHeight + end.extra;
       wake();
@@ -75,6 +168,21 @@
       if (on !== heroOn) { heroOn = on; if (onHeroVisible) onHeroVisible(on); }
     }
 
+    // fa avanzare le fasi; restituisce true quando sono arrivate
+    function advance(dt) {
+      if (!phases) return true;
+      var from = window.scrollY - host.top;
+      var goal = !scrub ? 4 :
+        blocks[Math.round(pos)] === host ? 1 + 3 * clamp(from / range) :
+        from < 0 ? 0 : 4;
+      if (idle) goal = Math.round(goal);
+      if (!scrub || !host.o) q = goal;
+      else q += (goal - q) * (1 - Math.exp(-dt * (idle ? 6 : 12)));
+      if (Math.abs(goal - q) < 0.002) q = goal;
+      phases.draw(q);
+      return q === goal;
+    }
+
     function frame(t) {
       raf = 0;
       var dt = last ? Math.min(0.05, (t - last) / 1000) : 1 / 60;
@@ -85,7 +193,8 @@
       else pos += (goal - pos) * (1 - Math.exp(-dt * (idle ? 7 : 14)));
       if (Math.abs(goal - pos) < 0.002) pos = goal;
       draw();
-      if (pos !== goal || !idle) raf = requestAnimationFrame(frame);
+      var settled = advance(dt);
+      if (pos !== goal || !idle || !settled) raf = requestAnimationFrame(frame);
       else last = 0;
     }
 
@@ -100,8 +209,12 @@
 
     // con il tasto Tab si arriva anche ai blocchi non visibili: ci si sposta
     blocks.forEach(function (b, i) {
-      b.content.addEventListener("focusin", function () {
-        if (Math.round(scrollPos()) !== i) window.scrollTo({ top: b.top, behavior: "instant" });
+      b.content.addEventListener("focusin", function (e) {
+        var y = b.top, step = -1;
+        // una card del processo non ancora apparsa: si va alla sua fase
+        if (b === host && scrub) step = phases.indexOf(e.target);
+        if (step > 0) y += range * step / 3;
+        if (Math.round(scrollPos()) !== i || (step >= 0 && q < step + 0.9)) window.scrollTo({ top: y, behavior: "instant" });
       });
     });
 
