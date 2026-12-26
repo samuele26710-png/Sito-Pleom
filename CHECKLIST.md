@@ -17,12 +17,11 @@ Il lavoro è sul branch `nuovo-sito`; il sito online non cambia finché non è t
 - [ ] **Card dei progetti**
   - [ ] aggiungere elementi alle card (da definire quali)
   - [ ] sistemare i progetti esposti in home (ora 6)
-  - [ ] sistemare i progetti esposti nell'archivio (ora 8)
+  - [ ] sistemare i progetti esposti nell'archivio (ora 7)
 
 ## 2. Contenuti da completare
 
 - [ ] Cambiare le foto di Bridge Manufacturing e Custom branding in Servizi (ora sono le stesse di Progetti)
-- [ ] Clienti di Portachiavi e Arashiyama
 - [ ] Confermare che "Decorazioni natalizie" sia il progetto di Frolla e che la foto sia giusta
 - [ ] Confermare il nome "Organizer da scrivania" nell'hero
 - [ ] Altri oggetti per l'hero, e un PNG più grande del centrotavola (almeno 900 px)
@@ -61,4 +60,5 @@ Il lavoro è sul branch `nuovo-sito`; il sito online non cambia finché non è t
 - [x] Pagina Progetti (archivio) per desktop
 - [x] Pagina Servizi per desktop
 - [x] Navbar nuova
+- [x] Arashiyama tolto dai progetti, Portachiavi per Casali Solutions in home e archivio
 - [x] Navbar più larga e più in alto, con i contenuti di tutte le pagine riallineati (desktop)
