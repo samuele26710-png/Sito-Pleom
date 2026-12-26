@@ -1,0 +1,63 @@
+# Checklist: nuovo sito Pleom
+
+Cosa manca prima di pubblicare. Aggiornata il 26 dicembre 2026.
+Il lavoro è sul branch `nuovo-sito`; il sito online non cambia finché non è tutto pronto.
+
+## 1. Richieste di Samuele
+
+- [ ] **Ottimizzare il sito da mobile** (home, Servizi, Progetti, menu, footer)
+- [ ] **Riscrivere meglio i testi di tutte le card**
+  - [ ] 4 fasi del processo
+  - [ ] 6 tecnologie
+  - [ ] 5 servizi
+  - [ ] 6 progetti in home
+- [ ] **Aggiungere elementi alle card delle tecnologie** (simboli come euro e tempo, per dare un'idea a primo impatto)
+  - [ ] decidere quali simboli usare
+  - [ ] decidere i valori di ogni tecnologia
+- [ ] **Card dei progetti**
+  - [ ] aggiungere elementi alle card (da definire quali)
+  - [ ] sistemare i progetti esposti in home (ora 6)
+  - [ ] sistemare i progetti esposti nell'archivio (ora 8)
+
+## 2. Contenuti da completare
+
+- [ ] Cambiare le foto di Bridge Manufacturing e Custom branding in Servizi (ora sono le stesse di Progetti)
+- [ ] Clienti di Portachiavi e Arashiyama
+- [ ] Confermare che "Decorazioni natalizie" sia il progetto di Frolla e che la foto sia giusta
+- [ ] Confermare il nome "Organizer da scrivania" nell'hero
+- [ ] Altri oggetti per l'hero, e un PNG più grande del centrotavola (almeno 900 px)
+
+## 3. Pagine
+
+- [ ] Footer nuovo (ora è provvisorio)
+- [ ] Decidere se tenere Vision e Sostenibilità: sono ancora con la grafica vecchia e linkate nel footer; Sostenibilità è anche nel menu da telefono
+- [ ] Decidere se fare ora le pagine dei singoli progetti; fino ad allora le card dell'archivio e gli oggetti dell'hero non portano da nessuna parte
+- [ ] Portare Privacy e 404 alla grafica nuova
+
+## 4. Funzioni e parte legale
+
+- [ ] Form contatti: ora apre l'app di posta del visitatore. Collegarlo a un servizio di invio, o decidere di lasciarlo così
+- [ ] Newsletter: ora ringrazia ma non salva l'indirizzo. Collegarla a un servizio o toglierla
+- [ ] Privacy policy: inserire i dati legali del titolare (ora c'è solo "Pleom") e aggiornarla se cambiano form o newsletter
+
+## 5. Controlli finali
+
+- [ ] Safari su Mac
+- [ ] iPhone e Android veri
+- [ ] Link, form, tastiera e velocità di caricamento su tutte le pagine
+
+## 6. Pubblicazione (solo dopo l'ok di Samuele)
+
+- [ ] La nuova home prende il posto di `index.html`, con titolo, descrizione e dati per Google
+- [ ] Aggiornare i link che puntano a `nuova-home`
+- [ ] Togliere il blocco ai motori di ricerca (`noindex`) da home e Progetti
+- [ ] Aggiungere Progetti alla sitemap e aggiornare le date
+- [ ] Togliere questo file, altrimenti finisce online
+- [ ] Unire `nuovo-sito` a `main` e ricontrollare il sito online
+
+## Fatto
+
+- [x] Home nuova per desktop: hero, processo, tecnologie, progetti, contatti
+- [x] Pagina Progetti (archivio) per desktop
+- [x] Pagina Servizi per desktop
+- [x] Navbar nuova
