@@ -102,7 +102,8 @@
 /* ---------- Testi ---------- */
 
 .block h1,
-.block h2 {
+.block h2,
+.archive h1 {
   font-size: clamp(2.1rem, 8.6vw, 3rem);
   font-weight: 400;
   line-height: 1.06;
@@ -525,6 +526,78 @@
   border-radius: 34px;
 }
 
+/* ---------- Pagina Progetti: archivio ----------
+   Stesse misure delle card della home: 30u fra bordo, foto e testo, 25u fra
+   una card e l'altra. */
+
+.archive {
+  padding: calc(var(--nav-bottom) + var(--pad-y)) var(--pad-x) calc(var(--pad-y) * 1.5);
+  color: var(--ink);
+}
+
+.projects {
+  display: grid;
+  gap: 14px;
+  margin: var(--pad-y) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 18px 18px 22px;
+  border-radius: 34px;
+  background: var(--black);
+  color: #ffffff;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.project-card img {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 331 / 337;
+  margin-bottom: 18px;
+  border-radius: 18px;
+  object-fit: cover;
+  object-position: 50% var(--focus, 50%);
+}
+
+.project-card h2 {
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+}
+
+.project-card p {
+  grid-column: 1;
+  margin: 0;
+  opacity: 0.6;
+}
+
+.project-card svg {
+  align-self: center;
+  width: 16px;
+  height: 16px;
+}
+
+.archive h1,
+.projects li {
+  animation: archive-in 0.5s ease both;
+}
+
+.projects li:nth-child(3n + 1) { animation-delay: 0.12s; }
+.projects li:nth-child(3n + 2) { animation-delay: 0.2s; }
+.projects li:nth-child(3n) { animation-delay: 0.28s; }
+
+@keyframes archive-in {
+  from { opacity: 0; }
+}
+
 /* ---------- Navbar ---------- */
 
 /* pagina corrente e pulsante hanno la stessa altezza (navbar: 42 + 24 = 66px,
@@ -572,11 +645,12 @@
 .contact-check,
 .contact-form input:not([type="checkbox"]),
 .contact-form select,
-.contact-form textarea {
+.contact-form textarea,
+.project-card {
   transition: background 0.25s ease, transform 0.25s var(--ease);
 }
 
-.new-home main a:not(.hero-object),
+.new-home main a:not(.hero-object, .project-card),
 .new-home footer a {
   transition: opacity 0.25s ease;
 }
@@ -592,12 +666,13 @@
   .contact-form input:not([type="checkbox"]):hover,
   .contact-form select:hover,
   .contact-form textarea:hover,
+  .project-card[href]:hover,
   .step-card:hover .step-face,
   .fold:not(.is-open):hover {
     background: #2a2a2a;
   }
 
-  .new-home main a:not(.hero-object):hover {
+  .new-home main a:not(.hero-object, .project-card):hover {
     opacity: 0.6;
   }
 }
@@ -605,6 +680,7 @@
 .new-home .btn:active,
 .contact-form button:active,
 .step-card:active,
+.project-card[href]:active,
 .fold:not(.is-open):active {
   transform: scale(0.97);
 }
@@ -630,7 +706,8 @@
     --pad-x: 40px;
   }
 
-  .contact-form {
+  .contact-form,
+  .projects {
     grid-template-columns: 1fr 1fr;
   }
 
@@ -741,7 +818,8 @@
   }
 
   .block h1,
-  .block h2 {
+  .block h2,
+  .archive h1 {
     font-size: calc(48 * var(--u));
     line-height: 1;
     white-space: nowrap;
@@ -793,7 +871,6 @@
     position: relative;
     color: #ffffff;
     font-size: calc(20 * var(--u));
-    font-weight: 600;
     line-height: 1;
   }
 
@@ -981,6 +1058,28 @@
     margin-top: 0;
   }
 
+  .projects {
+    grid-template-columns: repeat(3, 1fr);
+    gap: calc(25 * var(--u));
+  }
+
+  .project-card {
+    padding: calc(30 * var(--u));
+    border-radius: calc(50 * var(--u));
+    font-size: max(13px, calc(20 * var(--u)));
+    line-height: 1.2;
+  }
+
+  .project-card img {
+    margin-bottom: calc(30 * var(--u));
+    border-radius: calc(23.5 * var(--u));
+  }
+
+  .project-card svg {
+    width: calc(16 * var(--u));
+    height: calc(16 * var(--u));
+  }
+
   .contact-form {
     grid-template: 68fr 68fr 118fr 68fr / 1fr 1fr;
     gap: calc(25 * var(--u));
@@ -1025,7 +1124,10 @@
   .nav-pill,
   .step-card,
   .step-face,
-  .is-stage .block-content > * {
+  .is-stage .block-content > *,
+  .archive h1,
+  .projects li {
+    animation: none;
     transition: none !important;
   }
 }

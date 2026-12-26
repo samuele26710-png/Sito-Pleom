@@ -96,6 +96,7 @@
     var blocks = Array.prototype.map.call(document.querySelectorAll(".block"), function (el) {
       return { el: el, content: el.querySelector(".block-content"), top: 0, extra: 0, o: -1, y: 0 };
     });
+    if (!blocks.length) return; // pagine senza blocchi (archivio progetti)
     var pos = null, idle = true, idleTimer = 0, raf = 0, last = 0, heroOn = null;
     var vh = 0, release = Infinity;
     // blocco del processo: q è la fase raggiunta, da 0 a 4 (la prima appare
@@ -225,6 +226,17 @@
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
     measure();
+
+    // arrivo da un'altra pagina con #contatti: i tratti hanno ora la loro
+    // altezza definitiva, si va al punto giusto senza attraversarli
+    function toHash() {
+      var b = blocks.filter(function (x) { return "#" + x.el.id === location.hash; })[0];
+      if (b) window.scrollTo({ top: b.top, behavior: "instant" });
+    }
+    if (performance.getEntriesByType("navigation").every(function (n) { return n.type === "navigate"; })) {
+      toHash();
+      window.addEventListener("load", function () { measure(); toHash(); });
+    }
   })();
 
   /* ---------- Hero: oggetti in uno spazio 3D ----------
@@ -446,7 +458,7 @@
      svanisce: lì la voce è il pulsante nero. */
   (function () {
     var nav = document.querySelector(".nav-links");
-    if (!nav) return;
+    if (!nav || !document.querySelector(".block")) return;
     var links = Array.prototype.slice.call(nav.querySelectorAll("a"));
     var pill = document.createElement("span");
     var current = links[0];
@@ -467,7 +479,7 @@
     function set(id) {
       var hash = "#" + id;
       var was = current;
-      current = links.filter(function (a) { return a.getAttribute("href") === hash; })[0] ||
+      current = links.filter(function (a) { return a.getAttribute("data-section") === id || a.getAttribute("href") === hash; })[0] ||
         (document.querySelector('.nav-cta a[href="' + hash + '"]') ? null : links[0]);
       links.forEach(function (a) {
         a.classList.toggle("active", a === current);
