@@ -557,15 +557,15 @@
   }
 
   .tech {
-    flex: none;
-    width: calc(68 * var(--u));
+    flex: 0 0 calc(68 * var(--u));
     height: 100%;
     border-radius: calc(34 * var(--u));
-    transition: width 0.6s var(--ease), border-radius 0.6s var(--ease);
+    transition: flex-grow 0.6s var(--ease), border-radius 0.6s var(--ease);
   }
 
   .tech.is-open {
-    width: calc(677 * var(--u));
+    /* prende tutto lo spazio rimasto: la fila arriva al margine destro */
+    flex-grow: 1;
     border-radius: calc(50 * var(--u));
   }
 
@@ -615,7 +615,7 @@
     position: absolute;
     left: 0;
     top: 0;
-    width: calc(677 * var(--u));
+    width: 100%;
     height: 100%;
     opacity: 0;
     transition: opacity 0.2s ease, visibility 0s 0.2s;
@@ -640,7 +640,8 @@
     left: calc(391 * var(--u));
     /* 30u fra il "−" e il titolo, come fra la foto e il testo */
     top: calc(65.5 * var(--u));
-    width: calc(256 * var(--u));
+    /* fissa, così il testo non va a capo mentre la card si allarga */
+    width: calc(394 * var(--u));
   }
 
   .tech-text h3 {
