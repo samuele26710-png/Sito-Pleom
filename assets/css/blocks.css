@@ -73,6 +73,14 @@
   pointer-events: auto;
 }
 
+/* ultimo blocco: quando entra il footer si stacca dallo schermo e scorre
+   con la pagina, attaccato al footer */
+.is-stage .block-content.is-released {
+  position: absolute;
+  top: auto;
+  bottom: 0;
+}
+
 /* ---------- Testi ---------- */
 
 .block h1,
@@ -351,8 +359,10 @@
   cursor: pointer;
 }
 
-.contact-check a:hover {
+.contact-check a {
   text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 }
 
 .contact-check input {
@@ -409,12 +419,23 @@
 
 /* ---------- Navbar ---------- */
 
-.new-home .nav-links a,
-.new-home .nav-cta .btn {
+.new-home .nav-links a {
   font-weight: 400;
 }
 
-/* il footer sale sopra l'ultimo blocco, che resta fermo */
+.new-home .nav-cta .btn {
+  font-weight: 600;
+}
+
+/* voci al centro dello schermo, non a metà fra logo e pulsante */
+@media (min-width: 761px) {
+  .new-home .nav-links {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
 .new-home footer {
   background: var(--bg);
 }

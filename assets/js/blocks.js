@@ -16,7 +16,7 @@
       return { el: el, content: el.querySelector(".block-content"), top: 0, extra: 0, o: -1, y: 0 };
     });
     var pos = null, idle = true, idleTimer = 0, raf = 0, last = 0, heroOn = null;
-    var vh = 0;
+    var vh = 0, release = Infinity;
     document.body.classList.add("is-stage");
 
     // altezza dello schermo con le barre del browser aperte: non cambia
@@ -37,6 +37,9 @@
         }
       });
       blocks.forEach(function (b) { b.top = b.el.offsetTop; });
+      // da qui in poi il footer è nello schermo: l'ultimo blocco lo segue
+      var end = blocks[blocks.length - 1];
+      release = end.top + end.el.offsetHeight - end.content.offsetHeight + end.extra;
       wake();
     }
 
@@ -54,9 +57,11 @@
         var o = Math.round(clamp((0.75 - d) / 0.75) * 1000) / 1000;
         if (o !== b.o) b.content.style.opacity = b.o = o;
         b.content.classList.toggle("is-active", i === active);
+        var free = i === blocks.length - 1 && window.scrollY >= release;
+        b.content.classList.toggle("is-released", free);
         if (b.extra || b.y) {
           // contenuto più alto dello schermo: scorre quanto basta a vederlo tutto
-          var y = Math.max(0, Math.min(b.extra, window.scrollY - b.top));
+          var y = free ? 0 : Math.max(0, Math.min(b.extra, window.scrollY - b.top));
           if (y !== b.y) b.content.style.transform = y ? "translateY(" + -y + "px)" : "";
           b.y = y;
         }
