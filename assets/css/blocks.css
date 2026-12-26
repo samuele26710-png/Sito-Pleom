@@ -944,13 +944,20 @@
     border-radius: calc(50 * var(--u));
   }
 
-  /* icona e nome centrati insieme nella card, sul disegno delle lettere e
-     non sulla riga di testo (che sotto ha lo spazio delle discendenti) */
+  /* i nomi stanno nella linea sotto le card: qui restano solo per chi usa
+     un lettore di schermo */
+  .step-card .step-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .step-front {
     display: grid;
     place-content: center;
-    justify-items: center;
-    gap: calc(43 * var(--u));
   }
 
   /* stessa distanza dal bordo nero del "−" nelle card apribili */
@@ -964,29 +971,17 @@
   .step-icon {
     position: static;
     transform: none;
-    width: calc(136 * var(--u));
-    height: calc(136 * var(--u));
+    width: calc(141 * var(--u));
+    height: calc(141 * var(--u));
   }
 
-  .step-name {
-    font-size: calc(20 * var(--u));
-  }
-
-  .step-front .step-name {
-    position: static;
-    margin-bottom: calc(-5 * var(--u));
-  }
-
+  /* il testo parte sotto la freccia */
   .step-back {
-    padding: calc(33 * var(--u)) calc(36 * var(--u));
-  }
-
-  .step-back .step-name {
-    padding-right: calc(24 * var(--u));
+    padding: calc(84 * var(--u)) calc(36 * var(--u)) calc(30 * var(--u));
   }
 
   .step-text {
-    margin-top: calc(24 * var(--u));
+    margin-top: 0;
     font-size: max(13px, calc(20 * var(--u)));
   }
 
