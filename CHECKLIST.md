@@ -9,7 +9,7 @@ Il lavoro è sul branch `nuovo-sito`; il sito online non cambia finché non è t
 - [ ] **Riscrivere meglio i testi di tutte le card**
   - [ ] 4 fasi del processo
   - [ ] 6 tecnologie
-  - [ ] 5 servizi
+  - [ ] 5 servizi e il testo in fondo alla pagina Servizi
   - [ ] 6 progetti in home e 7 in archivio
 - [ ] **Aggiungere elementi alle card delle tecnologie** (simboli come euro e tempo, per dare un'idea a primo impatto)
   - [ ] decidere quali simboli usare
@@ -58,7 +58,7 @@ Il lavoro è sul branch `nuovo-sito`; il sito online non cambia finché non è t
 
 - [x] Home nuova per desktop: hero, processo, tecnologie, progetti, contatti
 - [x] Pagina Progetti (archivio) per desktop: due colonne che scorrono verso il basso, con descrizione
-- [x] Pagina Servizi per desktop
+- [x] Pagina Servizi per desktop, con card più piccole e testo sotto
 - [x] Navbar nuova
 - [x] Processo: titoli nella linea sotto le card, al posto di "Fase 1-4" (desktop)
 - [x] Oggetti dell'hero più grandi, con un flusso costante sopra e sotto il titolo

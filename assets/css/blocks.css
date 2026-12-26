@@ -538,6 +538,10 @@
   color: var(--ink);
 }
 
+.archive .block-text {
+  margin-top: var(--pad-y);
+}
+
 .archive-pin {
   box-sizing: border-box;
   padding: calc(var(--nav-bottom) + var(--pad-y)) var(--pad-x) calc(var(--pad-y) * 1.5);
@@ -1117,16 +1121,23 @@
     overflow: clip;
   }
 
-  /* Le card vanno dal bordo alto delle card della home al fondo del
-     paragrafo che le segue. --free è lo spazio fra navbar e fondo pagina,
-     --drop la distanza dal titolo (come .block-content: 48u il titolo, 407u
-     le card, 72u il testo). La larghezza segue: la foto resta 331 x 337. */
+  /* stesse altezze dei blocchi della home: titolo 48u, card 407u, testo 72u,
+     con spazi uguali in mezzo. --free è lo spazio fra navbar e fondo pagina,
+     --drop quello fra titolo, card e testo */
   .archive {
     --free: calc(100vh - var(--nav-bottom) - 2 * var(--pad-y));
     --free: calc(100svh - var(--nav-bottom) - 2 * var(--pad-y));
     --drop: max(24 * var(--u), (var(--free) - 527 * var(--u)) / 2);
-    --card: calc(var(--free) - 48 * var(--u) - var(--drop));
-    --photo: calc(var(--card) - 90 * var(--u) - 2.4 * max(13px, 20 * var(--u)));
+  }
+
+  /* la foto prende quello che resta della card, sempre 331 x 337 */
+  .is-row {
+    --card: calc(407 * var(--u));
+    --photo: calc(var(--card) - 90 * var(--u) - 1.2 * max(13px, 20 * var(--u)));
+  }
+
+  .archive .block-text {
+    margin-top: var(--drop);
   }
 
   .projects {
@@ -1207,11 +1218,6 @@
     position: absolute;
     top: calc(30 * var(--u));
     right: calc(32 * var(--u));
-  }
-
-  /* qui sotto la foto c'è una riga sola: la foto prende il posto dell'altra */
-  .is-row .service-front img {
-    height: calc(var(--photo) + 1.2 * max(13px, 20 * var(--u)));
   }
 
   .project-card .step-turn {
