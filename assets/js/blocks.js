@@ -290,7 +290,7 @@
     // vicinanza e rotazione nuove, restando nel proprio piano
     function shuffleDepth(o) {
       o.k = FAR * Math.pow(NEAR / FAR, (o.plane + rand(0.05, 0.95)) / items.length);
-      o.rot = rand(-40, 40);
+      o.rot = rand(-o.tilt, o.tilt);
       size(o);
     }
 
@@ -397,7 +397,7 @@
           box.appendChild(el);
         }
         var img = el.querySelector("img");
-        items.push({ el: el, img: img, name: el.getAttribute("data-name"), ratio: img.width / img.height || 1, pace: 1 });
+        items.push({ el: el, img: img, name: el.getAttribute("data-name"), tilt: +el.getAttribute("data-tilt") || 40, ratio: img.width / img.height || 1, pace: 1 });
       }
       var slots = items.map(function (_, i) { return i; }).sort(function () { return Math.random() - 0.5; });
       var planes = slots.slice().sort(function () { return Math.random() - 0.5; });
