@@ -255,9 +255,9 @@
     var nav = document.querySelector(".navbar");
     var models = Array.prototype.slice.call(box.querySelectorAll(".hero-object"));
     var FAR = 0.3, NEAR = 1.65, TITLE = 0.8;
-    var SPEED = 0.4;  // scorrimento a k = 1, in lati di un oggetto al secondo
+    var SPEED = 0.28; // scorrimento a k = 1, in lati di un oggetto al secondo
     var W = 0, H = 0, base = 0;
-    var items = [], pointer = null, hot = null;
+    var items = [], bench = [], pointer = null, hot = null;
     var visible = true, raf = 0, last = 0, touchTimer = 0;
 
     function lerp(a, b, t) { return a + (b - a) * t; }
@@ -371,9 +371,11 @@
         o.pace += ((o === hot ? 0.15 : 1) - o.pace) * Math.min(1, dt * 6);
         o.x -= o.speed * o.pace * dt;
         if (o.x < -o.r) {
+          swap(o);
           shuffleDepth(o);
           o.x = W + o.r + rand(0, W * 0.25);
           pickY(o);
+          if (o.ready) o.ready();
         }
         draw(o);
       });
@@ -386,9 +388,11 @@
     }
 
     function build() {
-      // sempre abbastanza oggetti da riempire la scena, anche con pochi progetti
-      var count = Math.max(models.length, W > 1000 ? 10 : 6);
-      for (var i = 0; i < count; i++) {
+      // in scena ce n'è un numero fisso; gli altri aspettano in panchina e
+      // danno il cambio a chi esce. Con pochi progetti si aggiungono copie.
+      var count = W > 1000 ? 6 : 4;
+      var total = Math.max(models.length, Math.ceil((count + 2) / models.length) * models.length);
+      for (var i = 0; i < total; i++) {
         var el = models[i % models.length];
         if (i >= models.length) {
           el = el.cloneNode(true);
@@ -396,27 +400,47 @@
           el.tabIndex = -1;
           box.appendChild(el);
         }
-        var img = el.querySelector("img");
-        items.push({ el: el, img: img, name: el.getAttribute("data-name"), tilt: +el.getAttribute("data-tilt") || 40, ratio: img.width / img.height || 1, pace: 1 });
+        bench.push({ el: el, img: el.querySelector("img"), name: el.getAttribute("data-name"), tilt: +el.getAttribute("data-tilt") || 40 });
       }
-      var slots = items.map(function (_, i) { return i; }).sort(function () { return Math.random() - 0.5; });
-      var planes = slots.slice().sort(function () { return Math.random() - 0.5; });
+      function shuffled() {
+        return items.map(function (_, i) { return i; }).sort(function () { return Math.random() - 0.5; });
+      }
+      for (i = 0; i < count; i++) items.push({ pace: 1 });
+      var slots = shuffled(), planes = shuffled();
       items.forEach(function (o, i) {
         o.plane = planes[i];
+        swap(o);
         shuffleDepth(o);
         o.x = (slots[i] + rand(0.3, 0.7)) / items.length * (W + base) - base / 2;
         pickY(o, true);
-        draw(o);
-        var ready = function () {
-          o.ratio = o.img.naturalWidth / o.img.naturalHeight || o.ratio;
-          size(o);
-          readMask(o);
-          draw(o);
-          o.el.classList.add("is-on");
-        };
-        if (o.img.complete && o.img.naturalWidth) ready();
-        else o.img.addEventListener("load", ready);
+        if (o.ready) o.ready();
       });
+    }
+
+    // il posto o passa al primo oggetto in panchina
+    function swap(o) {
+      if (o.thing) {
+        if (hot === o) setHot(null);
+        o.thing.el.classList.remove("is-on");
+        bench.push(o.thing);
+      }
+      var m = o.thing = bench.shift();
+      o.el = m.el;
+      o.img = m.img;
+      o.name = m.name;
+      o.tilt = m.tilt;
+      o.mask = m.mask;
+      o.ratio = m.img.width / m.img.height || 1;
+      function ready() {
+        if (o.thing !== m) return;
+        o.ratio = m.img.naturalWidth / m.img.naturalHeight || o.ratio;
+        if (!m.mask) { readMask(o); m.mask = o.mask; }
+        size(o);
+        draw(o);
+        m.el.classList.add("is-on");
+      }
+      if (m.img.complete && m.img.naturalWidth) o.ready = ready;
+      else { o.ready = null; m.img.addEventListener("load", ready, { once: true }); }
     }
 
     measure();
