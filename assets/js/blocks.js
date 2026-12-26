@@ -9,7 +9,7 @@
      secondo e il terzo. Segue lo scroll con un po' di morbidezza e, quando lo
      scroll si ferma a metà, si posa sul blocco più vicino. */
   var FADE = 0.6; // tratto di dissolvenza, in altezze di schermo
-  var onHeroVisible = null;
+  var onHeroVisible = null, onSection = null, section = 0;
 
   (function () {
     var blocks = Array.prototype.map.call(document.querySelectorAll(".block"), function (el) {
@@ -57,6 +57,10 @@
         var o = Math.round(clamp((0.75 - d) / 0.75) * 1000) / 1000;
         if (o !== b.o) b.content.style.opacity = b.o = o;
         b.content.classList.toggle("is-active", i === active);
+        // entrata a cascata (blocks.css): parte quando il blocco diventa
+        // quello attivo e si riarma quando è sparito del tutto
+        if (i === active) b.content.classList.add("is-in");
+        else if (!o) b.content.classList.remove("is-in");
         var free = i === blocks.length - 1 && window.scrollY >= release;
         b.content.classList.toggle("is-released", free);
         if (b.extra || b.y) {
@@ -66,6 +70,7 @@
           b.y = y;
         }
       });
+      if (active !== section) { section = active; if (onSection) onSection(blocks[active].el.id); }
       var on = blocks[0].o > 0;
       if (on !== heroOn) { heroOn = on; if (onHeroVisible) onHeroVisible(on); }
     }
@@ -337,6 +342,49 @@
       if (!on) { pointer = null; setHot(null); }
       play();
     };
+  })();
+
+  /* ---------- Navbar: la pill grigia scivola sulla voce della sezione ----------
+     Una sezione senza voce propria appartiene a Home. Nei contatti la pill
+     svanisce: lì la voce è il pulsante nero. */
+  (function () {
+    var nav = document.querySelector(".nav-links");
+    if (!nav) return;
+    var links = Array.prototype.slice.call(nav.querySelectorAll("a"));
+    var pill = document.createElement("span");
+    var current = links[0];
+    pill.className = "nav-pill";
+    nav.insertBefore(pill, nav.firstChild);
+    nav.classList.add("has-pill");
+
+    function place(jump) {
+      if (jump) pill.style.transition = "none";
+      pill.style.opacity = current ? 1 : 0;
+      if (current) {
+        pill.style.width = current.offsetWidth + "px";
+        pill.style.transform = "translateX(" + current.offsetLeft + "px)";
+      }
+      if (jump) { pill.offsetWidth; pill.style.transition = ""; }
+    }
+
+    function set(id) {
+      var hash = "#" + id;
+      var was = current;
+      current = links.filter(function (a) { return a.getAttribute("href") === hash; })[0] ||
+        (document.querySelector('.nav-cta a[href="' + hash + '"]') ? null : links[0]);
+      links.forEach(function (a) {
+        a.classList.toggle("active", a === current);
+        if (a === current) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+      place(!was); // se era nascosta ricompare già al suo posto
+    }
+
+    onSection = set;
+    set(document.querySelectorAll(".block")[section].id);
+    place(true);
+    window.addEventListener("resize", function () { place(true); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(true); });
   })();
 
   /* ---------- Tecnologie e progetti: una card aperta per fila ---------- */

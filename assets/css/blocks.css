@@ -73,6 +73,24 @@
   pointer-events: auto;
 }
 
+/* entrata a cascata: titolo, contenuto, testo */
+.is-stage .block:not(.block--hero) .block-content > * {
+  opacity: 0;
+}
+
+.is-stage .block:not(.block--hero) .block-content.is-in > * {
+  opacity: 1;
+  transition: opacity 0.5s ease;
+}
+
+.is-stage .block .block-content.is-in > :nth-child(2) {
+  transition-delay: 0.12s;
+}
+
+.is-stage .block .block-content.is-in > :nth-child(3) {
+  transition-delay: 0.24s;
+}
+
 /* ultimo blocco: quando entra il footer si stacca dallo schermo e scorre
    con la pagina, attaccato al footer */
 .is-stage .block-content.is-released {
@@ -214,6 +232,7 @@
   border-radius: 28px;
   background: var(--black);
   color: #ffffff;
+  transition: background 0.25s ease, transform 0.25s var(--ease);
 }
 
 .fold-toggle {
@@ -391,11 +410,6 @@
   font-weight: 600;
   text-align: center;
   cursor: pointer;
-  transition: background 0.25s ease;
-}
-
-.contact-form button:hover {
-  background: #2a2a2a;
 }
 
 .contact-form.is-sending button {
@@ -437,6 +451,66 @@
 
 .new-home .nav-cta .btn {
   font-weight: 600;
+}
+
+/* la pill della voce attiva è un elemento a sé, che scivola (blocks.js) */
+.nav-pill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  height: 100%;
+  border-radius: var(--radius);
+  background: rgba(16, 16, 16, 0.07);
+  transition: transform 0.5s var(--ease), width 0.5s var(--ease), opacity 0.25s ease;
+}
+
+.nav-links.has-pill a.active {
+  background: none;
+}
+
+/* ---------- Risposta al mouse e al clic, uguale ovunque ----------
+   Superfici nere: si schiariscono al passaggio e cedono appena al clic.
+   Link nel testo: si attenuano al passaggio. */
+
+.new-home .btn-primary,
+.contact-form button,
+.contact-check,
+.contact-form input:not([type="checkbox"]),
+.contact-form select,
+.contact-form textarea {
+  transition: background 0.25s ease, transform 0.25s var(--ease);
+}
+
+.new-home main a:not(.hero-object),
+.new-home footer a {
+  transition: opacity 0.25s ease;
+}
+
+.new-home .btn:hover {
+  transform: none;
+}
+
+@media (hover: hover) {
+  .new-home .btn-primary:hover,
+  .contact-form button:hover,
+  .contact-check:hover,
+  .contact-form input:not([type="checkbox"]):hover,
+  .contact-form select:hover,
+  .contact-form textarea:hover,
+  .fold:not(.is-open):hover {
+    background: #2a2a2a;
+  }
+
+  .new-home main a:not(.hero-object):hover {
+    opacity: 0.6;
+  }
+}
+
+.new-home .btn:active,
+.contact-form button:active,
+.fold:not(.is-open):active {
+  transform: scale(0.97);
 }
 
 /* voci al centro dello schermo, non a metà fra logo e pulsante */
@@ -620,7 +694,7 @@
     flex: 0 0 calc(68 * var(--u));
     height: 100%;
     border-radius: calc(34 * var(--u));
-    transition: flex-grow 0.6s var(--ease), border-radius 0.6s var(--ease);
+    transition: flex-grow 0.6s var(--ease), border-radius 0.6s var(--ease), background 0.25s ease, transform 0.25s var(--ease);
   }
 
   .fold.is-open {
@@ -758,7 +832,9 @@
   .fold,
   .fold-body,
   .fold-name,
-  .fold-sign::after {
+  .fold-sign::after,
+  .nav-pill,
+  .is-stage .block-content > * {
     transition: none !important;
   }
 }
