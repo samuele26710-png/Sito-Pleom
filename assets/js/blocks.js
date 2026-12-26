@@ -499,7 +499,7 @@
     };
   })();
 
-  /* ---------- Archivio progetti: una riga che scorre in orizzontale ----------
+  /* ---------- Servizi: una riga che scorre in orizzontale ----------
      Un pixel di scroll in giù sposta la riga di un pixel a sinistra. Funziona
      anche con lo scroll orizzontale del trackpad. Solo desktop: altrove le
      card restano una sotto l'altra. */

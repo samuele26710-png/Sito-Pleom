@@ -10,7 +10,7 @@ Il lavoro è sul branch `nuovo-sito`; il sito online non cambia finché non è t
   - [ ] 4 fasi del processo
   - [ ] 6 tecnologie
   - [ ] 5 servizi
-  - [ ] 6 progetti in home
+  - [ ] 6 progetti in home e 7 in archivio
 - [ ] **Aggiungere elementi alle card delle tecnologie** (simboli come euro e tempo, per dare un'idea a primo impatto)
   - [ ] decidere quali simboli usare
   - [ ] decidere i valori di ogni tecnologia
@@ -57,7 +57,7 @@ Il lavoro è sul branch `nuovo-sito`; il sito online non cambia finché non è t
 ## Fatto
 
 - [x] Home nuova per desktop: hero, processo, tecnologie, progetti, contatti
-- [x] Pagina Progetti (archivio) per desktop
+- [x] Pagina Progetti (archivio) per desktop: due colonne che scorrono verso il basso, con descrizione
 - [x] Pagina Servizi per desktop
 - [x] Navbar nuova
 - [x] Processo: titoli nella linea sotto le card, al posto di "Fase 1-4" (desktop)
