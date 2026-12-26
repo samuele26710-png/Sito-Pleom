@@ -58,7 +58,7 @@ Il lavoro è sul branch `nuovo-sito`; il sito online non cambia finché non è t
 
 - [x] Home nuova per desktop: hero, processo, tecnologie, progetti, contatti
 - [x] Pagina Progetti (archivio) per desktop: due colonne che scorrono verso il basso, con descrizione
-- [x] Pagina Servizi per desktop, con card più piccole e testo sotto
+- [x] Pagina Servizi per desktop: card apribili come nella home e testo sotto
 - [x] Navbar nuova
 - [x] Processo: titoli nella linea sotto le card, al posto di "Fase 1-4" (desktop)
 - [x] Oggetti dell'hero più grandi, con un flusso costante sopra e sotto il titolo

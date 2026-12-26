@@ -538,10 +538,6 @@
   color: var(--ink);
 }
 
-.archive .block-text {
-  margin-top: var(--pad-y);
-}
-
 .archive-pin {
   box-sizing: border-box;
   padding: calc(var(--nav-bottom) + var(--pad-y)) var(--pad-x) calc(var(--pad-y) * 1.5);
@@ -606,51 +602,7 @@
   height: 16px;
 }
 
-/* pagina Servizi: stessa card, ma si gira e dietro ha la descrizione */
-.service-card {
-  height: 100%;
-}
-
-.service-front {
-  position: relative;
-  inset: auto;
-}
-
-/* .project-card ha una sua transizione: qui vale quella della rotazione */
-.flip .service-front {
-  transition: transform 0.7s var(--ease), background 0.25s ease;
-}
-
-.service-name {
-  font-weight: 600;
-}
-
-.project-card .step-turn {
-  position: static;
-}
-
-.service-back {
-  box-sizing: border-box;
-  padding: 22px;
-  font-size: 1.05rem;
-  line-height: 1.25;
-}
-
-.service-back .service-name,
-.service-text {
-  display: block;
-}
-
-.service-text {
-  margin-top: 18px;
-}
-
-.service-back .step-turn {
-  top: auto;
-  right: 18px;
-  bottom: 25px;
-}
-
+.block--page .block-content > *,
 .archive h1,
 .projects li {
   animation: archive-in 0.5s ease both;
@@ -659,6 +611,9 @@
 .projects li:nth-child(3n + 1) { animation-delay: 0.12s; }
 .projects li:nth-child(3n + 2) { animation-delay: 0.2s; }
 .projects li:nth-child(3n) { animation-delay: 0.28s; }
+
+.block--page .folds { animation-delay: 0.12s; }
+.block--page .block-text { animation-delay: 0.24s; }
 
 @keyframes archive-in {
   from { opacity: 0; }
@@ -797,8 +752,9 @@
     transition: height 0.45s var(--ease), opacity 0.3s ease, visibility 0s 0.45s;
   }
 
+  /* foto (100px) o testo, se è più alto: --text lo misura blocks.js */
   .fold.is-open .fold-body {
-    height: 118px;
+    height: max(118px, var(--text, 0px) + 20px);
     opacity: 1;
     transition: height 0.45s var(--ease), opacity 0.3s ease 0.1s;
   }
@@ -817,13 +773,6 @@
   /* il nome è già nella riga sopra */
   .fold-text h3 {
     display: none;
-  }
-}
-
-/* telefoni stretti: il testo della card va su più righe */
-@media (max-width: 389px) {
-  .fold.is-open .fold-body {
-    height: 140px;
   }
 }
 
@@ -1104,23 +1053,6 @@
     margin-top: 0;
   }
 
-  /* una riga sola: la schermata resta ferma e lo scroll fa scorrere le card
-     da destra a sinistra. --travel, la strada da fare, la misura blocks.js */
-  .archive.is-row {
-    height: calc(100vh + var(--travel, 0px));
-    height: calc(100svh + var(--travel, 0px));
-  }
-
-  .is-row .archive-pin {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100svh;
-    padding-bottom: 0;
-    overflow: hidden;
-    overflow: clip;
-  }
-
   /* stesse altezze dei blocchi della home: titolo 48u, card 407u, testo 72u,
      con spazi uguali in mezzo. --free è lo spazio fra navbar e fondo pagina,
      --drop quello fra titolo, card e testo */
@@ -1130,28 +1062,9 @@
     --drop: max(24 * var(--u), (var(--free) - 527 * var(--u)) / 2);
   }
 
-  /* la foto prende quello che resta della card, sempre 331 x 337 */
-  .is-row {
-    --card: calc(407 * var(--u));
-    --photo: calc(var(--card) - 90 * var(--u) - 1.2 * max(13px, 20 * var(--u)));
-  }
-
-  .archive .block-text {
-    margin-top: var(--drop);
-  }
-
   .projects {
     margin-top: var(--drop);
     gap: calc(25 * var(--u));
-  }
-
-  .is-row .projects {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-rows: var(--card);
-    grid-auto-columns: calc(var(--photo) * 331 / 337 + 60 * var(--u));
-    width: max-content;
-    will-change: transform;
   }
 
   .project-card {
@@ -1164,11 +1077,6 @@
   .project-card img {
     margin-bottom: calc(30 * var(--u));
     border-radius: calc(23.5 * var(--u));
-  }
-
-  .is-row .project-card img {
-    height: var(--photo);
-    aspect-ratio: auto;
   }
 
   /* pagina Progetti: due colonne che scorrono con la pagina, foto a sinistra
@@ -1220,27 +1128,6 @@
     right: calc(32 * var(--u));
   }
 
-  .project-card .step-turn {
-    width: calc(22 * var(--u));
-    height: calc(22 * var(--u));
-  }
-
-  .service-back {
-    padding: calc(36 * var(--u));
-    font-size: max(13px, calc(20 * var(--u)));
-    line-height: 1.2;
-  }
-
-  .service-text {
-    margin-top: calc(24 * var(--u));
-  }
-
-  .service-back .step-turn {
-    top: auto;
-    right: calc(30 * var(--u));
-    bottom: calc(31 * var(--u));
-  }
-
   .project-card svg {
     width: calc(16 * var(--u));
     height: calc(16 * var(--u));
@@ -1290,6 +1177,7 @@
   .flip,
   .flip-face,
   .is-stage .block-content > *,
+  .block--page .block-content > *,
   .archive h1,
   .projects li {
     animation: none;

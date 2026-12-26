@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/work-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css?v=349">
-<link rel="stylesheet" href="assets/css/blocks.css?v=25">
+<link rel="stylesheet" href="assets/css/blocks.css?v=27">
 </head>
 <body class="new-home">
 
@@ -53,83 +53,78 @@
 
 <main>
 
-  <!-- Un servizio per card: davanti foto e nome, dietro la descrizione. -->
-  <section class="archive" data-row>
-    <div class="archive-pin">
-    <h1>Il nostro know-how a tua disposizione.</h1>
-    <ul class="projects">
-      <li>
-        <button type="button" class="service-card flip" aria-pressed="false" data-flip>
-          <span class="flip-face flip-front service-front project-card">
-            <img src="assets/img/biscotti-laser.webp" width="720" height="960" loading="lazy" decoding="async" alt="Serie di pezzi in legno tagliati e incisi al laser">
-            <span class="service-name">Bridge Manufacturing</span>
-            <svg class="step-turn" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M23.3 4.6A12.8 12.8 0 1 1 11.5 2.5M.5 1.7H15M13.4 1.7V14.9"/></svg>
-          </span>
-          <span class="flip-face flip-back service-back" aria-hidden="true">
-            <span class="service-name">Bridge Manufacturing</span>
-            <span class="service-text">Produzione on-demand e senza MOQ dei primi lotti con qualità retail: testa concretamente la tua idea prima di investire sulla produzione.</span>
-            <svg class="step-turn" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M23.3 4.6A12.8 12.8 0 1 1 11.5 2.5M.5 1.7H15M13.4 1.7V14.9"/></svg>
-          </span>
-        </button>
-      </li>
-      <li>
-        <button type="button" class="service-card flip" aria-pressed="false" data-flip>
-          <span class="flip-face flip-front service-front project-card">
+  <!-- Stesse card apribili della home, una aperta alla volta. -->
+  <section class="block block--page">
+    <div class="block-content">
+      <h1>Il nostro know-how a tua disposizione.</h1>
+      <ul class="folds" data-folds>
+        <li class="fold is-open">
+          <button type="button" class="fold-toggle" aria-expanded="true" aria-controls="servizio-bridge-manufacturing">
+            <span class="fold-name">Bridge Manufacturing</span>
+            <span class="fold-sign" aria-hidden="true"></span>
+          </button>
+          <div class="fold-body" id="servizio-bridge-manufacturing">
+            <img src="assets/img/biscotti-laser.webp" width="720" height="960" decoding="async" alt="Serie di pezzi in legno tagliati e incisi al laser">
+            <div class="fold-text">
+              <h3>Bridge Manufacturing</h3>
+              <p>Produzione on-demand e senza MOQ dei primi lotti con qualità retail: testa concretamente la tua idea prima di investire sulla produzione.</p>
+            </div>
+          </div>
+        </li>
+        <li class="fold">
+          <button type="button" class="fold-toggle" aria-expanded="false" aria-controls="servizio-design">
+            <span class="fold-name">Design e sviluppo</span>
+            <span class="fold-sign" aria-hidden="true"></span>
+          </button>
+          <div class="fold-body" id="servizio-design">
             <img src="assets/img/globulo-arashiyama.webp" width="720" height="960" loading="lazy" decoding="async" alt="Svuotatasche Globulo e portaincenso Arashiyama">
-            <span class="service-name">Design e sviluppo</span>
-            <svg class="step-turn" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M23.3 4.6A12.8 12.8 0 1 1 11.5 2.5M.5 1.7H15M13.4 1.7V14.9"/></svg>
-          </span>
-          <span class="flip-face flip-back service-back" aria-hidden="true">
-            <span class="service-name">Design e sviluppo</span>
-            <span class="service-text">Ci specializziamo anche in design e progettazione per la manifattura digitale: portaci la tua idea e la renderemo reale!</span>
-            <svg class="step-turn" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M23.3 4.6A12.8 12.8 0 1 1 11.5 2.5M.5 1.7H15M13.4 1.7V14.9"/></svg>
-          </span>
-        </button>
-      </li>
-      <li>
-        <button type="button" class="service-card flip" aria-pressed="false" data-flip>
-          <span class="flip-face flip-front service-front project-card">
+            <div class="fold-text">
+              <h3>Design e sviluppo</h3>
+              <p>Ci specializziamo anche in design e progettazione per la manifattura digitale: portaci la tua idea e la renderemo reale!</p>
+            </div>
+          </div>
+        </li>
+        <li class="fold">
+          <button type="button" class="fold-toggle" aria-expanded="false" aria-controls="servizio-custom-branding">
+            <span class="fold-name">Custom branding</span>
+            <span class="fold-sign" aria-hidden="true"></span>
+          </button>
+          <div class="fold-body" id="servizio-custom-branding">
             <img src="assets/img/portachiavi-branding.webp" width="720" height="960" loading="lazy" decoding="async" alt="Portachiavi personalizzati stampati in 3D con un logo aziendale">
-            <span class="service-name">Custom branding</span>
-            <svg class="step-turn" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M23.3 4.6A12.8 12.8 0 1 1 11.5 2.5M.5 1.7H15M13.4 1.7V14.9"/></svg>
-          </span>
-          <span class="flip-face flip-back service-back" aria-hidden="true">
-            <span class="service-name">Custom branding</span>
-            <span class="service-text">Disegniamo e produciamo gadget, insegne e altri elementi personalizzati per il branding della tua azienda.</span>
-            <svg class="step-turn" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M23.3 4.6A12.8 12.8 0 1 1 11.5 2.5M.5 1.7H15M13.4 1.7V14.9"/></svg>
-          </span>
-        </button>
-      </li>
-      <li>
-        <button type="button" class="service-card flip" aria-pressed="false" data-flip>
-          <span class="flip-face flip-front service-front project-card">
+            <div class="fold-text">
+              <h3>Custom branding</h3>
+              <p>Disegniamo e produciamo gadget, insegne e altri elementi personalizzati per il branding della tua azienda.</p>
+            </div>
+          </div>
+        </li>
+        <li class="fold">
+          <button type="button" class="fold-toggle" aria-expanded="false" aria-controls="servizio-consulenza">
+            <span class="fold-name">Consulenza produzione</span>
+            <span class="fold-sign" aria-hidden="true"></span>
+          </button>
+          <div class="fold-body" id="servizio-consulenza">
             <img src="assets/img/stampa-3d-terracotta.webp" width="720" height="960" loading="lazy" decoding="async" alt="Ugello di una stampante 3D che deposita il filamento strato dopo strato">
-            <span class="service-name">Consulenza produzione</span>
-            <svg class="step-turn" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M23.3 4.6A12.8 12.8 0 1 1 11.5 2.5M.5 1.7H15M13.4 1.7V14.9"/></svg>
-          </span>
-          <span class="flip-face flip-back service-back" aria-hidden="true">
-            <span class="service-name">Consulenza produzione</span>
-            <span class="service-text">Offriamo servizi di consulenza su design, setup produttivo e ottimizzazione per le tecnologie di manifattura digitale.</span>
-            <svg class="step-turn" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M23.3 4.6A12.8 12.8 0 1 1 11.5 2.5M.5 1.7H15M13.4 1.7V14.9"/></svg>
-          </span>
-        </button>
-      </li>
-      <li>
-        <button type="button" class="service-card flip" aria-pressed="false" data-flip>
-          <span class="flip-face flip-front service-front project-card">
+            <div class="fold-text">
+              <h3>Consulenza produzione</h3>
+              <p>Offriamo servizi di consulenza su design, setup produttivo e ottimizzazione per le tecnologie di manifattura digitale.</p>
+            </div>
+          </div>
+        </li>
+        <li class="fold">
+          <button type="button" class="fold-toggle" aria-expanded="false" aria-controls="servizio-prototipazione">
+            <span class="fold-name">Prototipazione rapida</span>
+            <span class="fold-sign" aria-hidden="true"></span>
+          </button>
+          <div class="fold-body" id="servizio-prototipazione">
             <img src="assets/img/prototipo-stampa-3d.webp" width="720" height="960" loading="lazy" decoding="async" alt="Prototipo nero con struttura organica in stampa su una stampante 3D">
-            <span class="service-name">Prototipazione rapida</span>
-            <svg class="step-turn" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M23.3 4.6A12.8 12.8 0 1 1 11.5 2.5M.5 1.7H15M13.4 1.7V14.9"/></svg>
-          </span>
-          <span class="flip-face flip-back service-back" aria-hidden="true">
-            <span class="service-name">Prototipazione rapida</span>
-            <span class="service-text">Creiamo prototipi di alta qualità e rifiniti professionalmente per aiutarti a portare sul mercato la versione migliore del tuo prodotto.</span>
-            <svg class="step-turn" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M23.3 4.6A12.8 12.8 0 1 1 11.5 2.5M.5 1.7H15M13.4 1.7V14.9"/></svg>
-          </span>
-        </button>
-      </li>
-    </ul>
-    <p class="block-text">Dalla consulenza alla produzione interna<br class="br-d"> dei primi lotti, ti affianchiamo in ogni fase<br class="br-d"> del tuo nuovo prodotto.</p>
+            <div class="fold-text">
+              <h3>Prototipazione rapida</h3>
+              <p>Creiamo prototipi di alta qualità e rifiniti professionalmente per aiutarti a portare sul mercato la versione migliore del tuo prodotto.</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+      <p class="block-text">Dalla consulenza alla produzione interna<br class="br-d"> dei primi lotti, ti affianchiamo in ogni fase<br class="br-d"> del tuo nuovo prodotto.</p>
     </div>
   </section>
 
@@ -181,6 +176,6 @@
 </div>
 
 <script src="assets/js/main.js?v=38"></script>
-<script src="assets/js/blocks.js?v=19"></script>
+<script src="assets/js/blocks.js?v=21"></script>
 </body>
 </html>
