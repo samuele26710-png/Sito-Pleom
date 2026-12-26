@@ -305,7 +305,7 @@
       var lo, hi;
       if (o.above) {
         hi = H / 2 - gap - half;
-        lo = Math.max(bar + half - 60, Math.min(bar + half + 28, hi));
+        lo = Math.max(bar + half - 60, Math.min(bar + half + 12, hi));
         hi = Math.max(lo, hi);
       } else {
         lo = H / 2 + gap + half;

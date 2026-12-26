@@ -663,8 +663,9 @@
 
 /* ---------- Navbar ---------- */
 
-/* Dove la navbar è staccata dal bordo, quello che le scorre dietro svanisce in
-   una sfumatura del colore della pagina invece di spuntare sopra. */
+/* Dove la navbar è staccata dal bordo, quello che le scorre dietro non spunta
+   sopra: dal bordo dello schermo c'è il colore della pagina, che sfuma dietro
+   la barra e finisce prima del suo bordo inferiore (sotto farebbe un alone). */
 @media (min-width: 761px) {
   .new-home .nav-wrap::before {
     content: "";
@@ -672,9 +673,9 @@
     z-index: -1;
     left: 0;
     right: 0;
-    bottom: -26px;
-    height: calc(var(--nav-bottom) + 26px);
-    background: linear-gradient(to top, transparent, color-mix(in srgb, var(--surface) 26%, transparent) 12px, color-mix(in srgb, var(--surface) 74%, transparent) 26px, var(--surface) 40px);
+    bottom: 0;
+    height: var(--nav-bottom);
+    background: linear-gradient(to top, transparent 12px, var(--surface) 66px);
     pointer-events: none;
   }
 }
