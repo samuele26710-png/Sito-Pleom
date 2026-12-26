@@ -241,9 +241,12 @@
   /* ---------- Hero: oggetti in uno spazio 3D ----------
      Come in una vera prospettiva, tutto dipende dalla vicinanza k: un oggetto
      con k doppio è grande il doppio e scorre da destra a sinistra al doppio
-     della velocità. Ogni oggetto ha il suo piano (dal più lontano al più vicino, con un
-     po' di caso), così la scena è sempre profonda. Il titolo sta a TITLE: chi è
-     più lontano gli passa dietro, chi è più vicino davanti. */
+     della velocità.
+     Il flusso è costante: su ogni piano viaggiano due oggetti alla stessa
+     velocità, a mezzo giro di distanza, uno sopra il titolo e uno sotto.
+     Così sopra e sotto, a destra e a sinistra, ce n'è sempre lo stesso
+     numero; cambiano solo i prodotti e gli incroci fra i piani. I piani oltre
+     TITLE passano davanti al titolo, gli altri dietro. */
   (function () {
     var box = document.querySelector("[data-hero-objects]");
     var label = document.querySelector("[data-cursor-label]");
@@ -253,8 +256,11 @@
     var title = hero.querySelector("h1");
     var nav = document.querySelector(".navbar");
     var models = Array.prototype.slice.call(box.querySelectorAll(".hero-object"));
-    var FAR = 0.36, NEAR = 1.45, TITLE = 0.8;
-    var W = 0, H = 0, base = 0, speed = 0; // lato e px al secondo a k = 1
+    var TITLE = 0.8;
+    // per ogni piano: vicinanza e punto del giro da cui parte (0 = entra da
+    // destra, 1 = esce a sinistra) l'oggetto che passa sopra il titolo
+    var PLANES = [{ k: 0.45, at: 0.56 }, { k: 0.82, at: 0.84 }, { k: 1.18, at: 0.31 }];
+    var W = 0, H = 0, base = 0, speed = 0, reach = 0.76; // lato e px al secondo a k = 1
     var items = [], bench = [], pointer = null, hot = null;
     var visible = true, raf = 0, last = 0, touchTimer = 0;
 
@@ -262,55 +268,53 @@
     function rand(a, b) { return lerp(a, b, Math.random()); }
 
     function measure() {
-      var oldW = W, oldH = H;
       W = hero.clientWidth;
       H = hero.clientHeight;
       // nel design 1480 x 925 un oggetto a k = 1 ha lato medio 340px
       base = W > 1000 ? 340 * Math.max(0.62, Math.min(W / 1480, H / 925)) : Math.min(220, 66 + W * 0.187);
       speed = base * (W > 1000 ? 0.19 : 0.25);
-      items.forEach(function (o) {
-        if (oldW) { o.x *= W / oldW; o.y *= H / oldH; }
-        size(o);
-      });
+      items.forEach(size);
     }
 
     function size(o) {
-      var k = Math.sqrt(o.ratio);
-      // un'immagine piccola non viene troppo vicino, altrimenti si sgrana
-      o.k = Math.min(o.k, o.thing.px * 1.2 / (base * k));
       var side = base * o.k;
+      var k = Math.sqrt(o.ratio);
       o.w = side * k;
       o.h = side / k;
-      o.r = Math.sqrt(o.w * o.w + o.h * o.h) / 2;
-      o.speed = speed * o.k;
       o.el.style.width = o.w.toFixed(1) + "px";
-      var z = Math.round(o.k * 20);
-      o.el.style.zIndex = o.k > TITLE ? 51 + z : z;
+      o.el.style.zIndex = Math.round(o.k * 20) + (o.k > TITLE ? 51 : 0);
+      // un giro: tutto lo schermo più lo spazio per uscire del tutto. È uguale
+      // per ogni prodotto, così le distanze non cambiano mai
+      o.out = side * reach;
+      o.lap = W + 2 * o.out;
+      placeY(o);
     }
 
-    // vicinanza e rotazione nuove, restando nel proprio piano
-    function shuffleDepth(o) {
-      o.k = FAR * Math.pow(NEAR / FAR, (o.plane + rand(0.05, 0.95)) / items.length);
+    // altezza: dentro la propria fascia, fra navbar e titolo o fra titolo e
+    // fondo. o.f (0-1) dice dove; se l'oggetto è più alto della fascia, sopra
+    // si infila un po' dietro la navbar e sotto esce dal bordo
+    function placeY(o) {
+      var a = o.rot * Math.PI / 180;
+      var half = Math.sqrt(Math.pow(o.h * Math.cos(a), 2) + Math.pow(o.w * Math.sin(a), 2)) / 2;
+      var gap = title.offsetHeight / 2;
+      var bar = nav.getBoundingClientRect().bottom;
+      var lo, hi;
+      if (o.above) {
+        hi = H / 2 - gap - half;
+        lo = Math.max(bar + half - 60, Math.min(bar + half + 12, hi));
+        hi = Math.max(lo, hi);
+      } else {
+        lo = H / 2 + gap + half;
+        hi = Math.max(lo, H - half - 12);
+      }
+      o.y = lerp(lo, hi, o.f);
+    }
+
+    // nuovo passaggio: altra altezza e altra inclinazione
+    function vary(o) {
+      o.f = (o.f + 0.618) % 1;
       o.rot = rand(-o.tilt, o.tilt);
       size(o);
-    }
-
-    // altezza: fra alcune casuali, la più lontana dagli oggetti vicini
-    function pickY(o, avoidTitle) {
-      var best = -Infinity;
-      var top = nav.getBoundingClientRect().bottom;
-      for (var i = 0; i < 14; i++) {
-        var y = rand(top + o.h * 0.5, H - o.h * 0.3);
-        var score = Infinity;
-        items.forEach(function (p) {
-          if (p === o || p.x === undefined) return;
-          score = Math.min(score, Math.sqrt(Math.pow(p.x - o.x, 2) + Math.pow(p.y - y, 2)) - p.r - o.r);
-        });
-        // chi passa davanti al titolo lo copre il meno possibile
-        if (o.k > TITLE) score -= Math.max(0, (o.h + title.offsetHeight) / 2 - Math.abs(y - H / 2));
-        if (avoidTitle && o.k > TITLE && Math.abs(y - H / 2) < o.r + title.offsetHeight / 2 && Math.abs(o.x - W / 2) < o.r + title.offsetWidth / 2) score -= 5000;
-        if (score > best) { best = score; o.y = y; }
-      }
     }
 
     // sagoma del PNG, per sapere se il cursore è davvero sull'oggetto
@@ -362,6 +366,7 @@
     }
 
     function draw(o) {
+      o.x = W + o.out - o.at * o.lap;
       o.el.style.transform = "translate(" + (o.x - o.w / 2).toFixed(2) + "px, " + (o.y - o.h / 2).toFixed(2) + "px) rotate(" + o.rot.toFixed(2) + "deg)";
     }
 
@@ -370,14 +375,16 @@
       var dt = Math.min(0.05, (t - (last || t)) / 1000);
       last = t;
       items.forEach(function (o) {
-        // sotto il cursore rallenta, così si riesce a cliccarlo
-        o.pace += ((o === hot ? 0.15 : 1) - o.pace) * Math.min(1, dt * 6);
-        o.x -= o.speed * o.pace * dt;
-        if (o.x < -o.r) {
+        // sotto il cursore rallenta, così si riesce a cliccarlo; poi recupera
+        // il ritardo, per tornare alla giusta distanza dagli altri
+        var pace = o === hot ? 0.15 : 1 + Math.min(0.6, o.late / base);
+        o.pace += (pace - o.pace) * Math.min(1, dt * 6);
+        o.late = Math.max(0, o.late + speed * o.k * (1 - o.pace) * dt);
+        o.at += speed * o.k * o.pace * dt / o.lap;
+        if (o.at >= 1) {
+          o.at -= 1;
           swap(o);
-          shuffleDepth(o);
-          o.x = W + o.r + rand(0, W * 0.08);
-          pickY(o);
+          vary(o);
           if (o.ready) o.ready();
         }
         draw(o);
@@ -393,7 +400,7 @@
     function build() {
       // in scena ce n'è un numero fisso; gli altri aspettano in panchina e
       // danno il cambio a chi esce. Con pochi progetti si aggiungono copie.
-      var count = W > 1000 ? 6 : 4;
+      var count = PLANES.length * 2;
       var total = Math.max(models.length, Math.ceil((count + 2) / models.length) * models.length);
       for (var i = 0; i < total; i++) {
         var el = models[i % models.length];
@@ -405,19 +412,30 @@
         }
         bench.push({ el: el, img: el.querySelector("img"), px: +el.querySelector("img").getAttribute("width"), name: el.getAttribute("data-name"), tilt: +el.getAttribute("data-tilt") || 40 });
       }
-      function shuffled() {
-        return items.map(function (_, i) { return i; }).sort(function () { return Math.random() - 0.5; });
-      }
-      for (i = 0; i < count; i++) items.push({ pace: 1 });
-      var slots = shuffled(), planes = shuffled();
-      items.forEach(function (o, i) {
-        o.plane = planes[i];
-        swap(o);
-        shuffleDepth(o);
-        o.x = (slots[i] + rand(0.3, 0.7)) / items.length * (W + base) - base / 2;
-        pickY(o, true);
-        if (o.ready) o.ready();
+      bench.sort(function () { return Math.random() - 0.5; });
+      PLANES.forEach(function (p, i) {
+        [true, false].forEach(function (above) {
+          var o = { k: p.k, above: above, at: (p.at + (above ? 0 : 0.5)) % 1, f: (i * 0.37 + (above ? 0.2 : 0.7)) % 1, pace: 1, late: 0 };
+          items.push(o);
+          swap(o);
+          vary(o);
+          if (o.ready) o.ready();
+        });
       });
+    }
+
+    // chi entra: il primo della panchina che non sia già in scena, o almeno
+    // non sullo stesso piano. I file piccoli stanno lontani, per non sgranarsi
+    function next(o) {
+      var best = 0, low = Infinity;
+      bench.forEach(function (m, i) {
+        var cost = m.px * 1.2 < base * o.k * Math.sqrt(m.img.width / m.img.height || 1) ? 10 : 0;
+        items.forEach(function (p) {
+          if (p !== o && p.thing && p.thing.name === m.name) cost += p.k === o.k ? 3 : p.above === o.above ? 2 : 1;
+        });
+        if (cost < low) { low = cost; best = i; }
+      });
+      return bench.splice(best, 1)[0];
     }
 
     // il posto o passa al primo oggetto in panchina
@@ -426,8 +444,9 @@
         if (hot === o) setHot(null);
         o.thing.el.classList.remove("is-on");
         bench.push(o.thing);
+        o.thing = null;
       }
-      var m = o.thing = bench.shift();
+      var m = o.thing = next(o);
       o.el = m.el;
       o.img = m.img;
       o.name = m.name;

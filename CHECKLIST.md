@@ -60,6 +60,6 @@ Il lavoro è sul branch `nuovo-sito`; il sito online non cambia finché non è t
 - [x] Pagina Progetti (archivio) per desktop
 - [x] Pagina Servizi per desktop
 - [x] Navbar nuova
-- [x] Oggetti dell'hero più grandi (desktop)
+- [x] Oggetti dell'hero più grandi, con un flusso costante sopra e sotto il titolo
 - [x] Arashiyama tolto dai progetti, Portachiavi per Casali Solutions in home e archivio
 - [x] Navbar più larga e più in alto, con i contenuti di tutte le pagine riallineati (desktop)
