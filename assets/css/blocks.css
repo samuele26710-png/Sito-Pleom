@@ -4,7 +4,8 @@
    scorrere, il suo .block-content è fisso nello schermo e blocks.js ne regola
    l'opacità. I contenuti fissi sono senza sfondo (il bianco è della pagina),
    così su iOS la barra di Safari resta trasparente.
-   Senza JavaScript i blocchi tornano uno sotto l'altro.
+   Su telefono e tablet (body.is-flow) e senza JavaScript i blocchi stanno uno
+   sotto l'altro e la pagina scorre normalmente.
 
    Desktop: il design è 1480 x 925. --u è "1px del design" riscalato sulla
    finestra, così il blocco sta sempre intero nello schermo.
@@ -91,22 +92,26 @@
   transition-delay: 0.24s;
 }
 
-/* telefono e tablet: tratti corti, così una strisciata cambia blocco, e
-   contenuti subito pronti, senza cascata */
+/* telefono e tablet: scorrimento normale, un blocco sotto l'altro */
 @media (max-width: 1000px) {
-  .is-stage .block {
-    height: calc(65vh + var(--extra, 0px));
-    height: calc(65svh + var(--extra, 0px));
+  .is-flow .block {
+    scroll-margin-top: var(--nav-bottom);
   }
 
-  .is-stage .block:last-child {
-    height: calc(105vh + var(--extra, 0px));
-    height: calc(105svh + var(--extra, 0px));
+  .is-flow .block:not(.block--hero) .block-content {
+    min-height: 0;
+    padding-top: 40px;
+    padding-bottom: 40px;
   }
 
-  .is-stage .block:not(.block--hero) .block-content > * {
+  .is-flow .block:not(.block--hero) .block-content > * {
+    opacity: 0;
+  }
+
+  .is-flow .block:not(.block--hero) .block-content > .is-seen,
+  .is-flow.no-fade .block:not(.block--hero) .block-content > * {
     opacity: 1;
-    transition: none;
+    transition: opacity 0.45s ease;
   }
 }
 

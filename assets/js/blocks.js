@@ -104,11 +104,11 @@
     // con il blocco, le altre scorrendo). Solo desktop; altrove tutto visibile.
     var phases = makePhases(document.querySelector("[data-phases]"));
     var host = phases && blocks.filter(function (b) { return b.el.contains(phases.el); })[0];
-    // su telefono e tablet tutto più immediato: il dito deve vedere subito
-    // l'effetto (i tratti più corti sono in blocks.css)
-    var fade = FADE, chase = 14, settle = 7, pause = 160;
+    // Solo su desktop i blocchi stanno fermi e si alternano (body.is-stage).
+    // Su telefono e tablet la pagina scorre in modo nativo (body.is-flow):
+    // nessun lavoro durante lo scroll, i contenuti compaiono quando entrano.
+    var stage = null;
     var q = 0, scrub = false, range = 1;
-    document.body.classList.add("is-stage");
 
     // altezza dello schermo con le barre del browser aperte: non cambia
     // mentre si scorre
@@ -118,17 +118,49 @@
 
     function clamp(v) { return Math.max(0, Math.min(1, v)); }
 
+    function setMode() {
+      if (stage === wide.matches) return;
+      stage = wide.matches;
+      document.body.classList.toggle("is-stage", stage);
+      document.body.classList.toggle("is-flow", !stage);
+      cancelAnimationFrame(raf);
+      clearTimeout(idleTimer);
+      raf = last = 0;
+      idle = true;
+      pos = heroOn = null;
+      blocks.forEach(function (b) {
+        b.o = -1;
+        b.y = b.extra = 0;
+        b.el.style.removeProperty("--extra");
+        b.content.style.opacity = b.content.style.transform = "";
+        b.content.classList.remove("is-active", "is-in", "is-released");
+      });
+    }
+
+    // scorrimento nativo: ogni parte compare quando entra nello schermo
+    if ("IntersectionObserver" in window) {
+      var parts = document.querySelectorAll(".block:not(.block--hero) .block-content > *");
+      var seen = new IntersectionObserver(function (list) {
+        list.forEach(function (e) {
+          if (e.target === blocks[0].content) {
+            if (!stage && onHeroVisible) onHeroVisible(e.isIntersecting);
+          } else e.target.classList.toggle("is-seen", e.isIntersecting);
+        });
+      });
+      parts.forEach(function (p) { seen.observe(p); });
+      seen.observe(blocks[0].content);
+    } else document.body.classList.add("no-fade");
+
     function measure() {
+      setMode();
       vh = ruler.offsetHeight;
-      fade = wide.matches ? FADE : 0.5;
-      chase = wide.matches ? 14 : 26;
-      settle = wide.matches ? 7 : 13;
-      pause = wide.matches ? 160 : 90;
       if (phases) {
         scrub = wide.matches && !still;
         host.el.classList.toggle("has-phases", scrub);
         phases.measure();
+        if (!stage) phases.draw(4);
       }
+      if (!stage) return;
       blocks.forEach(function (b, i) {
         var extra = i ? Math.max(0, b.content.offsetHeight - vh) : 0;
         if (extra !== b.extra) {
@@ -146,7 +178,7 @@
 
     function scrollPos() {
       var y = window.scrollY, p = 0;
-      for (var i = 1; i < blocks.length; i++) p += clamp((y - blocks[i].top) / (fade * vh) + 1);
+      for (var i = 1; i < blocks.length; i++) p += clamp((y - blocks[i].top) / (FADE * vh) + 1);
       return p;
     }
 
@@ -197,7 +229,7 @@
       var goal = scrollPos();
       if (idle || still) goal = Math.round(goal);
       if (pos === null || still) pos = goal;
-      else pos += (goal - pos) * (1 - Math.exp(-dt * (idle ? settle : chase)));
+      else pos += (goal - pos) * (1 - Math.exp(-dt * (idle ? 7 : 14)));
       if (Math.abs(goal - pos) < 0.002) pos = goal;
       draw();
       var settled = advance(dt);
@@ -208,15 +240,17 @@
     function wake() { if (!raf) raf = requestAnimationFrame(frame); }
 
     window.addEventListener("scroll", function () {
+      if (!stage) return;
       idle = false;
       clearTimeout(idleTimer);
-      idleTimer = setTimeout(function () { idle = true; wake(); }, pause);
+      idleTimer = setTimeout(function () { idle = true; wake(); }, 160);
       wake();
     }, { passive: true });
 
     // con il tasto Tab si arriva anche ai blocchi non visibili: ci si sposta
     blocks.forEach(function (b, i) {
       b.content.addEventListener("focusin", function (e) {
+        if (!stage) return;
         var y = b.top, step = -1;
         // una card del processo non ancora apparsa: si va alla sua fase
         if (b === host && scrub) step = phases.indexOf(e.target);
@@ -235,9 +269,10 @@
 
     // arrivo da un'altra pagina con #contatti: i tratti hanno ora la loro
     // altezza definitiva, si va al punto giusto senza attraversarli
+    var nav = document.querySelector(".navbar");
     function toHash() {
       var b = blocks.filter(function (x) { return "#" + x.el.id === location.hash; })[0];
-      if (b) window.scrollTo({ top: b.top, behavior: "instant" });
+      if (b) window.scrollTo({ top: stage ? b.top : b.el.offsetTop - nav.offsetHeight, behavior: "instant" });
     }
     if (performance.getEntriesByType("navigation").every(function (n) { return n.type === "navigate"; })) {
       toHash();
