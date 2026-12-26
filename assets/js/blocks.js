@@ -253,9 +253,8 @@
     var title = hero.querySelector("h1");
     var nav = document.querySelector(".navbar");
     var models = Array.prototype.slice.call(box.querySelectorAll(".hero-object"));
-    var FAR = 0.3, NEAR = 1.65, TITLE = 0.8;
-    var SPEED = 0.28; // scorrimento a k = 1, in lati di un oggetto al secondo
-    var W = 0, H = 0, base = 0;
+    var FAR = 0.36, NEAR = 1.45, TITLE = 0.8;
+    var W = 0, H = 0, base = 0, speed = 0; // lato e px al secondo a k = 1
     var items = [], bench = [], pointer = null, hot = null;
     var visible = true, raf = 0, last = 0, touchTimer = 0;
 
@@ -266,8 +265,9 @@
       var oldW = W, oldH = H;
       W = hero.clientWidth;
       H = hero.clientHeight;
-      // lato medio di un oggetto a grandezza 1: 230px nel design 1480 x 925
-      base = W > 1000 ? 230 * Math.max(0.62, Math.min(W / 1480, H / 925)) : Math.min(200, 60 + W * 0.17);
+      // nel design 1480 x 925 un oggetto a k = 1 ha lato medio 340px
+      base = W > 1000 ? 340 * Math.max(0.62, Math.min(W / 1480, H / 925)) : Math.min(220, 66 + W * 0.187);
+      speed = base * (W > 1000 ? 0.19 : 0.25);
       items.forEach(function (o) {
         if (oldW) { o.x *= W / oldW; o.y *= H / oldH; }
         size(o);
@@ -275,12 +275,14 @@
     }
 
     function size(o) {
-      var side = base * o.k;
       var k = Math.sqrt(o.ratio);
+      // un'immagine piccola non viene troppo vicino, altrimenti si sgrana
+      o.k = Math.min(o.k, o.thing.px * 1.2 / (base * k));
+      var side = base * o.k;
       o.w = side * k;
       o.h = side / k;
       o.r = Math.sqrt(o.w * o.w + o.h * o.h) / 2;
-      o.speed = base * SPEED * o.k; // px al secondo
+      o.speed = speed * o.k;
       o.el.style.width = o.w.toFixed(1) + "px";
       var z = Math.round(o.k * 20);
       o.el.style.zIndex = o.k > TITLE ? 51 + z : z;
@@ -298,12 +300,14 @@
       var best = -Infinity;
       var top = nav.getBoundingClientRect().bottom;
       for (var i = 0; i < 14; i++) {
-        var y = rand(top + o.h * 0.55, H - o.h * 0.4);
+        var y = rand(top + o.h * 0.5, H - o.h * 0.3);
         var score = Infinity;
         items.forEach(function (p) {
           if (p === o || p.x === undefined) return;
           score = Math.min(score, Math.sqrt(Math.pow(p.x - o.x, 2) + Math.pow(p.y - y, 2)) - p.r - o.r);
         });
+        // chi passa davanti al titolo lo copre il meno possibile
+        if (o.k > TITLE) score -= Math.max(0, (o.h + title.offsetHeight) / 2 - Math.abs(y - H / 2));
         if (avoidTitle && o.k > TITLE && Math.abs(y - H / 2) < o.r + title.offsetHeight / 2 && Math.abs(o.x - W / 2) < o.r + title.offsetWidth / 2) score -= 5000;
         if (score > best) { best = score; o.y = y; }
       }
@@ -372,7 +376,7 @@
         if (o.x < -o.r) {
           swap(o);
           shuffleDepth(o);
-          o.x = W + o.r + rand(0, W * 0.25);
+          o.x = W + o.r + rand(0, W * 0.08);
           pickY(o);
           if (o.ready) o.ready();
         }
@@ -399,7 +403,7 @@
           el.tabIndex = -1;
           box.appendChild(el);
         }
-        bench.push({ el: el, img: el.querySelector("img"), name: el.getAttribute("data-name"), tilt: +el.getAttribute("data-tilt") || 40 });
+        bench.push({ el: el, img: el.querySelector("img"), px: +el.querySelector("img").getAttribute("width"), name: el.getAttribute("data-name"), tilt: +el.getAttribute("data-tilt") || 40 });
       }
       function shuffled() {
         return items.map(function (_, i) { return i; }).sort(function () { return Math.random() - 0.5; });
