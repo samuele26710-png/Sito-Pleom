@@ -229,9 +229,8 @@
 
   /* ---------- Hero: oggetti in uno spazio 3D ----------
      Come in una vera prospettiva, tutto dipende dalla vicinanza k: un oggetto
-     con k doppio è grande il doppio e si muove al doppio della velocità, sia
-     mentre scorre da destra a sinistra sia quando il mouse sposta il punto di
-     vista. Ogni oggetto ha il suo piano (dal più lontano al più vicino, con un
+     con k doppio è grande il doppio e scorre da destra a sinistra al doppio
+     della velocità. Ogni oggetto ha il suo piano (dal più lontano al più vicino, con un
      po' di caso), così la scena è sempre profonda. Il titolo sta a TITLE: chi è
      più lontano gli passa dietro, chi è più vicino davanti. */
   (function () {
@@ -245,8 +244,6 @@
     var models = Array.prototype.slice.call(box.querySelectorAll(".hero-object"));
     var FAR = 0.3, NEAR = 1.65, TITLE = 0.8;
     var SPEED = 0.4;  // scorrimento a k = 1, in lati di un oggetto al secondo
-    var CAMERA = 0.2; // spostamento massimo dato dal mouse a k = 1, in lati
-    var cam = { x: 0, y: 0 }, aim = { x: 0, y: 0 };
     var W = 0, H = 0, base = 0;
     var items = [], pointer = null, hot = null;
     var visible = true, raf = 0, last = 0, touchTimer = 0;
@@ -285,10 +282,6 @@
       size(o);
     }
 
-    // posizione sullo schermo: il mouse sposta di più gli oggetti vicini
-    function sx(o) { return o.x - cam.x * base * CAMERA * o.k; }
-    function sy(o) { return o.y - cam.y * base * CAMERA * o.k * 0.6; }
-
     // altezza: fra alcune casuali, la più lontana dagli oggetti vicini
     function pickY(o, avoidTitle) {
       var best = -Infinity;
@@ -319,7 +312,7 @@
 
     function hits(o, px, py) {
       var a = -o.rot * Math.PI / 180;
-      var dx = px - sx(o), dy = py - sy(o);
+      var dx = px - o.x, dy = py - o.y;
       var u = (dx * Math.cos(a) - dy * Math.sin(a)) / o.w + 0.5;
       var v = (dx * Math.sin(a) + dy * Math.cos(a)) / o.h + 0.5;
       if (u < 0 || v < 0 || u >= 1 || v >= 1) return false;
@@ -354,23 +347,20 @@
     }
 
     function draw(o) {
-      o.el.style.transform = "translate(" + (sx(o) - o.w / 2).toFixed(2) + "px, " + (sy(o) - o.h / 2).toFixed(2) + "px) rotate(" + o.rot.toFixed(2) + "deg)";
+      o.el.style.transform = "translate(" + (o.x - o.w / 2).toFixed(2) + "px, " + (o.y - o.h / 2).toFixed(2) + "px) rotate(" + o.rot.toFixed(2) + "deg)";
     }
 
     function frame(t) {
       raf = 0;
       var dt = Math.min(0.05, (t - (last || t)) / 1000);
       last = t;
-      var ease = 1 - Math.exp(-dt * 4);
-      cam.x += (aim.x - cam.x) * ease;
-      cam.y += (aim.y - cam.y) * ease;
       items.forEach(function (o) {
         // sotto il cursore rallenta, così si riesce a cliccarlo
         o.pace += ((o === hot ? 0.15 : 1) - o.pace) * Math.min(1, dt * 6);
         o.x -= o.speed * o.pace * dt;
-        if (o.x < -o.r - base * CAMERA * o.k) {
+        if (o.x < -o.r) {
           shuffleDepth(o);
-          o.x = W + o.r + base * CAMERA * o.k + rand(0, W * 0.25);
+          o.x = W + o.r + rand(0, W * 0.25);
           pickY(o);
         }
         draw(o);
@@ -424,15 +414,9 @@
     hero.addEventListener("pointermove", function (e) {
       if (e.pointerType !== "mouse") return;
       pointer = { x: e.clientX, y: e.clientY };
-      aim.x = e.clientX / W * 2 - 1;
-      aim.y = e.clientY / H * 2 - 1;
       if (still) updateHot();
     });
-    hero.addEventListener("pointerleave", function () {
-      pointer = null;
-      aim.x = aim.y = 0;
-      updateHot();
-    });
+    hero.addEventListener("pointerleave", function () { pointer = null; updateHot(); });
     // touch: un tocco sull'oggetto mostra il nome per un attimo
     hero.addEventListener("click", function (e) {
       if (e.pointerType === "mouse") return;
