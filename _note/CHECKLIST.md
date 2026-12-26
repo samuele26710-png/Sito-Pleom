@@ -1,7 +1,8 @@
 # Checklist: nuovo sito Pleom
 
-Cosa manca prima di pubblicare. Aggiornata il 26 dicembre 2026.
-Il lavoro è sul branch `nuovo-sito`; il sito online non cambia finché non è tutto pronto.
+Il nuovo sito è online dal 26 dicembre 2026. Qui c'è quello che resta da fare.
+Le modifiche vanno sul branch `main` e sono subito online.
+(La cartella inizia con `_`, così GitHub Pages non la pubblica.)
 
 ## 1. Richieste di Samuele
 
@@ -31,7 +32,7 @@ Il lavoro è sul branch `nuovo-sito`; il sito online non cambia finché non è t
 - [ ] Footer nuovo (ora è provvisorio)
 - [ ] Decidere se tenere Vision e Sostenibilità: sono ancora con la grafica vecchia e linkate nel footer; Sostenibilità è anche nel menu da telefono
 - [ ] Decidere se fare ora le pagine dei singoli progetti; fino ad allora le card dell'archivio e gli oggetti dell'hero non portano da nessuna parte
-- [ ] Portare Privacy e 404 alla grafica nuova
+- [ ] Portare Privacy e 404 alla grafica nuova (con Vision e Sostenibilità hanno ancora la navbar vecchia, senza Progetti)
 
 ## 4. Funzioni e parte legale
 
@@ -39,23 +40,15 @@ Il lavoro è sul branch `nuovo-sito`; il sito online non cambia finché non è t
 - [ ] Newsletter: ora ringrazia ma non salva l'indirizzo. Collegarla a un servizio o toglierla
 - [ ] Privacy policy: inserire i dati legali del titolare (ora c'è solo "Pleom") e aggiornarla se cambiano form o newsletter
 
-## 5. Controlli finali
+## 5. Controlli sul sito online
 
 - [ ] Safari su Mac
 - [ ] iPhone e Android veri
 - [ ] Link, form, tastiera e velocità di caricamento su tutte le pagine
 
-## 6. Pubblicazione (solo dopo l'ok di Samuele)
-
-- [ ] La nuova home prende il posto di `index.html`, con titolo, descrizione e dati per Google
-- [ ] Aggiornare i link che puntano a `nuova-home`
-- [ ] Togliere il blocco ai motori di ricerca (`noindex`) da home e Progetti
-- [ ] Aggiungere Progetti alla sitemap e aggiornare le date
-- [ ] Togliere questo file, altrimenti finisce online
-- [ ] Unire `nuovo-sito` a `main` e ricontrollare il sito online
-
 ## Fatto
 
+- [x] Pubblicazione: nuova home, Servizi e Progetti online, con dati per Google, sitemap e link aggiornati
 - [x] Home nuova per desktop: hero, processo, tecnologie, progetti, contatti
 - [x] Pagina Progetti (archivio) per desktop: due colonne che scorrono verso il basso, con descrizione
 - [x] Pagina Servizi per desktop: card apribili come nella home e testo sotto
