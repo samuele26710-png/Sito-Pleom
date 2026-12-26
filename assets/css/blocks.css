@@ -1085,10 +1085,24 @@
     overflow: hidden;
   }
 
+  /* Le card vanno dal bordo alto delle card della home al fondo del
+     paragrafo che le segue. --free è lo spazio fra navbar e fondo pagina,
+     --drop la distanza dal titolo (come .block-content: 48u il titolo, 397u
+     le card, 72u il testo). La larghezza segue: la foto resta 331 x 337. */
+  .is-row {
+    --free: calc(100vh - var(--nav-bottom) - 2 * var(--pad-y));
+    --free: calc(100svh - var(--nav-bottom) - 2 * var(--pad-y));
+    --drop: max(24 * var(--u), (var(--free) - 517 * var(--u)) / 2);
+    --card: calc(var(--free) - 48 * var(--u) - var(--drop));
+    --photo: calc(var(--card) - 90 * var(--u) - 2.4 * max(13px, 20 * var(--u)));
+  }
+
   .is-row .projects {
+    margin-top: var(--drop);
     grid-template-columns: none;
     grid-auto-flow: column;
-    grid-auto-columns: calc(410 * var(--u));
+    grid-auto-rows: var(--card);
+    grid-auto-columns: calc(var(--photo) * 331 / 337 + 60 * var(--u));
     width: max-content;
     will-change: transform;
   }
@@ -1103,6 +1117,11 @@
   .project-card img {
     margin-bottom: calc(30 * var(--u));
     border-radius: calc(23.5 * var(--u));
+  }
+
+  .is-row .project-card img {
+    height: var(--photo);
+    aspect-ratio: auto;
   }
 
   .project-card svg {
