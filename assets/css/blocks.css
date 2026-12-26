@@ -635,20 +635,22 @@
   animation: archive-in 0.5s ease both;
 }
 
-/* le card compaiono quando entrano nello schermo (blocks.js aggiunge .is-in);
-   senza JavaScript sono sempre visibili */
+/* le card compaiono quando entrano nello schermo e svaniscono quando ne
+   escono (blocks.js mette e toglie .is-in); senza JavaScript sono sempre
+   visibili */
 @media (scripting: enabled) {
   .projects li {
     opacity: 0;
-    transition: opacity 0.8s ease;
-  }
-
-  .projects li:nth-child(even) {
-    transition-delay: 0.15s;
+    transition: opacity 0.4s ease;
   }
 
   .projects li.is-in {
     opacity: 1;
+    transition: opacity 0.8s ease;
+  }
+
+  .projects li.is-in:nth-child(even) {
+    transition-delay: 0.15s;
   }
 }
 
@@ -660,6 +662,22 @@
 }
 
 /* ---------- Navbar ---------- */
+
+/* Dove la navbar è staccata dal bordo, quello che le scorre dietro svanisce in
+   una sfumatura del colore della pagina invece di spuntare sopra. */
+@media (min-width: 761px) {
+  .new-home .nav-wrap::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    right: 0;
+    bottom: -26px;
+    height: calc(var(--nav-bottom) + 26px);
+    background: linear-gradient(to top, transparent, color-mix(in srgb, var(--surface) 26%, transparent) 12px, color-mix(in srgb, var(--surface) 74%, transparent) 26px, var(--surface) 40px);
+    pointer-events: none;
+  }
+}
 
 /* pagina corrente e pulsante hanno la stessa altezza (navbar: 42 + 24 = 66px,
    vedi --nav-bottom) */

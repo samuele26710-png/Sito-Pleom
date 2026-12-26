@@ -305,7 +305,7 @@
       var lo, hi;
       if (o.above) {
         hi = H / 2 - gap - half;
-        lo = Math.max(bar + half - 60, Math.min(bar + half + 12, hi));
+        lo = Math.max(bar + half - 60, Math.min(bar + half + 28, hi));
         hi = Math.max(lo, hi);
       } else {
         lo = H / 2 + gap + half;
@@ -514,7 +514,9 @@
     };
   })();
 
-  /* ---------- Archivio: le card compaiono man mano che si scende ---------- */
+  /* ---------- Archivio: le card compaiono e spariscono in dissolvenza ----------
+     Ogni volta che una card entra nello schermo compare, quando ne esce (in
+     basso o dietro la navbar) svanisce, pronta a ricomparire. */
   (function () {
     var cards = document.querySelectorAll(".projects li");
     if (!cards.length) return;
@@ -522,14 +524,10 @@
       cards.forEach(function (li) { li.classList.add("is-in"); });
       return;
     }
+    var bar = Math.round(document.querySelector(".navbar").getBoundingClientRect().bottom);
     var seen = new IntersectionObserver(function (list) {
-      list.forEach(function (e) {
-        // anche quelle già passate, se si arriva a metà pagina
-        if (!e.isIntersecting && e.boundingClientRect.top > 0) return;
-        e.target.classList.add("is-in");
-        seen.unobserve(e.target);
-      });
-    }, { threshold: 0.2 });
+      list.forEach(function (e) { e.target.classList.toggle("is-in", e.intersectionRatio >= 0.15); });
+    }, { threshold: [0, 0.15], rootMargin: -bar + "px 0px 0px 0px" });
     cards.forEach(function (li) { seen.observe(li); });
   })();
 

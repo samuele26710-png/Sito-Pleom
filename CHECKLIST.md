@@ -63,6 +63,7 @@ Il lavoro è sul branch `nuovo-sito`; il sito online non cambia finché non è t
 - [x] Processo: titoli nella linea sotto le card, al posto di "Fase 1-4" (desktop)
 - [x] Oggetti dell'hero più grandi, con un flusso costante sopra e sotto il titolo, senza doppioni e con entrata in dissolvenza
 - [x] Nuova frase dell'hero: "Il tuo Brand come non l'hai mai toccato."
-- [x] Card dell'archivio che compaiono in dissolvenza scendendo
+- [x] Card dell'archivio che compaiono e svaniscono in dissolvenza ogni volta che entrano ed escono dallo schermo
+- [x] Sfumatura che nasconde i contenuti dietro e sopra la navbar (desktop e tablet)
 - [x] Arashiyama tolto dai progetti, Portachiavi per Casali Solutions in home e archivio
 - [x] Navbar più larga e più in alto, con i contenuti di tutte le pagine riallineati (desktop)
