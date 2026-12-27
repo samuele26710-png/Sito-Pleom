@@ -200,6 +200,26 @@
   }
 }
 
+/* Card del processo: 3D solo mentre girano. Ferme sono piatte, così il blocco
+   è un livello grafico solo e la dissolvenza pesa molto meno. */
+@media (max-width: 1000px) {
+  .is-snap .flip:not(.is-turning) .flip-face {
+    -webkit-backface-visibility: visible;
+    backface-visibility: visible;
+    transform: none;
+    transition: none;
+  }
+
+  .is-snap .flip:not(.is-turning, .is-flipped) .flip-back,
+  .is-snap .flip.is-flipped:not(.is-turning) .flip-front {
+    visibility: hidden;
+  }
+
+  .is-snap .flip.is-ready .flip-face {
+    transition: none;
+  }
+}
+
 /* ultimo blocco: quando entra il footer si stacca dallo schermo e scorre
    con la pagina, attaccato al footer */
 .is-stage .block-content.is-released {
@@ -540,6 +560,11 @@
   visibility: visible;
 }
 
+/* raggruppa i testi solo su telefono */
+.project-info {
+  display: contents;
+}
+
 .fold-body img {
   object-fit: cover;
   object-position: 50% var(--focus, 50%);
@@ -559,32 +584,6 @@
 }
 
 .fold-text .fold-client {
-  opacity: 0.6;
-}
-
-/* costi e tempi delle tecnologie, da 1 a 5 */
-.scales {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 18px;
-  margin-top: 12px;
-}
-
-.scale {
-  display: flex;
-  gap: 4px;
-}
-
-.scale svg {
-  width: 15px;
-  height: 15px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: square;
-}
-
-.scale .is-off {
   opacity: 0.6;
 }
 
@@ -956,13 +955,18 @@
 }
 
 @media (max-width: 345px) {
-  .contact-form .contact-check {
+  .step-back {
+    padding: 12px 11px;
+  }
+
+  .contact-form .contact-check,
+  .step-back .step-text {
     font-size: 0.82rem;
   }
 }
 
 /* ---------- Telefoni e tablet: testi e card ----------
-   Le card sono caroselli orizzontali: una alla volta, larga quanto la
+   Le card con foto sono caroselli orizzontali: una alla volta, larga quanto la
    colonna, con la foto sopra e i testi sotto; lo scorrimento e lo scatto sono
    del browser (scroll-snap), i pallini di blocks.js.
    Tutti i testi hanno lo stesso corpo (--text), tranne i titoli.
@@ -1021,23 +1025,35 @@
     height: var(--cards);
   }
 
+  .steps {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 1fr;
+    gap: 8px;
+    height: 100%;
+  }
+
+  .step-card {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .flip-face {
+    border-radius: 28px;
+  }
+
   /* ---- caroselli ---- */
 
   .block:not(.block--hero) .block-content,
-  .process,
   .archive-pin {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .process {
-    display: grid;
-  }
-
   /* larghi quanto lo schermo, così le card scorrono fino al bordo; ogni
      casella è una schermata, con dentro la card */
-  .steps,
   .folds,
   .projects {
+    grid-row: 2;
+    grid-column: 1;
     display: flex;
     gap: 0;
     height: var(--cards);
@@ -1049,13 +1065,11 @@
     scrollbar-width: none;
   }
 
-  .steps::-webkit-scrollbar,
   .folds::-webkit-scrollbar,
   .projects::-webkit-scrollbar {
     display: none;
   }
 
-  .steps li,
   .fold,
   .projects li {
     flex: 0 0 100%;
@@ -1070,33 +1084,20 @@
     scroll-snap-stop: always;
   }
 
-  .step-card,
-  .fold-body,
-  .project-card {
-    box-sizing: border-box;
-    height: 100%;
-    /* sotto c'è posto per i pallini */
-    padding: var(--in) var(--in) 34px;
-    border-radius: 34px;
-    background: var(--black);
-    aspect-ratio: auto;
-  }
-
-  .step-card,
-  .fold-body {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  /* le card qui non si aprono e non si girano: si vede già tutto */
-  .fold-toggle,
-  .step-turn,
-  .step-front .step-name {
+  /* le card qui non si aprono: si vede già tutto */
+  .fold-toggle {
     display: none;
   }
 
-  .fold .fold-body {
+  .fold-body,
+  .project-card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--in);
+    border-radius: 34px;
+    background: var(--black);
     visibility: visible;
   }
 
@@ -1111,76 +1112,42 @@
     border-radius: 20px;
   }
 
-  .steps .flip.flip .flip-face {
-    position: relative;
-    inset: auto;
-    border-radius: 0;
-    background: none;
-    transform: none;
-    transition: none;
-  }
-
-  .steps .flip {
-    cursor: default;
-    transform: none;
-  }
-
-  .step-front {
-    flex: 1 1 0;
-    min-height: 0;
-  }
-
-  /* multipli di 17, la griglia del disegno: i pixel restano netti */
-  .step-icon {
-    top: 50%;
-    width: 136px;
-    height: 136px;
-    transform: translate(-50%, -50%);
-  }
-
-  .step-back,
-  .fold-text {
+  /* i testi stanno a metà fra la foto e il bordo della card: --gap è lo spazio
+     sopra e sotto (il bordo --in fa già la sua parte) */
+  .fold-text,
+  .project-info {
+    --gap: 20px;
     display: flex;
     flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
     min-height: var(--need, 0);
-    padding: 0;
+    padding: var(--gap) 4px calc(var(--gap) - var(--in));
   }
 
-  .step-text,
   .fold-text p:not(.fold-client) {
     margin-top: 4px;
   }
 
-  .scales {
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    margin-top: auto;
-    padding-top: 10px;
-  }
-
-  .project-card {
-    grid-template: minmax(0, 1fr) auto auto auto / 1fr auto;
-  }
-
-  .project-card h2 {
-    margin-top: 12px;
+  .project-info {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-content: center;
   }
 
   .project-card p {
     grid-column: 1 / -1;
   }
 
-  .project-card .project-text {
+  .project-text {
     display: block;
-    min-height: var(--need, 0);
+  }
+
+  .project-card .project-text {
     margin-top: 4px;
   }
 
-  .project-card svg {
-    margin: 12px 2px 0 0;
-  }
-
-  /* pallini: sopra la card, fermi mentre le card scorrono sotto */
+  /* pallini: a metà dello spazio sotto la card */
   .dots {
     z-index: 1;
     grid-row: 2;
@@ -1188,23 +1155,11 @@
     align-self: end;
     justify-self: center;
     display: flex;
-    margin-bottom: 5px;
-  }
-
-  .folds,
-  .projects {
-    grid-row: 2;
-    grid-column: 1;
+    margin-bottom: calc(-12px - 0.5 * var(--space));
   }
 
   .block-text {
     grid-row: 3;
-  }
-
-  .process .dots,
-  .process .steps {
-    grid-row: 1;
-    grid-column: 1;
   }
 
   .dots button {
@@ -1229,13 +1184,12 @@
   }
 
   .dots .is-on::before {
-    border-color: #ffffff;
-    background: #ffffff;
+    border-color: var(--black);
+    background: var(--black);
   }
 
-  .is-measuring .step-back,
   .is-measuring .fold-text,
-  .is-measuring .project-card .project-text {
+  .is-measuring .project-info {
     min-height: 0;
   }
 
@@ -1285,6 +1239,7 @@
   }
 
   .block-text,
+  .step-name,
   .step-text,
   .fold-text p,
   .project-card,
@@ -1300,7 +1255,10 @@
     line-height: 1.25;
   }
 
-  .step-back .step-name,
+  .step-text {
+    line-height: 1.2;
+  }
+
   .fold-text h3,
   .project-card h2 {
     font-size: calc(1.2 * var(--text));
@@ -1320,38 +1278,28 @@
   }
 }
 
-/* schermi bassi: disegni più piccoli */
-@media (max-width: 1000px) and (max-height: 680px) {
-  .step-icon {
-    width: 102px;
-    height: 102px;
+@media (max-width: 760px) and (max-height: 630px) {
+  .step-back {
+    padding: 9px 12px;
+  }
+
+  .step-back .step-text {
+    margin-top: 3px;
+    line-height: 1.15;
   }
 }
 
 /* telefono in orizzontale: foto a sinistra e testi a destra */
 @media (max-width: 1000px) and (orientation: landscape) {
-  .step-card,
-  .fold-body {
-    flex-direction: row;
-    gap: 20px;
-  }
-
-  .step-back,
-  .fold-text {
-    flex: 1 1 0;
-  }
-
+  .fold-body,
   .project-card {
-    grid-template: auto auto 1fr / 1fr 1fr auto;
-    column-gap: 20px;
+    flex-direction: row;
   }
 
-  .project-card img {
-    grid-area: 1 / 1 / 4 / 2;
-  }
-
-  .project-card p {
-    grid-column: 2 / -1;
+  .fold-text,
+  .project-info {
+    flex: 1 1 0;
+    padding: 0 20px;
   }
 }
 
@@ -1615,26 +1563,6 @@
     top: calc(65.5 * var(--u));
     /* fissa, così il testo non va a capo mentre la card si allarga */
     width: calc(424 * var(--u));
-  }
-
-  /* in fondo, alla stessa distanza dal bordo della foto che c'è in alto fra
-     la foto e il titolo */
-  .scales {
-    position: absolute;
-    left: 0;
-    top: calc(220.7 * var(--u));
-    flex-direction: column;
-    gap: calc(8 * var(--u));
-    margin: 0;
-  }
-
-  .scale {
-    gap: calc(7 * var(--u));
-  }
-
-  .scale svg {
-    width: calc(21 * var(--u));
-    height: calc(21 * var(--u));
   }
 
   .fold-text h3 {

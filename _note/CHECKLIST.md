@@ -8,7 +8,7 @@ Le modifiche vanno sul branch `main` e sono subito online.
 
 - [ ] **Ottimizzare il sito da mobile** (home, Servizi, Progetti, menu, footer)
   - [x] sezioni bloccate anche su telefono, senza script che insegue lo scroll
-  - [x] card in caroselli orizzontali (Processo, Tecnologie, Progetti, Servizi, archivio): foto grande sopra, testi sotto, pallini
+  - [x] card con foto in caroselli orizzontali (Tecnologie, Progetti, Servizi, archivio): foto grande sopra, testi sotto, pallini fuori dalla card; Processo con le 4 card che si girano
   - [x] un solo corpo per tutti i testi (`--text` in blocks.css), titoli delle sezioni più piccoli e più staccati dalla navbar
   - [x] blocco delle card alto uguale in tutte le sezioni (`--cards`), stesso spazio fra navbar, titolo, card, testo e bordo in basso (`--space`)
   - [x] menu e footer con Home, Servizi, Progetti in tutte le pagine
@@ -17,9 +17,6 @@ Le modifiche vanno sul branch `main` e sono subito online.
   - [ ] 6 tecnologie
   - [ ] 5 servizi e il testo in fondo alla pagina Servizi
   - [ ] 6 progetti in home e 7 in archivio
-- [ ] **Aggiungere elementi alle card delle tecnologie** (simboli come euro e tempo, per dare un'idea a primo impatto)
-  - [x] simboli: euro e cronometro, su scala 5
-  - [ ] confermare i valori di ogni tecnologia (ora sono una stima)
 - [ ] **Card dei progetti**
   - [ ] aggiungere elementi alle card (da definire quali)
   - [ ] sistemare i progetti esposti in home (ora 6)

@@ -14,14 +14,14 @@
   /* ---------- Telefono e tablet: caroselli ----------
      Scorrono da soli (scroll-snap, vedi blocks.css). Qui: i pallini, le foto
      caricate un passo prima e lo spazio per il testo più lungo. */
-  var carousels = Array.prototype.map.call(document.querySelectorAll(".steps, .folds, .projects"), function (row) {
+  var carousels = Array.prototype.map.call(document.querySelectorAll(".folds, .projects"), function (row) {
     var slides = Array.prototype.slice.call(row.children);
     var dots = document.createElement("div"), now = -1;
     dots.className = "dots";
     slides.forEach(function (slide, i) {
       var dot = document.createElement("button");
       dot.type = "button";
-      dot.setAttribute("aria-label", "Mostra " + slide.querySelector(".step-name, h3, h2").textContent);
+      dot.setAttribute("aria-label", "Mostra " + slide.querySelector("h3, h2").textContent);
       dot.addEventListener("click", function () {
         row.scrollTo({ left: i * row.clientWidth, behavior: still ? "instant" : "smooth" });
       });
@@ -45,7 +45,7 @@
     }
     row.addEventListener("scroll", sync, { passive: true });
     sync();
-    return { row: row, texts: row.querySelectorAll(".step-back, .fold-text, .project-text"), sync: sync };
+    return { row: row, texts: row.querySelectorAll(".fold-text, .project-info"), sync: sync };
   });
 
   function measureCards() {
@@ -872,24 +872,23 @@
     cards.forEach(function (li) { seen.observe(li); });
   })();
 
-  /* ---------- Card che si girano (processo): solo desktop ---------- */
+  /* ---------- Card che si girano (processo) ---------- */
   document.querySelectorAll("[data-flip]").forEach(function (card) {
-    var faces = card.querySelectorAll(".flip-face");
-
-    // su telefono il testo è già sotto il disegno: niente da girare
-    function sync() {
-      var back = card.classList.contains("is-flipped");
-      card.disabled = !wide.matches;
-      card.setAttribute("aria-pressed", back);
-      faces[0].setAttribute("aria-hidden", back || !wide.matches);
-      faces[1].setAttribute("aria-hidden", !back && wide.matches);
-    }
+    var faces = card.querySelectorAll(".flip-face"), turning = 0;
     card.addEventListener("click", function () {
-      card.classList.toggle("is-flipped");
-      sync();
+      // su telefono la card è in 3D solo mentre gira (vedi blocks.css)
+      if (!card.classList.contains("is-turning")) {
+        card.classList.add("is-turning", "is-ready");
+        card.offsetWidth; // posizione di partenza, senza animarla
+        card.classList.remove("is-ready");
+      }
+      clearTimeout(turning);
+      turning = setTimeout(function () { card.classList.remove("is-turning"); }, 800);
+      var back = card.classList.toggle("is-flipped");
+      card.setAttribute("aria-pressed", back);
+      faces[0].setAttribute("aria-hidden", back);
+      faces[1].setAttribute("aria-hidden", !back);
     });
-    if (wide.addEventListener) wide.addEventListener("change", sync);
-    sync();
   });
 
   /* ---------- Tecnologie, progetti e servizi: una card aperta per fila ---------- */
