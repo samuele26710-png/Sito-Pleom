@@ -527,6 +527,85 @@
       }
     }
 
+    /* Telefono e tablet: senza cursore i nomi si presentano da soli, uno alla
+       volta. La pill resta 5 secondi sul suo prodotto e lo segue. */
+    var TAG = 5, PAUSE = 0.7;
+    var tag = document.createElement("span");
+    tag.className = "hero-tag";
+    tag.setAttribute("aria-hidden", "true");
+    box.appendChild(tag);
+    var cookies = document.querySelector("[data-cookie-banner]");
+    var tagged = null, tagTime = -1.2, tagW = 0, turn = 0; // tagTime < 0: attesa
+
+    function hideTag(wait) {
+      tagged = null;
+      tagTime = -wait;
+      tag.classList.remove("is-on");
+    }
+
+    // il prodotto mostrato da più tempo, fra quelli che restano nello schermo
+    // per tutta la durata della pill
+    function pickTag() {
+      var best = null;
+      // il banner dei cookie copre i prodotti in basso
+      var covered = cookies && cookies.offsetHeight > 0 && getComputedStyle(cookies).visibility !== "hidden";
+      items.forEach(function (o) {
+        var end = o.x - (still ? 0 : speed * o.k * TAG);
+        if (covered && !o.above) return;
+        if (!o.el.classList.contains("is-on") || o.x > W - 24 || end < 24) return;
+        if (turn && o.thing.turn === turn) return; // mai lo stesso due volte di fila
+        if (!best || (o.thing.turn || 0) < (best.thing.turn || 0)) best = o;
+      });
+      return best;
+    }
+
+    // distanza dal centro al bordo del prodotto, sopra o sotto, misurata sulla
+    // sagoma del PNG già inclinata
+    function edge(o) {
+      var a = o.rot * Math.PI / 180, m = o.mask, far = 0;
+      if (!m) return o.h / 2;
+      for (var v = 0; v < m.h; v++) for (var u = 0; u < m.w; u++) {
+        if (m.d[(v * m.w + u) * 4 + 3] <= 40) continue;
+        var dy = ((u + 0.5) / m.w - 0.5) * o.w * Math.sin(a) + ((v + 0.5) / m.h - 0.5) * o.h * Math.cos(a);
+        far = Math.max(far, o.above ? -dy : dy);
+      }
+      return far;
+    }
+
+    // appena fuori dal prodotto, dal lato lontano dal titolo, senza uscire dallo schermo
+    function placeTag() {
+      var o = tagged;
+      var x = Math.max(8, Math.min(o.x - tagW / 2, W - tagW - 8));
+      var y = o.above ? Math.max(tagTop, o.y - tagEdge - 33) : Math.min(H - 41, o.y + tagEdge + 4);
+      tag.style.transform = "translate(" + x.toFixed(2) + "px, " + y.toFixed(2) + "px)";
+    }
+
+    var tagTop = 0, tagEdge = 0;
+    function runTag(dt) {
+      if (wide.matches || hot) {
+        if (tagged) hideTag(PAUSE);
+        return;
+      }
+      tagTime += dt;
+      if (tagged && tagTime >= TAG) hideTag(PAUSE);
+      if (!tagged && tagTime >= 0) {
+        var o = pickTag();
+        if (!o) return;
+        tagged = o;
+        tagTime = 0;
+        o.thing.turn = ++turn;
+        tag.textContent = o.name;
+        tagW = tag.offsetWidth;
+        tagEdge = edge(o);
+        tagTop = nav.getBoundingClientRect().bottom + 10;
+        tag.classList.add("is-on");
+      }
+      if (tagged) placeTag();
+    }
+
+    // con le animazioni ridotte i prodotti sono fermi, ma i nomi si alternano
+    if (still) setInterval(function () { if (visible && !document.hidden) runTag(0.25); }, 250);
+
     function draw(o) {
       o.x = W + o.out - o.at * o.lap;
       o.el.style.transform = "translate(" + (o.x - o.w / 2).toFixed(2) + "px, " + (o.y - o.h / 2).toFixed(2) + "px) rotate(" + o.rot.toFixed(2) + "deg)";
@@ -552,6 +631,7 @@
         draw(o);
       });
       updateHot();
+      runTag(dt);
       play();
     }
 
@@ -610,6 +690,7 @@
     function swap(o) {
       if (o.thing) {
         if (hot === o) setHot(null);
+        if (tagged === o) hideTag(PAUSE);
         o.thing.el.style.transition = "none"; // è fuori dallo schermo
         o.thing.el.classList.remove("is-on");
         bench.push(o.thing);
@@ -669,7 +750,7 @@
     onHeroVisible = function (on) {
       visible = on;
       last = 0;
-      if (!on) { pointer = null; setHot(null); }
+      if (!on) { pointer = null; setHot(null); hideTag(0.8); }
       play();
     };
   })();

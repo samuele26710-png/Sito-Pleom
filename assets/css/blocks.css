@@ -314,7 +314,10 @@
   user-select: none;
 }
 
-.cursor-label {
+/* etichetta col nome: segue il cursore; su telefono (.hero-tag) segue da sola
+   un prodotto alla volta */
+.cursor-label,
+.hero-tag {
   position: fixed;
   left: 0;
   top: 0;
@@ -331,8 +334,21 @@
   transition: opacity 0.18s ease;
 }
 
-.cursor-label.is-on {
+.cursor-label.is-on,
+.hero-tag.is-on {
   opacity: 1;
+}
+
+.hero-tag {
+  position: absolute;
+  transition-duration: 0.4s;
+  will-change: transform;
+}
+
+@media (min-width: 1001px) {
+  .hero-tag {
+    display: none;
+  }
 }
 
 /* ---------- 2. Processo ---------- */
@@ -1097,6 +1113,7 @@
   .project-card,
   .project-card h2,
   .cursor-label,
+  .hero-tag,
   .contact-form input:not([type="checkbox"]),
   .contact-form select,
   .contact-form textarea,
@@ -1107,7 +1124,8 @@
     line-height: 1.25;
   }
 
-  .cursor-label {
+  .cursor-label,
+  .hero-tag {
     line-height: 29px;
   }
 
