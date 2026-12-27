@@ -80,6 +80,12 @@
   height: calc(110svh + var(--extra, 0px));
 }
 
+/* i blocchi sono solo strada da scorrere: i clic vanno al contenuto visibile,
+   non al blocco vuoto che gli passa sopra */
+.is-stage .block {
+  pointer-events: none;
+}
+
 .is-stage .block-content {
   position: fixed;
   top: 0;
