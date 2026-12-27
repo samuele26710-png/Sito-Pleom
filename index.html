@@ -53,7 +53,14 @@
 </script>
 <link rel="preload" href="assets/fonts/work-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css?v=349">
-<link rel="stylesheet" href="assets/css/blocks.css?v=41">
+<link rel="stylesheet" href="assets/css/blocks.css?v=42">
+<!-- Spazio in basso su telefono: 100svh finisce dove comincia la barra del
+     browser aperta. Fa eccezione Safari 26, che la fa galleggiare 17px più giù
+     (iPhone senza tasto Home): le card li recuperano. Sta qui, prima di
+     disegnare la pagina, così niente si sposta dopo. -->
+<script>
+if (/iPhone.* Version\/(2[6-9]|[3-9]\d)/.test(navigator.userAgent) && screen.height > 800) document.documentElement.style.setProperty("--bar", "17px");
+</script>
 </head>
 <body class="home new-home">
 
@@ -432,6 +439,6 @@
 </div>
 
 <script src="assets/js/main.js?v=38"></script>
-<script src="assets/js/blocks.js?v=34"></script>
+<script src="assets/js/blocks.js?v=35"></script>
 </body>
 </html>

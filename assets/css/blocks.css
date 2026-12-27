@@ -987,7 +987,7 @@
     --free: calc(100 * var(--vh) - var(--nav-bottom) - 1.77 * var(--title) - 4.41 * var(--text));
     /* le card non scendono sotto i 330px, finché gli spazi lo permettono */
     --space: clamp(18px, min(6.4 * var(--vh), (var(--free) - 330px) / 4), 60px);
-    --cards: max(300px, var(--free) - 4 * var(--space) + var(--bar, 0px) + var(--grow, 0px));
+    --cards: max(300px, var(--free) - 4 * var(--space) + var(--bar, 0px));
   }
 
   .block:not(.block--hero) .block-content {
@@ -1002,7 +1002,7 @@
     display: grid;
     padding: calc(var(--nav-bottom) + var(--space)) var(--pad-x) var(--space);
     /* titolo di una riga e nessun testo sotto: la card arriva fino in fondo */
-    --cards: max(300px, 100 * var(--vh) - var(--nav-bottom) - 0.67 * var(--title) - 3 * var(--space) + var(--bar, 0px) + var(--grow, 0px));
+    --cards: max(300px, 100 * var(--vh) - var(--nav-bottom) - 0.67 * var(--title) - 3 * var(--space) + var(--bar, 0px));
   }
 
   /* gli spazi si contano dalle lettere, non dalla riga che le contiene */
@@ -1023,19 +1023,6 @@
   .process,
   .contact-form {
     height: var(--cards);
-  }
-
-  /* --grow: quanto si allunga lo schermo quando la barra del browser si
-     rimpicciolisce (blocks.js). Lo prendono le card, così lo spazio in basso
-     resta uguale a quello in alto */
-  .is-snap .is-active > .process,
-  .is-snap .is-active > .contact-form,
-  .is-snap .is-active > .folds {
-    transition: height 0.3s ease;
-  }
-
-  .is-measuring .block-content > * {
-    transition: none !important;
   }
 
   .steps {
@@ -1270,6 +1257,9 @@
 
   .step-text {
     line-height: 1.2;
+    /* colonna stretta: "pretty" (style.css, tutti i paragrafi) qui lascia
+       ancora una parola sola sull'ultima riga */
+    text-wrap: balance;
   }
 
   /* come i testi: li distingue solo il grassetto */
