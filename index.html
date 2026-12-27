@@ -53,13 +53,23 @@
 </script>
 <link rel="preload" href="assets/fonts/work-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css?v=349">
-<link rel="stylesheet" href="assets/css/blocks.css?v=42">
-<!-- Spazio in basso su telefono: 100svh finisce dove comincia la barra del
-     browser aperta. Fa eccezione Safari 26, che la fa galleggiare 17px più giù
-     (iPhone senza tasto Home): le card li recuperano. Sta qui, prima di
-     disegnare la pagina, così niente si sposta dopo. -->
+<link rel="stylesheet" href="assets/css/blocks.css?v=43">
+<!-- Spazio in basso su iPhone: con Safari 26 il valore di 100svh non è affidabile
+     (sullo stesso telefono 699 o 650px, con la barra nello stesso punto). La
+     barra aperta sta sempre a 81px dal fondo dello schermo, quindi l'altezza si
+     ricava dal modello: altezza dello schermo e della barra di stato. Sta qui,
+     prima di disegnare la pagina, così niente si sposta dopo. -->
 <script>
-if (/iPhone.* Version\/(2[6-9]|[3-9]\d)/.test(navigator.userAgent) && screen.height > 800) document.documentElement.style.setProperty("--bar", "17px");
+(function () {
+  if (!/iPhone.* Version\/(2[6-9]|[3-9]\d)/.test(navigator.userAgent)) return;
+  var h = Math.max(screen.width, screen.height);
+  var top = { 812: 50, 844: 47, 852: 59, 874: 62, 896: 48, 912: 68, 926: 47, 932: 59, 956: 62 }[h];
+  if (!top) return;
+  var css = document.documentElement.style;
+  css.setProperty("--ios-sh", h - top - 98 + "px");
+  css.setProperty("--ios-lh", h - top + "px");
+  css.setProperty("--ios-bar", "17px");
+})();
 </script>
 </head>
 <body class="home new-home">
@@ -439,6 +449,6 @@ if (/iPhone.* Version\/(2[6-9]|[3-9]\d)/.test(navigator.userAgent) && screen.hei
 </div>
 
 <script src="assets/js/main.js?v=38"></script>
-<script src="assets/js/blocks.js?v=35"></script>
+<script src="assets/js/blocks.js?v=36"></script>
 </body>
 </html>

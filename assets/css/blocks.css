@@ -13,8 +13,22 @@
    ============================================================ */
 
 .new-home {
+  /* altezza dello schermo con la barra del browser aperta (--sh) e senza barra
+     (--lh) */
+  --sh: 100svh;
+  --lh: 100lvh;
   --black: #000000;
   --u: 1px;
+}
+
+/* iPhone con Safari 26: i valori veri li scrive lo script nella pagina, perché
+   lì 100svh cambia da una visita all'altra. In orizzontale non servono */
+@media (max-width: 1000px) and (orientation: portrait) {
+  .new-home {
+    --sh: var(--ios-sh, 100svh);
+    --lh: var(--ios-lh, 100lvh);
+    --bar: var(--ios-bar, 0px);
+  }
 }
 
 /* Privacy e 404 usano solo la navbar nuova: tengono il loro sfondo scuro */
@@ -46,7 +60,7 @@
   box-sizing: border-box;
   width: 100%;
   min-height: 100vh;
-  min-height: 100svh;
+  min-height: var(--sh);
   padding: calc(var(--nav-bottom) + var(--pad-y)) var(--pad-x) var(--pad-y);
   display: grid;
   grid-template-rows: auto 1fr auto;
@@ -137,8 +151,7 @@
   .is-snap {
     /* strada fra un blocco e l'altro: basta una strisciata breve, e una lunga
        non ne salta uno */
-    --step: 50vh;
-    --step: 50svh;
+    --step: calc(var(--sh) / 2);
   }
 
   .is-snap .block {
@@ -173,8 +186,7 @@
 
   .is-snap .block--hero .block-content {
     /* fissa: non cambia quando le barre del browser si aprono e chiudono */
-    height: 100vh;
-    height: 100svh;
+    height: var(--sh);
     overflow: visible;
     overflow-x: clip;
   }
@@ -183,8 +195,7 @@
      (sticky) finché non arriva il footer, che lo spinge via scorrendo: è
      fermo come gli altri, ma senza script. */
   .is-snap .block:last-child {
-    height: calc(var(--step) + 100vh);
-    height: calc(var(--step) + 100lvh);
+    height: calc(var(--step) + var(--lh));
     margin-top: calc(-1 * var(--step));
     scroll-margin-top: calc(-1 * var(--step));
     pointer-events: none;
@@ -981,7 +992,7 @@
   .new-home {
     --text: 0.94rem;
     --in: 16px;
-    --vh: 1svh;
+    --vh: calc(var(--sh) / 100);
     --title: clamp(1.45rem, 6.5vw, 2.4rem);
     /* quanto resta tolti navbar, titolo e testo (misurati dalle lettere) */
     --free: calc(100 * var(--vh) - var(--nav-bottom) - 1.77 * var(--title) - 4.41 * var(--text));

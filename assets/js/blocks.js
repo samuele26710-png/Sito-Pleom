@@ -184,7 +184,7 @@
     // altezza dello schermo con le barre del browser aperte: non cambia
     // mentre si scorre
     var ruler = document.createElement("div");
-    ruler.style.cssText = "position:absolute;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
+    ruler.style.cssText = "position:absolute;top:0;width:0;height:100vh;height:var(--sh);visibility:hidden;pointer-events:none";
     document.body.appendChild(ruler);
 
     function clamp(v) { return Math.max(0, Math.min(1, v)); }
