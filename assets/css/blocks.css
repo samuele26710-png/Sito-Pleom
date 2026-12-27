@@ -966,10 +966,11 @@
    sono più grandi. Card come su desktop: foto a sinistra, testi a destra.
    Quella aperta prende tutto lo spazio lasciato dalle altre.
    Come su desktop il blocco delle card è alto uguale in tutte le sezioni
-   (--cards) e i titoli sono tutti su due righe: così comincia e finisce
-   sempre negli stessi punti. --space è lo spazio, identico, fra navbar e
-   titolo, titolo e card, card e testo.
-   --in è lo spazio fra bordo e foto, --photo il lato della foto in Progetti,
+   (--cards), con titoli di due righe e testi di quattro (.br-m): così
+   comincia e finisce sempre negli stessi punti. --space è lo spazio,
+   identico, fra navbar e titolo, titolo e card, card e testo, testo e bordo
+   in basso; le card prendono tutto il resto.
+   --in è lo spazio fra bordo e foto, --shot e --photo la larghezza delle foto,
    --need l'altezza del testo più lungo e --others quante sono le card chiuse
    (li scrive blocks.js). */
 
@@ -980,13 +981,18 @@
     --in: 12px;
     --fold-gap: 5px;
     --vh: 1svh;
-    /* 192px: navbar, titolo, testo e margine in fondo; 300px: card */
-    --space: clamp(18px, min(6.4 * var(--vh), (100 * var(--vh) - 492px) / 3), 60px);
-    --cards: clamp(296px, 100 * var(--vh) - 192px - 3 * var(--space), 340px);
-    /* card aperta, almeno; e il lato della sua foto, più piccola sui telefoni
-       stretti per non mandare il testo su una riga in più */
+    --title: clamp(1.45rem, 6.5vw, 2.4rem);
+    /* quanto resta tolti navbar, titolo e testo (misurati dalle lettere) */
+    --free: calc(100 * var(--vh) - var(--nav-bottom) - 1.77 * var(--title) - 4.41 * var(--text));
+    /* le card non scendono sotto i 330px, finché gli spazi lo permettono */
+    --space: clamp(18px, min(6.4 * var(--vh), (var(--free) - 330px) / 4), 60px);
+    --cards: max(300px, var(--free) - 4 * var(--space) + var(--bar, 0px));
+    /* card aperta, almeno; card chiuse, al massimo */
     --open: 142px;
-    --shot: max(84px, min(var(--open) - 2 * var(--in), 100vw - 264px));
+    --row-max: 35px;
+    /* foto più stretta sui telefoni stretti, per non mandare il testo su una
+       riga in più */
+    --shot: clamp(84px, 100vw - 264px, 118px);
   }
 
   .block:not(.block--hero) .block-content {
@@ -994,7 +1000,7 @@
     align-content: start;
     gap: var(--space);
     padding-top: calc(var(--nav-bottom) + var(--space));
-    padding-bottom: 12px;
+    padding-bottom: 0;
   }
 
   .archive-pin {
@@ -1074,7 +1080,7 @@
   .block h2,
   .block--page h1,
   .archive h1 {
-    font-size: clamp(1.45rem, 6.5vw, 2.4rem);
+    font-size: var(--title);
     line-height: 1.1;
   }
 
@@ -1115,7 +1121,7 @@
     gap: var(--fold-gap);
     /* il totale è fisso: se un testo è più lungo si abbassano le card chiuse,
        e solo sotto i 26px cresce il blocco */
-    --row: max(26px, (var(--cards) - max(var(--open), var(--need, 0px))) / var(--others, 5) - var(--fold-gap));
+    --row: clamp(26px, (var(--cards) - max(var(--open), var(--need, 0px))) / var(--others, 5) - var(--fold-gap), var(--row-max));
     height: var(--cards);
     min-height: calc(var(--others, 5) * (var(--row) + var(--fold-gap)) + var(--need, var(--open)));
   }
@@ -1175,7 +1181,8 @@
 
   .fold-body img {
     width: var(--shot);
-    height: var(--shot);
+    height: 100%;
+    aspect-ratio: auto;
     border-radius: 15px;
   }
 
@@ -1219,15 +1226,21 @@
   .project-card {
     grid-template: auto auto 1fr / var(--photo) 1fr auto;
     column-gap: 14px;
+    position: relative;
+    min-height: calc(var(--photo) + 2 * var(--in));
     padding: var(--in);
     border-radius: 24px;
   }
 
   .project-card img {
-    grid-area: 1 / 1 / 4 / 2;
+    /* alta quanto la card, senza allungarla */
+    grid-area: auto;
+    position: absolute;
+    top: var(--in);
+    left: var(--in);
     width: var(--photo);
-    height: var(--photo);
-    aspect-ratio: 1;
+    height: calc(100% - 2 * var(--in));
+    aspect-ratio: auto;
     margin: 0;
     border-radius: 15px;
   }
@@ -1263,8 +1276,9 @@
     --text: 1.05rem;
     --in: 14px;
     --fold-gap: 7px;
-    --cards: clamp(400px, 48 * var(--vh), 600px);
-    --open: calc(0.4 * var(--cards));
+    --open: 200px;
+    --row-max: 56px;
+    --shot: 184px;
   }
 }
 

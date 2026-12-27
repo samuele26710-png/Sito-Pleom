@@ -10,8 +10,8 @@ Le modifiche vanno sul branch `main` e sono subito online.
   - [x] sezioni bloccate anche su telefono, senza script che insegue lo scroll; foto piccole (`assets/img/small`)
   - [x] card come su desktop: foto a sinistra, titolo e descrizione a destra
   - [x] un solo corpo per tutti i testi (`--text` in blocks.css), titoli delle sezioni più piccoli e più staccati dalla navbar
-  - [x] blocco delle card alto uguale in tutte le sezioni (`--cards`), stesso spazio fra navbar, titolo, card e testo (`--space`)
-  - [x] foto quadrate nelle card, ritagliate più vicine al soggetto (`assets/img/small`)
+  - [x] blocco delle card alto uguale in tutte le sezioni (`--cards`), stesso spazio fra navbar, titolo, card, testo e bordo in basso (`--space`); la card aperta prende il resto
+  - [x] foto verticali alte quanto la card, ritagliate più vicine al soggetto (`assets/img/small`)
   - [x] menu e footer con Home, Servizi, Progetti in tutte le pagine
 - [ ] **Riscrivere meglio i testi di tutte le card**
   - [ ] 4 fasi del processo

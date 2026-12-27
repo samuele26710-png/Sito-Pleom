@@ -34,6 +34,13 @@
     view.content += ", maximum-scale=1";
   }
 
+  // Safari 26: la barra galleggia 17px sotto il fondo dello schermo "utile"
+  // (100svh). Le card li recuperano, così lo spazio sotto il testo si conta
+  // dalla barra
+  if (/iPhone.* Version\/(2[6-9]|[3-9]\d)/.test(navigator.userAgent) && screen.height > 800) {
+    document.documentElement.style.setProperty("--bar", "17px");
+  }
+
   /* ---------- Processo: le card e la linea delle fasi ----------
      La linea è un solo tracciato: quattro pill unite da un collo. Ogni pill
      nasce come una goccia dalla precedente e si allunga verso destra. */
