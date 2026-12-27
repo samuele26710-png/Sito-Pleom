@@ -8,7 +8,8 @@ Le modifiche vanno sul branch `main` e sono subito online.
 
 - [ ] **Ottimizzare il sito da mobile** (home, Servizi, Progetti, menu, footer)
   - [x] sezioni bloccate anche su telefono, senza script che insegue lo scroll; foto piccole (`assets/img/small`)
-  - [x] card come su desktop: foto a sinistra, titolo a destra, senza descrizioni
+  - [x] card come su desktop: foto a sinistra, titolo e descrizione a destra
+  - [x] un solo corpo per tutti i testi (`--text` in blocks.css), titoli delle sezioni più piccoli e più staccati dalla navbar
   - [x] menu e footer con Home, Servizi, Progetti in tutte le pagine
 - [ ] **Riscrivere meglio i testi di tutte le card**
   - [ ] 4 fasi del processo

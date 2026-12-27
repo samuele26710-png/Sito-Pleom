@@ -10,6 +10,30 @@
      scroll si ferma a metà, si posa sul blocco più vicino. */
   var FADE = 0.6; // tratto di dissolvenza, in altezze di schermo
   var wide = window.matchMedia("(min-width: 1001px)");
+
+  /* ---------- Card apribili su telefono: spazio per il testo più lungo ---------- */
+  var foldRows = document.querySelectorAll("[data-folds]");
+
+  function measureFolds() {
+    if (wide.matches) return;
+    document.body.classList.add("is-measuring");
+    foldRows.forEach(function (row) {
+      var need = 0, texts = row.querySelectorAll(".fold-text");
+      texts.forEach(function (t) { need = Math.max(need, t.offsetHeight); });
+      var pad = parseFloat(getComputedStyle(texts[0].parentNode).paddingTop) * 2;
+      row.style.setProperty("--need", Math.ceil(need + pad) + "px");
+      row.style.setProperty("--others", texts.length - 1);
+    });
+    document.body.classList.remove("is-measuring");
+  }
+
+  // iPhone ingrandisce la pagina quando si tocca un campo con testo sotto i
+  // 16px: qui si evita (lo zoom con due dita resta)
+  if (/iP(hone|ad|od)/.test(navigator.userAgent)) {
+    var view = document.querySelector('meta[name="viewport"]');
+    view.content += ", maximum-scale=1";
+  }
+
   /* ---------- Processo: le card e la linea delle fasi ----------
      La linea è un solo tracciato: quattro pill unite da un collo. Ogni pill
      nasce come una goccia dalla precedente e si allunga verso destra. */
@@ -97,7 +121,15 @@
     var blocks = Array.prototype.map.call(document.querySelectorAll(".block"), function (el) {
       return { el: el, content: el.querySelector(".block-content"), top: 0, extra: 0, o: -1, y: 0 };
     });
-    if (blocks.length < 2) return; // niente da alternare: servizi e progetti
+    if (blocks.length < 2) {
+      // niente da alternare: servizi e progetti
+      var width = 0;
+      var again = function () { if (width !== window.innerWidth) { width = window.innerWidth; measureFolds(); } };
+      again();
+      window.addEventListener("resize", again);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureFolds);
+      return;
+    }
     var pos = null, idle = true, idleTimer = 0, raf = 0, last = 0, heroOn = null;
     var vh = 0, release = Infinity;
     // blocco del processo: q è la fase raggiunta, da 0 a 4 (la prima appare
@@ -210,6 +242,7 @@
         // solo se cambia davvero lo schermo, non con le barre del browser
         var now = window.innerWidth + "x" + vh;
         if (now !== size) {
+          measureFolds();
           // misure senza transizioni, altrimenti si leggono altezze a metà
           document.body.classList.add("is-measuring");
           setMode("snap");
