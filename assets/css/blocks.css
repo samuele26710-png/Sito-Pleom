@@ -179,15 +179,37 @@
     opacity: 0;
     pointer-events: none;
     will-change: opacity;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.4s ease-in-out;
   }
 
   .is-snap .block-content.is-active {
     opacity: 1;
     pointer-events: auto;
-    /* entra quando l'altro è quasi sparito: sfuma un livello alla volta. La
-       cascata di titolo, card e testo (desktop) qui dimezzava gli fps */
-    transition: opacity 0.7s ease 0.24s;
+    transition: opacity 0.6s ease-out 0.3s;
+  }
+
+  /* entrata a cascata: titolo, card, testo. All'uscita le parti restano come
+     sono finché il blocco non è sparito, poi tornano pronte */
+  .is-snap .block:not(.block--hero) .block-content > * {
+    opacity: 0;
+    transition: opacity 0s linear 0.4s;
+  }
+
+  .is-snap .block:not(.block--hero) .block-content.is-active {
+    transition: opacity 0.15s linear 0.25s;
+  }
+
+  .is-snap .block:not(.block--hero) .block-content.is-active > * {
+    opacity: 1;
+    transition: opacity 0.7s ease-out 0.42s;
+  }
+
+  .is-snap .block:not(.block--hero) .block-content.is-active > :first-child {
+    transition-delay: 0.3s;
+  }
+
+  .is-snap .block:not(.block--hero) .block-content.is-active > .block-text {
+    transition-delay: 0.54s;
   }
 
   .is-snap .block--hero .block-content {
@@ -1751,7 +1773,6 @@
   .flip,
   .flip-face,
   .is-stage .block-content > *,
-  .is-snap .block-content,
   .block--page .block-content > *,
   .archive h1,
   .projects li,

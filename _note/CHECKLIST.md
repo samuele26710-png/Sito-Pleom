@@ -57,6 +57,7 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [x] Navbar nuova
 - [x] Desktop: metà scroll per attraversare la home
 - [x] Processo: icone vettoriali in assonometria obliqua
+- [x] Telefono: dissolvenza fra le sezioni con entrata a cascata (titolo, card, testo)
 - [x] Processo: titoli nella linea sotto le card, al posto di "Fase 1-4" (desktop)
 - [x] Oggetti dell'hero più grandi, con un flusso costante sopra e sotto il titolo, senza doppioni e con entrata in dissolvenza
 - [x] Telefono: titolo dell'hero a metà fra la navbar e la barra del browser aperta
