@@ -56,6 +56,7 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [x] Pagina Servizi per desktop: card apribili come nella home e testo sotto
 - [x] Navbar nuova
 - [x] Desktop: metà scroll per attraversare la home
+- [x] Processo: icone vettoriali in assonometria obliqua
 - [x] Processo: titoli nella linea sotto le card, al posto di "Fase 1-4" (desktop)
 - [x] Oggetti dell'hero più grandi, con un flusso costante sopra e sotto il titolo, senza doppioni e con entrata in dissolvenza
 - [x] Telefono: titolo dell'hero a metà fra la navbar e la barra del browser aperta
