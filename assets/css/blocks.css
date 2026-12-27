@@ -1150,12 +1150,11 @@
     grid-column: 1 / -1;
   }
 
-  .project-text {
-    display: block;
-  }
-
+  /* tecnologie e progetti: solo nome e cliente, la descrizione c'è su desktop */
+  #tecnologie .fold-text p,
+  #progetti .fold-text p:not(.fold-client),
   .project-card .project-text {
-    margin-top: 4px;
+    display: none;
   }
 
   /* pallini: a metà dello spazio sotto la card */

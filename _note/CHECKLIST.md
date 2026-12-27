@@ -8,7 +8,7 @@ Le modifiche vanno sul branch `main` e sono subito online.
 
 - [ ] **Ottimizzare il sito da mobile** (home, Servizi, Progetti, menu, footer)
   - [x] sezioni bloccate anche su telefono, senza script che insegue lo scroll
-  - [x] card con foto in caroselli orizzontali (Tecnologie, Progetti, Servizi, archivio): foto grande sopra, testi sotto, pallini fuori dalla card; Processo con le 4 card che si girano
+  - [x] card con foto in caroselli orizzontali (Tecnologie, Progetti, Servizi, archivio): foto grande sopra, testi sotto, pallini fuori dalla card; tecnologie e progetti senza descrizione; Processo con le 4 card che si girano
   - [x] un solo corpo per tutti i testi (`--text` in blocks.css), titoli delle sezioni più piccoli e più staccati dalla navbar
   - [x] blocco delle card alto uguale in tutte le sezioni (`--cards`), stesso spazio fra navbar, titolo, card, testo e bordo in basso (`--space`), misurato con la barra del browser aperta (fisso, non cambia scorrendo; su iPhone l'altezza viene dal modello, non da `svh`)
   - [x] menu e footer con Home, Servizi, Progetti in tutte le pagine
