@@ -10,7 +10,7 @@ Le modifiche vanno sul branch `main` e sono subito online.
   - [x] sezioni bloccate anche su telefono, senza script che insegue lo scroll
   - [x] card con foto in caroselli orizzontali (Tecnologie, Progetti, Servizi, archivio): foto grande sopra, testi sotto, pallini fuori dalla card; Processo con le 4 card che si girano
   - [x] un solo corpo per tutti i testi (`--text` in blocks.css), titoli delle sezioni più piccoli e più staccati dalla navbar
-  - [x] blocco delle card alto uguale in tutte le sezioni (`--cards`), stesso spazio fra navbar, titolo, card, testo e bordo in basso (`--space`)
+  - [x] blocco delle card alto uguale in tutte le sezioni (`--cards`), stesso spazio fra navbar, titolo, card, testo e bordo in basso (`--space`), anche quando la barra di Safari si rimpicciolisce (`--grow`)
   - [x] menu e footer con Home, Servizi, Progetti in tutte le pagine
 - [ ] **Riscrivere meglio i testi di tutte le card**
   - [ ] 4 fasi del processo
@@ -55,6 +55,7 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [x] Pagina Progetti (archivio) per desktop: due colonne che scorrono verso il basso, con descrizione
 - [x] Pagina Servizi per desktop: card apribili come nella home e testo sotto
 - [x] Navbar nuova
+- [x] Desktop: metà scroll per attraversare la home
 - [x] Processo: titoli nella linea sotto le card, al posto di "Fase 1-4" (desktop)
 - [x] Oggetti dell'hero più grandi, con un flusso costante sopra e sotto il titolo, senza doppioni e con entrata in dissolvenza
 - [x] Telefono: nell'hero un cursore finto passa da un prodotto all'altro e ne mostra il nome per 5 secondi

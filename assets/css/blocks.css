@@ -57,13 +57,13 @@
 .is-stage .block {
   /* tratto di scroll: sosta + dissolvenza verso il blocco dopo (+ quanto
      serve a vedere tutto un contenuto più alto dello schermo) */
-  height: calc(140vh + var(--extra, 0px));
-  height: calc(140svh + var(--extra, 0px));
+  height: calc(65vh + var(--extra, 0px));
+  height: calc(65svh + var(--extra, 0px));
 }
 
 .is-stage .block:last-child {
-  height: calc(120vh + var(--extra, 0px));
-  height: calc(120svh + var(--extra, 0px));
+  height: calc(110vh + var(--extra, 0px));
+  height: calc(110svh + var(--extra, 0px));
 }
 
 .is-stage .block-content {
@@ -987,7 +987,7 @@
     --free: calc(100 * var(--vh) - var(--nav-bottom) - 1.77 * var(--title) - 4.41 * var(--text));
     /* le card non scendono sotto i 330px, finché gli spazi lo permettono */
     --space: clamp(18px, min(6.4 * var(--vh), (var(--free) - 330px) / 4), 60px);
-    --cards: max(300px, var(--free) - 4 * var(--space) + var(--bar, 0px));
+    --cards: max(300px, var(--free) - 4 * var(--space) + var(--bar, 0px) + var(--grow, 0px));
   }
 
   .block:not(.block--hero) .block-content {
@@ -1002,7 +1002,7 @@
     display: grid;
     padding: calc(var(--nav-bottom) + var(--space)) var(--pad-x) var(--space);
     /* titolo di una riga e nessun testo sotto: la card arriva fino in fondo */
-    --cards: max(300px, 100 * var(--vh) - var(--nav-bottom) - 0.67 * var(--title) - 3 * var(--space) + var(--bar, 0px));
+    --cards: max(300px, 100 * var(--vh) - var(--nav-bottom) - 0.67 * var(--title) - 3 * var(--space) + var(--bar, 0px) + var(--grow, 0px));
   }
 
   /* gli spazi si contano dalle lettere, non dalla riga che le contiene */
@@ -1023,6 +1023,19 @@
   .process,
   .contact-form {
     height: var(--cards);
+  }
+
+  /* --grow: quanto si allunga lo schermo quando la barra del browser si
+     rimpicciolisce (blocks.js). Lo prendono le card, così lo spazio in basso
+     resta uguale a quello in alto */
+  .is-snap .is-active > .process,
+  .is-snap .is-active > .contact-form,
+  .is-snap .is-active > .folds {
+    transition: height 0.3s ease;
+  }
+
+  .is-measuring .block-content > * {
+    transition: none !important;
   }
 
   .steps {
@@ -1259,10 +1272,11 @@
     line-height: 1.2;
   }
 
+  /* come i testi: li distingue solo il grassetto */
   .fold-text h3,
   .project-card h2 {
-    font-size: calc(1.2 * var(--text));
-    line-height: 1.2;
+    font-size: var(--text);
+    line-height: 1.25;
   }
 
   .cursor-label,
@@ -1423,8 +1437,8 @@
 
   /* tratto più lungo: 1.2 schermi per far apparire le fasi 2, 3 e 4 */
   .is-stage .block.has-phases {
-    height: calc(215vh + var(--extra, 0px));
-    height: calc(215svh + var(--extra, 0px));
+    height: calc(115vh + var(--extra, 0px));
+    height: calc(115svh + var(--extra, 0px));
   }
 
   .flip-face {

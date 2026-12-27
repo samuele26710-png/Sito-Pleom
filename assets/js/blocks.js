@@ -8,7 +8,7 @@
      "pos" è il blocco mostrato: 1 = secondo blocco pieno, 1.5 = a metà fra il
      secondo e il terzo. Segue lo scroll con un po' di morbidezza e, quando lo
      scroll si ferma a metà, si posa sul blocco più vicino. */
-  var FADE = 0.6; // tratto di dissolvenza, in altezze di schermo
+  var FADE = 0.4; // tratto di dissolvenza, in altezze di schermo
   var wide = window.matchMedia("(min-width: 1001px)");
 
   /* ---------- Telefono e tablet: caroselli ----------
@@ -276,12 +276,23 @@
     } else document.body.classList.add("no-fade");
 
     var size = "", step = 1;
+    // le misure partono dallo schermo con la barra del browser aperta (svh):
+    // quando si rimpicciolisce, le card prendono i pixel in più
+    var grow = 0;
+    function fit(px) {
+      if (px === grow) return;
+      grow = px;
+      if (px) root.style.setProperty("--grow", px + "px");
+      else root.style.removeProperty("--grow");
+    }
+
     function measure() {
       vh = ruler.offsetHeight;
       if (!wide.matches) {
         // solo se cambia davvero lo schermo, non con le barre del browser
         var now = window.innerWidth + "x" + vh;
         if (now !== size) {
+          fit(0);
           measureCards();
           // misure senza transizioni, altrimenti si leggono altezze a metà
           document.body.classList.add("is-measuring");
@@ -292,10 +303,14 @@
           if (size && mode === "snap") goTo(blocks[shown]);
           size = now;
         }
+        // con la tastiera aperta non si tocca niente
+        if (mode !== "snap") fit(0);
+        else if (!root.classList.contains("is-typing")) fit(Math.max(0, Math.min(140, window.innerHeight - vh)));
         step = blocks[1].el.offsetTop || 1;
         if (mode === "snap") pick();
       } else {
         size = "";
+        fit(0);
         setMode("stage");
       }
       if (phases) {
@@ -314,7 +329,7 @@
       });
       blocks.forEach(function (b) { b.top = b.el.offsetTop; });
       // da qui in poi il footer è nello schermo: l'ultimo blocco lo segue
-      if (scrub) range = host.el.offsetHeight - host.extra - (FADE + 0.35) * vh;
+      if (scrub) range = host.el.offsetHeight - host.extra - (FADE + 0.15) * vh;
       var end = blocks[blocks.length - 1];
       release = end.top + end.el.offsetHeight - end.content.offsetHeight + end.extra;
       wake();
