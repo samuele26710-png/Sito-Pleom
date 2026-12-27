@@ -11,18 +11,51 @@
   var FADE = 0.6; // tratto di dissolvenza, in altezze di schermo
   var wide = window.matchMedia("(min-width: 1001px)");
 
-  /* ---------- Card apribili su telefono: spazio per il testo più lungo ---------- */
-  var foldRows = document.querySelectorAll("[data-folds]");
+  /* ---------- Telefono e tablet: caroselli ----------
+     Scorrono da soli (scroll-snap, vedi blocks.css). Qui: i pallini, le foto
+     caricate un passo prima e lo spazio per il testo più lungo. */
+  var carousels = Array.prototype.map.call(document.querySelectorAll(".steps, .folds, .projects"), function (row) {
+    var slides = Array.prototype.slice.call(row.children);
+    var dots = document.createElement("div"), now = -1;
+    dots.className = "dots";
+    slides.forEach(function (slide, i) {
+      var dot = document.createElement("button");
+      dot.type = "button";
+      dot.setAttribute("aria-label", "Mostra " + slide.querySelector(".step-name, h3, h2").textContent);
+      dot.addEventListener("click", function () {
+        row.scrollTo({ left: i * row.clientWidth, behavior: still ? "instant" : "smooth" });
+      });
+      dots.appendChild(dot);
+    });
+    row.parentNode.appendChild(dots);
 
-  function measureFolds() {
+    function sync() {
+      if (wide.matches) return;
+      var i = Math.max(0, Math.min(slides.length - 1, Math.round(row.scrollLeft / (row.clientWidth || 1))));
+      if (i === now) return;
+      now = i;
+      Array.prototype.forEach.call(dots.children, function (d, k) {
+        d.classList.toggle("is-on", k === i);
+        if (k === i) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current");
+      });
+      slides.slice(i, i + 2).forEach(function (slide) {
+        var img = slide.querySelector("img");
+        if (img) img.loading = "eager";
+      });
+    }
+    row.addEventListener("scroll", sync, { passive: true });
+    sync();
+    return { row: row, texts: row.querySelectorAll(".step-back, .fold-text, .project-text"), sync: sync };
+  });
+
+  function measureCards() {
     if (wide.matches) return;
     document.body.classList.add("is-measuring");
-    foldRows.forEach(function (row) {
-      var need = 0, texts = row.querySelectorAll(".fold-text");
-      texts.forEach(function (t) { need = Math.max(need, t.offsetHeight); });
-      var pad = parseFloat(getComputedStyle(texts[0].parentNode).paddingTop) * 2;
-      row.style.setProperty("--need", Math.ceil(need + pad) + "px");
-      row.style.setProperty("--others", texts.length - 1);
+    carousels.forEach(function (c) {
+      var need = 0;
+      c.texts.forEach(function (t) { need = Math.max(need, t.offsetHeight); });
+      c.row.style.setProperty("--need", need + "px");
+      c.sync();
     });
     document.body.classList.remove("is-measuring");
   }
@@ -131,10 +164,10 @@
     if (blocks.length < 2) {
       // niente da alternare: servizi e progetti
       var width = 0;
-      var again = function () { if (width !== window.innerWidth) { width = window.innerWidth; measureFolds(); } };
+      var again = function () { if (width !== window.innerWidth) { width = window.innerWidth; measureCards(); } };
       again();
       window.addEventListener("resize", again);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureFolds);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureCards);
       return;
     }
     var pos = null, idle = true, idleTimer = 0, raf = 0, last = 0, heroOn = null;
@@ -249,7 +282,7 @@
         // solo se cambia davvero lo schermo, non con le barre del browser
         var now = window.innerWidth + "x" + vh;
         if (now !== size) {
-          measureFolds();
+          measureCards();
           // misure senza transizioni, altrimenti si leggono altezze a metà
           document.body.classList.add("is-measuring");
           setMode("snap");
@@ -839,23 +872,24 @@
     cards.forEach(function (li) { seen.observe(li); });
   })();
 
-  /* ---------- Card che si girano (processo) ---------- */
+  /* ---------- Card che si girano (processo): solo desktop ---------- */
   document.querySelectorAll("[data-flip]").forEach(function (card) {
-    var faces = card.querySelectorAll(".flip-face"), turning = 0;
-    card.addEventListener("click", function () {
-      // su telefono la card è in 3D solo mentre gira (vedi blocks.css)
-      if (!card.classList.contains("is-turning")) {
-        card.classList.add("is-turning", "is-ready");
-        card.offsetWidth; // posizione di partenza, senza animarla
-        card.classList.remove("is-ready");
-      }
-      clearTimeout(turning);
-      turning = setTimeout(function () { card.classList.remove("is-turning"); }, 800);
-      var back = card.classList.toggle("is-flipped");
+    var faces = card.querySelectorAll(".flip-face");
+
+    // su telefono il testo è già sotto il disegno: niente da girare
+    function sync() {
+      var back = card.classList.contains("is-flipped");
+      card.disabled = !wide.matches;
       card.setAttribute("aria-pressed", back);
-      faces[0].setAttribute("aria-hidden", back);
-      faces[1].setAttribute("aria-hidden", !back);
+      faces[0].setAttribute("aria-hidden", back || !wide.matches);
+      faces[1].setAttribute("aria-hidden", !back && wide.matches);
+    }
+    card.addEventListener("click", function () {
+      card.classList.toggle("is-flipped");
+      sync();
     });
+    if (wide.addEventListener) wide.addEventListener("change", sync);
+    sync();
   });
 
   /* ---------- Tecnologie, progetti e servizi: una card aperta per fila ---------- */

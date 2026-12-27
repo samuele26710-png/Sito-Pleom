@@ -7,11 +7,10 @@ Le modifiche vanno sul branch `main` e sono subito online.
 ## 1. Richieste di Samuele
 
 - [ ] **Ottimizzare il sito da mobile** (home, Servizi, Progetti, menu, footer)
-  - [x] sezioni bloccate anche su telefono, senza script che insegue lo scroll; foto piccole (`assets/img/small`)
-  - [x] card come su desktop: foto a sinistra, titolo e descrizione a destra
+  - [x] sezioni bloccate anche su telefono, senza script che insegue lo scroll
+  - [x] card in caroselli orizzontali (Processo, Tecnologie, Progetti, Servizi, archivio): foto grande sopra, testi sotto, pallini
   - [x] un solo corpo per tutti i testi (`--text` in blocks.css), titoli delle sezioni più piccoli e più staccati dalla navbar
-  - [x] blocco delle card alto uguale in tutte le sezioni (`--cards`), stesso spazio fra navbar, titolo, card, testo e bordo in basso (`--space`); la card aperta prende il resto
-  - [x] foto verticali alte quanto la card, ritagliate più vicine al soggetto (`assets/img/small`)
+  - [x] blocco delle card alto uguale in tutte le sezioni (`--cards`), stesso spazio fra navbar, titolo, card, testo e bordo in basso (`--space`)
   - [x] menu e footer con Home, Servizi, Progetti in tutte le pagine
 - [ ] **Riscrivere meglio i testi di tutte le card**
   - [ ] 4 fasi del processo
