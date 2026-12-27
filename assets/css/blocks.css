@@ -1500,8 +1500,8 @@
   .step-icon {
     position: static;
     transform: none;
-    width: calc(141 * var(--u));
-    height: calc(141 * var(--u));
+    width: calc(162 * var(--u));
+    height: calc(162 * var(--u));
   }
 
   /* il testo parte sotto la freccia */
