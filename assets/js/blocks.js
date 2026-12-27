@@ -448,7 +448,7 @@
     var PLANES = models.length < 6
       ? [{ k: 1.18, at: 0.31 }, { k: 0.7, at: 0.84 }]
       : [{ k: 1.18, at: 0.31 }, { k: 0.82, at: 0.84 }, { k: 0.45, at: 0.56 }];
-    var W = 0, H = 0, base = 0, speed = 0, reach = 0.76; // lato e px al secondo a k = 1
+    var W = 0, H = 0, C = 0, base = 0, speed = 0, reach = 0.76; // lato e px al secondo a k = 1
     var items = [], bench = [], pointer = null, hot = null;
     var visible = true, raf = 0, last = 0, touchTimer = 0, entered = false;
 
@@ -458,6 +458,8 @@
     function measure() {
       W = hero.clientWidth;
       H = hero.clientHeight;
+      // centro del titolo: su telefono è più in basso di metà schermo
+      C = W > 1000 ? H / 2 : title.offsetTop + title.offsetHeight / 2;
       // nel design 1480 x 925 un oggetto a k = 1 ha lato medio 340px
       base = W > 1000 ? 340 * Math.max(0.62, Math.min(W / 1480, H / 925)) : Math.min(220, 66 + W * 0.187);
       speed = base * (W > 1000 ? 0.19 : 0.25);
@@ -488,11 +490,11 @@
       var bar = nav.getBoundingClientRect().bottom;
       var lo, hi;
       if (o.above) {
-        hi = H / 2 - gap - half;
+        hi = C - gap - half;
         lo = Math.max(bar + half - 60, Math.min(bar + half + 12, hi));
         hi = Math.max(lo, hi);
       } else {
-        lo = H / 2 + gap + half;
+        lo = C + gap + half;
         hi = Math.max(lo, H - half - 12);
       }
       o.y = lerp(lo, hi, o.f);
@@ -600,8 +602,8 @@
     // e con la pill lontana da navbar e titolo. near: vicino al punto di prima
     function findSpot(o, near) {
       var a = o.rot * Math.PI / 180, best = { x: 0, y: 0 }, cost = Infinity;
-      var top = o.above ? nav.getBoundingClientRect().bottom + 42 : H / 2 + title.offsetHeight / 2 + 40;
-      var bottom = o.above ? H / 2 - title.offsetHeight / 2 - 14 : H - 30;
+      var top = o.above ? nav.getBoundingClientRect().bottom + 42 : C + title.offsetHeight / 2 + 40;
+      var bottom = o.above ? C - title.offsetHeight / 2 - 14 : H - 30;
       for (var i = 0; i < 40; i++) {
         var u = rand(-0.12, 0.34) * o.w, v = rand(-0.42, 0.36) * o.h;
         var p = { x: u * Math.cos(a) - v * Math.sin(a), y: u * Math.sin(a) + v * Math.cos(a) };
