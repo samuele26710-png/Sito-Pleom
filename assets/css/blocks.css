@@ -314,10 +314,10 @@
   user-select: none;
 }
 
-/* etichetta col nome: segue il cursore; su telefono (.hero-tag) segue da sola
-   un prodotto alla volta */
+/* etichetta col nome: segue il cursore; su telefono segue un cursore finto
+   (.hero-tag, mosso da blocks.js) */
 .cursor-label,
-.hero-tag {
+.hero-tag span {
   position: fixed;
   left: 0;
   top: 0;
@@ -335,14 +335,37 @@
 }
 
 .cursor-label.is-on,
-.hero-tag.is-on {
+.hero-tag.is-on span {
   opacity: 1;
 }
 
+/* il punto 0,0 è la punta della freccia */
 .hero-tag {
   position: absolute;
-  transition-duration: 0.4s;
+  left: 0;
+  top: 0;
+  z-index: 90;
+  width: 0;
+  height: 0;
+  transform: translate(-100px, -100px);
+  pointer-events: none;
   will-change: transform;
+}
+
+.hero-tag svg {
+  position: absolute;
+  left: -1.5px;
+  top: -1.6px;
+}
+
+.hero-tag span {
+  position: absolute;
+  left: 11px;
+  top: -31px;
+}
+
+.hero-tag.is-still svg {
+  display: none;
 }
 
 @media (min-width: 1001px) {
@@ -1113,7 +1136,7 @@
   .project-card,
   .project-card h2,
   .cursor-label,
-  .hero-tag,
+  .hero-tag span,
   .contact-form input:not([type="checkbox"]),
   .contact-form select,
   .contact-form textarea,
@@ -1125,7 +1148,7 @@
   }
 
   .cursor-label,
-  .hero-tag {
+  .hero-tag span {
     line-height: 29px;
   }
 

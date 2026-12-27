@@ -527,83 +527,150 @@
       }
     }
 
-    /* Telefono e tablet: senza cursore i nomi si presentano da soli, uno alla
-       volta. La pill resta 5 secondi sul suo prodotto e lo segue. */
-    var TAG = 5, PAUSE = 0.7;
+    /* Telefono e tablet: un cursore finto passa da un prodotto all'altro e,
+       come quello vero su desktop, si porta dietro la pill col nome (5 secondi
+       per prodotto). Si muove come una mano: va verso il prodotto con un gesto
+       ad arco, veloce al centro e frenato alla fine, lo supera di poco e si
+       corregge; poi lo insegue con un filo di ritardo, cambiando ogni tanto
+       punto, e tra un prodotto e l'altro si ferma. */
+    var TAG = 5;
     var tag = document.createElement("span");
     tag.className = "hero-tag";
     tag.setAttribute("aria-hidden", "true");
+    tag.innerHTML = '<svg viewBox="0 0 18 25" width="18" height="25"><path d="M1.5 1.6v17.6l4.1-3.9 2.7 6.4 3.3-1.4-2.7-6.2h5.7z" fill="#000" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><span></span>';
     box.appendChild(tag);
+    var tagName = tag.lastChild;
     var cookies = document.querySelector("[data-cookie-banner]");
-    var tagged = null, tagTime = -1.2, tagW = 0, turn = 0; // tagTime < 0: attesa
+    var hand = { x: -1, y: 0, vx: 0, vy: 0, t: rand(0, 9) }; // il cursore
+    var move = null;    // gesto in corso verso un prodotto
+    var tagged = null;  // prodotto inseguito
+    var spot = null;    // punto del prodotto su cui sta, dal suo centro
+    var aim = null;     // dove si sta spostando: spot ci arriva con calma
+    var wait = 1, left = 0, hop = 0, sway = 0, turn = 0;
 
-    function hideTag(wait) {
-      tagged = null;
-      tagTime = -wait;
+    function hideTag(pause) {
+      tagged = move = null;
+      wait = pause;
       tag.classList.remove("is-on");
     }
 
-    // il prodotto mostrato da più tempo, fra quelli che restano nello schermo
-    // per tutta la durata della pill
+    // il prodotto mostrato da più tempo, fra quelli che si vedranno abbastanza:
+    // può stare entrando, e uscire mentre il cursore lo segue
     function pickTag() {
       var best = null;
       // il banner dei cookie copre i prodotti in basso
       var covered = cookies && cookies.offsetHeight > 0 && getComputedStyle(cookies).visibility !== "hidden";
       items.forEach(function (o) {
-        var end = o.x - (still ? 0 : speed * o.k * TAG);
+        var end = o.x - (still ? 0 : speed * o.k * (TAG + 0.8));
         if (covered && !o.above) return;
-        if (!o.el.classList.contains("is-on") || o.x > W - 24 || end < 24) return;
+        if (!o.el.classList.contains("is-on") || o.x > W + o.w * 0.1 || end < -o.w * 0.3) return;
         if (turn && o.thing.turn === turn) return; // mai lo stesso due volte di fila
         if (!best || (o.thing.turn || 0) < (best.thing.turn || 0)) best = o;
       });
       return best;
     }
 
-    // distanza dal centro al bordo del prodotto, sopra o sotto, misurata sulla
-    // sagoma del PNG già inclinata
-    function edge(o) {
-      var a = o.rot * Math.PI / 180, m = o.mask, far = 0;
-      if (!m) return o.h / 2;
-      for (var v = 0; v < m.h; v++) for (var u = 0; u < m.w; u++) {
-        if (m.d[(v * m.w + u) * 4 + 3] <= 40) continue;
-        var dy = ((u + 0.5) / m.w - 0.5) * o.w * Math.sin(a) + ((v + 0.5) / m.h - 0.5) * o.h * Math.cos(a);
-        far = Math.max(far, o.above ? -dy : dy);
+    // un punto pieno del PNG, verso destra così la pill copre poco il prodotto,
+    // e con la pill lontana da navbar e titolo. near: vicino al punto di prima
+    function findSpot(o, near) {
+      var a = o.rot * Math.PI / 180, best = { x: 0, y: 0 }, cost = Infinity;
+      var top = o.above ? nav.getBoundingClientRect().bottom + 42 : H / 2 + title.offsetHeight / 2 + 40;
+      var bottom = o.above ? H / 2 - title.offsetHeight / 2 - 14 : H - 30;
+      for (var i = 0; i < 40; i++) {
+        var u = rand(-0.12, 0.34) * o.w, v = rand(-0.42, 0.36) * o.h;
+        var p = { x: u * Math.cos(a) - v * Math.sin(a), y: u * Math.sin(a) + v * Math.cos(a) };
+        var c = Math.max(0, top - o.y - p.y) + Math.max(0, o.y + p.y - bottom);
+        if (!hits(o, o.x + p.x, o.y + p.y)) c += 60;
+        if (near) c += Math.max(0, Math.hypot(p.x - near.x, p.y - near.y) - o.w * 0.2);
+        if (c < cost) { cost = c; best = p; }
+        if (!c) break;
       }
-      return far;
+      return best;
     }
 
-    // appena fuori dal prodotto, dal lato lontano dal titolo, senza uscire dallo schermo
-    function placeTag() {
-      var o = tagged;
-      var x = Math.max(8, Math.min(o.x - tagW / 2, W - tagW - 8));
-      var y = o.above ? Math.max(tagTop, o.y - tagEdge - 33) : Math.min(H - 41, o.y + tagEdge + 4);
-      tag.style.transform = "translate(" + x.toFixed(2) + "px, " + y.toFixed(2) + "px)";
+    function startMove(o) {
+      if (hand.x === -1) { hand.x = W + 30; hand.y = H * 0.62; } // entra da destra
+      spot = aim = findSpot(o);
+      var dx = o.x + spot.x - hand.x, dy = o.y + spot.y - hand.y, d = Math.hypot(dx, dy) || 1;
+      var over = Math.min(14, d * rand(0.02, 0.07));
+      move = {
+        x: hand.x, y: hand.y, p: 0,
+        // più lontano e più piccolo è il bersaglio, più dura il gesto
+        time: 0.34 + 0.17 * Math.log(1 + 2 * d / Math.min(o.w, o.h)) / Math.LN2 + rand(0, 0.12),
+        bend: d * rand(0.07, 0.17) * (Math.random() < 0.5 ? -1 : 1),
+        nx: -dy / d, ny: dx / d,
+        ox: dx / d * over, oy: dy / d * over
+      };
     }
 
-    var tagTop = 0, tagEdge = 0;
     function runTag(dt) {
-      if (wide.matches || hot) {
-        if (tagged) hideTag(PAUSE);
-        return;
+      if (wide.matches) return;
+      hand.t += dt;
+      if (hot && tagged) hideTag(0.7); // un tocco vero ha la precedenza
+      if (!tagged) {
+        // la mano si ferma e aspetta
+        wait -= dt;
+        hand.vx *= Math.exp(-7 * dt);
+        hand.vy *= Math.exp(-7 * dt);
+        hand.x += hand.vx * dt;
+        hand.y += hand.vy * dt;
+        var next = wait <= 0 && !hot && pickTag();
+        if (next) {
+          tagged = next;
+          next.thing.turn = ++turn;
+          left = TAG;
+          startMove(next);
+        }
       }
-      tagTime += dt;
-      if (tagged && tagTime >= TAG) hideTag(PAUSE);
-      if (!tagged && tagTime >= 0) {
-        var o = pickTag();
-        if (!o) return;
-        tagged = o;
-        tagTime = 0;
-        o.thing.turn = ++turn;
-        tag.textContent = o.name;
-        tagW = tag.offsetWidth;
-        tagEdge = edge(o);
-        tagTop = nav.getBoundingClientRect().bottom + 10;
-        tag.classList.add("is-on");
+      if (tagged) {
+        var o = tagged;
+        if (still && move) move.p = 1;
+        if (move) {
+          move.p = Math.min(1, move.p + dt / move.time);
+          // curva di un gesto della mano: accelera in fretta, frena a lungo
+          var q = Math.pow(move.p, 0.86), e = q * q * q * (10 + q * (6 * q - 15));
+          var bow = Math.sin(Math.PI * e) * move.bend;
+          var x = lerp(move.x, o.x + spot.x + move.ox, e) + move.nx * bow;
+          var y = lerp(move.y, o.y + spot.y + move.oy, e) + move.ny * bow;
+          if (dt) { hand.vx = (x - hand.x) / dt; hand.vy = (y - hand.y) / dt; }
+          hand.x = x;
+          hand.y = y;
+          if (move.p === 1) { move = null; sway = 0; hop = rand(0.9, 1.7); }
+        } else {
+          hop -= dt;
+          if (hop <= 0) { aim = findSpot(o, aim); hop = rand(0.8, 2.1); }
+          var ease = 1 - Math.exp(-6 * dt);
+          spot = { x: lerp(spot.x, aim.x, ease), y: lerp(spot.y, aim.y, ease) };
+          // la mano non tiene un passo costante: resta indietro e recupera
+          sway = Math.min(1, sway + dt);
+          var side = Math.min(o.w, o.h) * sway;
+          var ax = o.x + spot.x + side * (0.07 * Math.sin(hand.t * 1.9) + 0.04 * Math.sin(hand.t * 4.3 + 1));
+          var ay = o.y + spot.y + side * (0.05 * Math.sin(hand.t * 1.4 + 2) + 0.03 * Math.sin(hand.t * 3.7));
+          // molla smorzata: raggiunge il punto senza scatti, un po' in ritardo
+          var f = 7.5, n = Math.max(1, Math.ceil(dt / 0.017));
+          for (var i = 0; i < n; i++) {
+            hand.vx += (f * f * (ax - hand.x) - 2 * f * hand.vx) * dt / n;
+            hand.vy += (f * f * (ay - hand.y) - 2 * f * hand.vy) * dt / n;
+            hand.x += hand.vx * dt / n;
+            hand.y += hand.vy * dt / n;
+          }
+        }
+        // la pill si accende quando il cursore tocca il prodotto
+        if (left === TAG && (!move || hits(o, hand.x, hand.y))) {
+          tagName.textContent = o.name;
+          tag.classList.add("is-on");
+          left -= 0.001;
+        } else if (left < TAG) left -= dt;
+        if (left <= 0) hideTag(rand(0.25, 0.7));
       }
-      if (tagged) placeTag();
+      // la mano non è mai del tutto ferma
+      var sx = Math.sin(hand.t * 1.3) * 1.1 + Math.sin(hand.t * 3.1 + 1) * 0.5;
+      var sy = Math.sin(hand.t * 1.7 + 2) * 1.1 + Math.sin(hand.t * 3.7) * 0.4;
+      if (hand.x !== -1) tag.style.transform = "translate(" + (hand.x + sx).toFixed(2) + "px, " + (hand.y + sy).toFixed(2) + "px)";
     }
 
-    // con le animazioni ridotte i prodotti sono fermi, ma i nomi si alternano
+    // con le animazioni ridotte niente cursore: prodotti fermi, nomi a turno
+    if (still) tag.classList.add("is-still");
     if (still) setInterval(function () { if (visible && !document.hidden) runTag(0.25); }, 250);
 
     function draw(o) {
@@ -690,7 +757,7 @@
     function swap(o) {
       if (o.thing) {
         if (hot === o) setHot(null);
-        if (tagged === o) hideTag(PAUSE);
+        if (tagged === o) hideTag(0.4);
         o.thing.el.style.transition = "none"; // è fuori dallo schermo
         o.thing.el.classList.remove("is-on");
         bench.push(o.thing);

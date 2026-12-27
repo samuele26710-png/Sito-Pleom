@@ -61,7 +61,7 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [x] Navbar nuova
 - [x] Processo: titoli nella linea sotto le card, al posto di "Fase 1-4" (desktop)
 - [x] Oggetti dell'hero più grandi, con un flusso costante sopra e sotto il titolo, senza doppioni e con entrata in dissolvenza
-- [x] Telefono: nell'hero i nomi dei prodotti compaiono da soli, uno alla volta per 5 secondi
+- [x] Telefono: nell'hero un cursore finto passa da un prodotto all'altro e ne mostra il nome per 5 secondi
 - [x] Nuova frase dell'hero: "Il tuo Brand come non l'hai mai toccato."
 - [x] Card dell'archivio che compaiono e svaniscono in dissolvenza ogni volta che entrano ed escono dallo schermo
 - [x] Sfumatura che nasconde i contenuti dietro e sopra la navbar (desktop e tablet)
