@@ -478,16 +478,8 @@
   text-align: center;
 }
 
-.step-front .step-name {
-  font-weight: 400;
-}
-
 .step-back {
   padding: 15px 14px;
-}
-
-.step-back .step-name {
-  padding-right: 22px;
 }
 
 .step-text {
@@ -1270,7 +1262,38 @@
     line-height: 1.25;
   }
 
+  /* icona e titolo insieme, al centro della card */
+  .step-front {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .step-front .step-icon,
+  .step-front .step-name {
+    position: static;
+    transform: none;
+  }
+
+  /* dietro il titolo resta solo per chi usa un lettore di schermo: il testo
+     parte sotto la freccia */
+  .step-back .step-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .step-back {
+    padding-top: 42px;
+  }
+
   .step-text {
+    margin-top: 0;
     line-height: 1.2;
     /* colonna stretta: "pretty" (style.css, tutti i paragrafi) qui lascia
        ancora una parola sola sull'ultima riga */
@@ -1299,11 +1322,10 @@
 
 @media (max-width: 760px) and (max-height: 630px) {
   .step-back {
-    padding: 9px 12px;
+    padding: 36px 12px 9px;
   }
 
   .step-back .step-text {
-    margin-top: 3px;
     line-height: 1.15;
   }
 }
@@ -1434,6 +1456,7 @@
     place-items: center;
     border-radius: 100px;
     background: var(--black);
+    font-weight: 600;
   }
 
   .phases.is-drawn span {
