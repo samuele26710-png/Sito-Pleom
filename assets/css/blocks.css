@@ -1129,7 +1129,7 @@
     justify-content: center;
     box-sizing: border-box;
     min-height: var(--need, 0);
-    padding: var(--gap) 18px calc(var(--gap) - var(--in));
+    padding: var(--gap) 11px calc(var(--gap) - var(--in));
   }
 
   .fold-text p:not(.fold-client) {
@@ -1139,6 +1139,11 @@
   /* alta come la riga del cliente nei progetti: le foto restano uguali */
   .scale {
     height: calc(1.25 * var(--text));
+  }
+
+  .scale svg {
+    width: 13px;
+    height: 13px;
   }
 
   .project-info {
@@ -1350,7 +1355,7 @@
   }
 
   .step-back {
-    padding: 42px 12px 12px 20px;
+    padding: 42px 12px 12px 17px;
   }
 
   .step-text {
@@ -1421,7 +1426,7 @@
 
 @media (max-width: 760px) and (max-height: 630px) {
   .step-back {
-    padding: 36px 8px 9px 16px;
+    padding: 36px 9px 9px 14px;
   }
 
   .step-back .step-text {
@@ -1719,11 +1724,10 @@
     margin-top: 0;
   }
 
-  /* in fondo alla card, con sotto lo stesso spazio che c'è sopra il titolo */
+  /* fra testo e cronometri lo stesso spazio che c'è fra titolo e testo,
+     contato dalle lettere */
   .fold-text .scale {
-    position: absolute;
-    left: 0;
-    top: calc(256 * var(--u));
+    margin-top: calc(29 * var(--u));
     gap: calc(8 * var(--u));
   }
 
