@@ -16,7 +16,7 @@
      caricate un passo prima e lo spazio per il testo più lungo. */
   var carousels = Array.prototype.map.call(document.querySelectorAll(".folds, .projects"), function (row) {
     var slides = Array.prototype.slice.call(row.children);
-    var dots = document.createElement("div"), now = -1, idle;
+    var dots = document.createElement("div"), now = -1, idle, fresh = true;
     dots.className = "dots";
     dots.style.setProperty("--n", slides.length);
     slides.forEach(function (slide, i) {
@@ -47,14 +47,26 @@
     }
     row.addEventListener("scroll", function () {
       sync();
-      // i pallini si vedono mentre si scorre e per altri 3 secondi
-      if (wide.matches) return;
+      // i pallini si vedono sempre fino al primo swipe, poi mentre si scorre
+      // e per altri 3 secondi
+      if (wide.matches || (fresh && row.scrollLeft < 1)) return;
+      fresh = false;
       dots.classList.remove("is-idle");
       clearTimeout(idle);
       idle = setTimeout(function () { dots.classList.add("is-idle"); }, 3000);
     }, { passive: true });
     sync();
-    return { row: row, texts: row.querySelectorAll(".fold-text, .project-info"), sync: sync };
+
+    // di nuovo come all'inizio: prima card e pallini visibili
+    function reset() {
+      if (wide.matches || fresh) return;
+      fresh = true;
+      clearTimeout(idle);
+      row.scrollTo({ left: 0, behavior: "instant" });
+      dots.classList.remove("is-idle");
+      sync();
+    }
+    return { row: row, texts: row.querySelectorAll(".fold-text, .project-info"), sync: sync, reset: reset };
   });
 
   function measureCards() {
@@ -230,7 +242,16 @@
       return b.el.offsetTop - (parseFloat(getComputedStyle(b.el).scrollMarginTop) || 0);
     }
 
+    // il carosello di un blocco riparte dalla prima card
+    function rewind(b) {
+      carousels.forEach(function (c) { if (b.el.contains(c.row)) c.reset(); });
+    }
+
     function show(i) {
+      if (i !== shown && blocks[shown]) {
+        // quando il blocco che si lascia è svanito del tutto
+        setTimeout(function (k) { if (shown !== k) rewind(blocks[k]); }, 450, shown);
+      }
       shown = i;
       blocks.forEach(function (b, k) { b.content.classList.toggle("is-active", k === i); });
       clearTimeout(heroTimer);
@@ -325,6 +346,16 @@
 
     // scorrimento nativo: ogni parte compare quando entra nello schermo
     if ("IntersectionObserver" in window) {
+      // pagina che scorre normalmente: riparte quando il blocco esce dallo schermo
+      if (blocks.length > 1) {
+        var gone = new IntersectionObserver(function (list) {
+          list.forEach(function (e) {
+            if (mode !== "flow" || e.isIntersecting) return;
+            blocks.forEach(function (b) { if (b.el === e.target) rewind(b); });
+          });
+        });
+        blocks.forEach(function (b) { gone.observe(b.el); });
+      }
       var parts = document.querySelectorAll(".block:not(.block--hero) .block-content > *");
       var seen = new IntersectionObserver(function (list) {
         list.forEach(function (e) {
