@@ -954,20 +954,6 @@
     --pad-x: 40px;
   }
 
-  .contact-form {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .contact-form textarea,
-  .contact-form .form-status {
-    grid-column: 1 / -1;
-  }
-
-  .contact-last {
-    grid-column: 1 / -1;
-    grid-template-columns: 2fr 1fr;
-  }
-
 }
 
 @media (min-width: 761px) and (max-width: 1000px) {
@@ -976,21 +962,11 @@
   }
 }
 
-/* telefoni stretti: la riga della privacy resta su una riga sola */
-@media (max-width: 385px) {
-  .contact-check {
-    padding: 0 20px;
-    gap: 8px;
-    white-space: nowrap;
-  }
-}
-
 @media (max-width: 345px) {
   .step-back {
     padding: 12px 11px;
   }
 
-  .contact-form .contact-check,
   .step-back .step-text {
     font-size: 0.82rem;
   }
@@ -1223,38 +1199,80 @@
     min-height: 0;
   }
 
-  /* quattro campi, il messaggio alto il doppio, privacy e invio */
+  /* form: un'unica card nera con dentro i campi; azienda e tipo di richiesta
+     stanno sulla stessa riga, il messaggio prende lo spazio che resta */
   .contact-form {
-    --form-gap: 7px;
-    /* un'unità: tolti i 6 spazi, il blocco si divide in 8 */
-    --unit: calc((var(--cards) - 6 * var(--form-gap)) / 8);
-    grid-template-rows: repeat(4, var(--unit)) calc(2 * var(--unit)) calc(2 * var(--unit) + var(--form-gap));
-    gap: var(--form-gap);
+    --field: min(0.125 * var(--cards), 60px);
+    box-sizing: border-box;
+    grid-template-columns: 12fr 13fr;
+    grid-template-rows: repeat(3, var(--field)) minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: var(--in);
+    border-radius: 34px;
+    background: var(--black);
   }
 
   .contact-form input:not([type="checkbox"]),
   .contact-form select,
-  .contact-form textarea,
-  .contact-form button,
-  .contact-form .contact-check {
+  .contact-form textarea {
     height: 100%;
     min-height: 0;
+    padding: 0 14px;
+    border-radius: 20px;
+    background-color: #2e2e2e;
   }
 
   .contact-form textarea {
-    padding: 10px 24px;
-    border-radius: 24px;
+    padding: 11px 14px;
+  }
+
+  .contact-form select {
+    padding-right: 26px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23fff' stroke-width='1.8'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 11px;
+    text-overflow: ellipsis;
+  }
+
+  .contact-form [name="nome"],
+  .contact-form [name="email"],
+  .contact-form textarea,
+  .contact-last {
+    grid-column: 1 / -1;
   }
 
   .contact-last {
-    grid-auto-rows: 1fr;
-    gap: var(--form-gap);
+    gap: 8px;
   }
 
+  .contact-check {
+    height: 28px;
+    padding: 0 6px;
+    background: none;
+    white-space: nowrap;
+  }
+
+  .contact-form button {
+    height: var(--field);
+    background: #ffffff;
+    color: var(--black);
+  }
+
+  .contact-form button:focus-visible {
+    outline-offset: 2px;
+  }
+
+  /* dopo l'invio l'esito prende il posto del testo sotto la card */
   .contact-form .form-status {
     position: absolute;
     left: 0;
-    top: calc(100% + 4px);
+    right: 0;
+    top: calc(100% + var(--space) - 0.3em);
+  }
+
+  .contact-form:has(.form-status:not(:empty)) + .block-text {
+    visibility: hidden;
   }
 
   .block h2,
@@ -1339,6 +1357,52 @@
   .hero-tag span {
     line-height: 29px;
   }
+
+  /* sotto i 16px Safari su iPhone ingrandisce la pagina quando si tocca un
+     campo */
+  .contact-form input:not([type="checkbox"]),
+  .contact-form select,
+  .contact-form textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 1000px) and (hover: hover) {
+  .contact-form input:not([type="checkbox"]):hover,
+  .contact-form select:hover,
+  .contact-form textarea:hover {
+    background-color: #3a3a3a;
+  }
+
+  .contact-form button:hover {
+    background: #dddddd;
+  }
+
+  .contact-check:hover {
+    background: none;
+  }
+}
+
+/* home in verticale: la parte centrale è un quadrato largo quanto la colonna e
+   lo spazio che avanza si divide in quattro parti uguali (--space). Dove il
+   quadrato intero lascerebbe meno di --least si stringe tutta la colonna, così
+   titolo, card e testo restano allineati */
+@media (max-width: 1000px) and (orientation: portrait) {
+  .home {
+    --edge: 20px;
+    --least: max(18px, 3 * var(--vh));
+    --wide: calc(100vw - 2 * var(--edge));
+    --room: calc(var(--free) + var(--bar, 0px));
+    --cards: max(min(var(--wide), 300px), min(var(--wide), var(--room) - 4 * var(--least)));
+    --space: max(14px, (var(--room) - var(--cards)) / 4);
+    --pad-x: calc((100vw - var(--cards)) / 2);
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1000px) and (orientation: portrait) {
+  .home {
+    --edge: 40px;
+  }
 }
 
 @media (min-width: 761px) and (max-width: 1000px) {
@@ -1356,6 +1420,11 @@
   .step-back .step-text {
     line-height: 1.15;
   }
+
+  /* card più piccola: "Tipo di richiesta" si legge comunque intero */
+  .contact-form {
+    grid-template-columns: 2fr 3fr;
+  }
 }
 
 /* telefono in orizzontale: foto a sinistra e testi a destra */
@@ -1369,12 +1438,6 @@
   .project-info {
     flex: 1 1 0;
     padding: 0 20px;
-  }
-}
-
-@media (min-width: 600px) and (max-width: 1000px) {
-  .contact-form {
-    grid-template-rows: 1fr 1fr 1.7fr 1fr;
   }
 }
 
