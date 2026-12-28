@@ -596,6 +596,28 @@
   opacity: 0.6;
 }
 
+/* tempi delle tecnologie, da 1 a 5 cronometri */
+.scale {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  /* il disegno del cronometro non arriva al bordo del suo riquadro */
+  margin-left: -1.5px;
+}
+
+.scale svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+}
+
+.scale .is-off {
+  opacity: 0.4;
+}
+
 /* ---------- 5. Contatti ---------- */
 
 .contact-form {
@@ -953,7 +975,7 @@
 /* ---------- Telefoni e tablet: testi e card ----------
    Le card con foto sono caroselli orizzontali: una alla volta, larga quanto la
    colonna, con la foto sopra e i testi sotto; lo scorrimento e lo scatto sono
-   del browser (scroll-snap), i pallini di blocks.js.
+   del browser (scroll-snap), la striscia sotto di blocks.js.
    Tutti i testi hanno lo stesso corpo (--text), tranne i titoli.
    Il blocco delle card è alto uguale in tutte le sezioni (--cards), con titoli
    di due righe e testi di quattro (.br-m): così comincia e finisce sempre
@@ -1107,11 +1129,16 @@
     justify-content: center;
     box-sizing: border-box;
     min-height: var(--need, 0);
-    padding: var(--gap) 4px calc(var(--gap) - var(--in));
+    padding: var(--gap) 18px calc(var(--gap) - var(--in));
   }
 
   .fold-text p:not(.fold-client) {
     margin-top: 4px;
+  }
+
+  /* alta come la riga del cliente nei progetti: le foto restano uguali */
+  .scale {
+    height: calc(1.25 * var(--text));
   }
 
   .project-info {
@@ -1124,22 +1151,49 @@
     grid-column: 1 / -1;
   }
 
-  /* tecnologie e progetti: solo nome e cliente, la descrizione c'è su desktop */
+  /* tecnologie e progetti: solo nome e tempi o cliente, la descrizione c'è su desktop */
   #tecnologie .fold-text p,
   #progetti .fold-text p:not(.fold-client),
   .project-card .project-text {
     display: none;
   }
 
-  /* pallini: a metà dello spazio sotto la card */
+  /* a che punto è il carosello: una pill che scorre su una striscia grigia, a
+     metà dello spazio sotto la card. --n card, --i quella mostrata (blocks.js).
+     I pulsanti, uno per card, sono trasparenti */
   .dots {
+    --strip: 144px;
+    --pill: 28px;
+    --thick: min(11px, 0.45 * var(--space));
+    position: relative;
     z-index: 1;
     grid-row: 2;
     grid-column: 1;
     align-self: end;
     justify-self: center;
     display: flex;
+    width: var(--strip);
     margin-bottom: calc(-12px - 0.5 * var(--space));
+  }
+
+  .dots::before,
+  .dots::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: calc(50% - var(--thick) / 2);
+    width: 100%;
+    height: var(--thick);
+    border-radius: 100px;
+    background: #ededed;
+    pointer-events: none;
+  }
+
+  .dots::after {
+    width: var(--pill);
+    background: var(--black);
+    transform: translateX(calc((var(--strip) - var(--pill)) * var(--i) / (var(--n) - 1)));
+    transition: transform 0.35s var(--ease);
   }
 
   .block-text {
@@ -1147,29 +1201,12 @@
   }
 
   .dots button {
-    width: 19px;
+    flex: 1;
     height: 24px;
     padding: 0;
     border: 0;
     background: none;
     cursor: pointer;
-  }
-
-  .dots button::before {
-    content: "";
-    display: block;
-    box-sizing: border-box;
-    width: 9px;
-    height: 9px;
-    margin: auto;
-    border: 2px solid #8c8c8c;
-    border-radius: 50%;
-    transition: background 0.25s ease, border-color 0.25s ease;
-  }
-
-  .dots .is-on::before {
-    border-color: var(--black);
-    background: var(--black);
   }
 
   .is-measuring .fold-text,
@@ -1225,7 +1262,7 @@
   }
 
   .contact-check {
-    height: 28px;
+    height: 38px;
     padding: 0 6px;
     background: none;
     white-space: nowrap;
@@ -1313,7 +1350,7 @@
   }
 
   .step-back {
-    padding-top: 42px;
+    padding: 42px 12px 12px 20px;
   }
 
   .step-text {
@@ -1384,7 +1421,7 @@
 
 @media (max-width: 760px) and (max-height: 630px) {
   .step-back {
-    padding: 36px 12px 9px;
+    padding: 36px 8px 9px 16px;
   }
 
   .step-back .step-text {
@@ -1567,7 +1604,7 @@
 
   /* il testo parte sotto la freccia */
   .step-back {
-    padding: calc(84 * var(--u)) calc(36 * var(--u)) calc(30 * var(--u));
+    padding: calc(84 * var(--u)) calc(30 * var(--u)) calc(30 * var(--u)) calc(46 * var(--u));
   }
 
   .step-text {
@@ -1661,7 +1698,7 @@
 
   .fold-text {
     position: absolute;
-    left: calc(401 * var(--u));
+    left: calc(415 * var(--u));
     /* 30u fra il "−" e il titolo, come fra la foto e il testo */
     top: calc(65.5 * var(--u));
     /* fissa, così il testo non va a capo mentre la card si allarga */
@@ -1680,6 +1717,19 @@
 
   .fold-text h3 + .fold-client {
     margin-top: 0;
+  }
+
+  /* in fondo alla card, con sotto lo stesso spazio che c'è sopra il titolo */
+  .fold-text .scale {
+    position: absolute;
+    left: 0;
+    top: calc(256 * var(--u));
+    gap: calc(8 * var(--u));
+  }
+
+  .scale svg {
+    width: calc(20 * var(--u));
+    height: calc(20 * var(--u));
   }
 
   /* stesse altezze dei blocchi della home: titolo 48u, card 407u, testo 72u,
@@ -1718,7 +1768,7 @@
   .archive--works .project-card {
     position: relative;
     grid-template: auto auto 1fr / auto 1fr;
-    column-gap: calc(27 * var(--u));
+    column-gap: calc(41 * var(--u));
     padding: calc(27 * var(--u));
   }
 

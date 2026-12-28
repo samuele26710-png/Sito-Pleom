@@ -12,12 +12,13 @@
   var wide = window.matchMedia("(min-width: 1001px)");
 
   /* ---------- Telefono e tablet: caroselli ----------
-     Scorrono da soli (scroll-snap, vedi blocks.css). Qui: i pallini, le foto
+     Scorrono da soli (scroll-snap, vedi blocks.css). Qui: la striscia sotto, le foto
      caricate un passo prima e lo spazio per il testo più lungo. */
   var carousels = Array.prototype.map.call(document.querySelectorAll(".folds, .projects"), function (row) {
     var slides = Array.prototype.slice.call(row.children);
     var dots = document.createElement("div"), now = -1;
     dots.className = "dots";
+    dots.style.setProperty("--n", slides.length);
     slides.forEach(function (slide, i) {
       var dot = document.createElement("button");
       dot.type = "button";
@@ -34,8 +35,8 @@
       var i = Math.max(0, Math.min(slides.length - 1, Math.round(row.scrollLeft / (row.clientWidth || 1))));
       if (i === now) return;
       now = i;
+      dots.style.setProperty("--i", i);
       Array.prototype.forEach.call(dots.children, function (d, k) {
-        d.classList.toggle("is-on", k === i);
         if (k === i) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current");
       });
       slides.slice(i, i + 2).forEach(function (slide) {
@@ -826,9 +827,9 @@
       var dt = Math.min(0.05, (t - (last || t)) / 1000);
       last = t;
       items.forEach(function (o) {
-        // sotto il cursore rallenta, così si riesce a cliccarlo; poi recupera
+        // sotto il cursore rallenta un po', così si legge il nome; poi recupera
         // il ritardo, per tornare alla giusta distanza dagli altri
-        var pace = o === hot ? 0.15 : 1 + Math.min(0.6, o.late / base);
+        var pace = o === hot ? 0.6 : 1 + Math.min(0.6, o.late / base);
         o.pace += (pace - o.pace) * Math.min(1, dt * 6);
         o.late = Math.max(0, o.late + speed * o.k * (1 - o.pace) * dt);
         o.at += speed * o.k * o.pace * dt / o.lap;
