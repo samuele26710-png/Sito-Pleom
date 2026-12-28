@@ -453,8 +453,8 @@
 
 .step-turn {
   position: absolute;
-  top: 22px;
-  right: 22px;
+  top: 18px;
+  right: 18px;
   width: 15px;
   height: 15px;
   overflow: visible;
@@ -1355,7 +1355,7 @@
   }
 
   .step-back {
-    padding: 47px 12px 12px 17px;
+    padding: 44px 12px 12px 17px;
   }
 
   .step-text {
@@ -1427,12 +1427,6 @@
 @media (max-width: 760px) and (max-height: 630px) {
   .step-back {
     padding: 37px 9px 8px 14px;
-  }
-
-  /* card più piccole: la freccia resta sopra il testo */
-  .step-turn {
-    top: 19px;
-    right: 20px;
   }
 
   .step-back .step-text {
