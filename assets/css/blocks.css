@@ -1794,14 +1794,10 @@
     margin-top: calc(23 * var(--u));
   }
 
-  .archive--works .project-client {
-    margin-top: calc(6 * var(--u));
-  }
-
   .archive--works .project-text {
     display: block;
     align-self: start;
-    margin-top: calc(60 * var(--u));
+    margin-top: calc(66 * var(--u));
     line-height: 1.25;
   }
 
