@@ -12,16 +12,17 @@
   var wide = window.matchMedia("(min-width: 1001px)");
 
   /* ---------- Telefono e tablet: caroselli ----------
-     Scorrono da soli (scroll-snap, vedi blocks.css). Qui: la striscia sotto, le foto
+     Scorrono da soli (scroll-snap, vedi blocks.css). Qui: i pallini sotto, le foto
      caricate un passo prima e lo spazio per il testo più lungo. */
   var carousels = Array.prototype.map.call(document.querySelectorAll(".folds, .projects"), function (row) {
     var slides = Array.prototype.slice.call(row.children);
-    var dots = document.createElement("div"), now = -1;
+    var dots = document.createElement("div"), now = -1, idle;
     dots.className = "dots";
     dots.style.setProperty("--n", slides.length);
     slides.forEach(function (slide, i) {
       var dot = document.createElement("button");
       dot.type = "button";
+      dot.style.setProperty("--k", i);
       dot.setAttribute("aria-label", "Mostra " + slide.querySelector("h3, h2").textContent);
       dot.addEventListener("click", function () {
         row.scrollTo({ left: i * row.clientWidth, behavior: still ? "instant" : "smooth" });
@@ -44,7 +45,14 @@
         if (img) img.loading = "eager";
       });
     }
-    row.addEventListener("scroll", sync, { passive: true });
+    row.addEventListener("scroll", function () {
+      sync();
+      // i pallini si vedono mentre si scorre e per altri 3 secondi
+      if (wide.matches) return;
+      dots.classList.remove("is-idle");
+      clearTimeout(idle);
+      idle = setTimeout(function () { dots.classList.add("is-idle"); }, 3000);
+    }, { passive: true });
     sync();
     return { row: row, texts: row.querySelectorAll(".fold-text, .project-info"), sync: sync };
   });

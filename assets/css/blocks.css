@@ -975,7 +975,7 @@
 /* ---------- Telefoni e tablet: testi e card ----------
    Le card con foto sono caroselli orizzontali: una alla volta, larga quanto la
    colonna, con la foto sopra e i testi sotto; lo scorrimento e lo scatto sono
-   del browser (scroll-snap), la striscia sotto di blocks.js.
+   del browser (scroll-snap), i pallini di blocks.js.
    Tutti i testi hanno lo stesso corpo (--text), tranne i titoli.
    Il blocco delle card è alto uguale in tutte le sezioni (--cards), con titoli
    di due righe e testi di quattro (.br-m): così comincia e finisce sempre
@@ -1163,13 +1163,15 @@
     display: none;
   }
 
-  /* a che punto è il carosello: una pill che scorre su una striscia grigia, a
-     metà dello spazio sotto la card. --n card, --i quella mostrata (blocks.js).
-     I pulsanti, uno per card, sono trasparenti */
+  /* a che punto è il carosello: un pallino grigio per card e, sopra quello
+     della card mostrata, una pill nera; a metà dello spazio sotto la card.
+     --n card, --i quella mostrata, --k il numero del pallino (blocks.js).
+     Mentre la pill avanza di un passo i pallini che supera le fanno posto.
+     Tre secondi dopo l'ultimo swipe svanisce, al prossimo ricompare */
   .dots {
-    --strip: 144px;
-    --pill: 28px;
-    --thick: 6px;
+    --dot: 8px;
+    --step: 15px;
+    --pill: calc(var(--dot) + var(--step));
     position: relative;
     z-index: 1;
     grid-row: 2;
@@ -1177,28 +1179,42 @@
     align-self: end;
     justify-self: center;
     display: flex;
-    width: var(--strip);
+    width: calc(var(--n) * var(--step) + var(--dot));
     margin-bottom: calc(-12px - 0.5 * var(--space));
   }
 
-  .dots::before,
-  .dots::after {
+  .dots::after,
+  .dots button::before {
     content: "";
     position: absolute;
     left: 0;
-    top: calc(50% - var(--thick) / 2);
-    width: 100%;
-    height: var(--thick);
+    top: calc(50% - var(--dot) / 2);
+    width: var(--dot);
+    height: var(--dot);
     border-radius: 100px;
-    background: #ededed;
+    background: #d9d9d9;
+    transform: translateX(calc(var(--k) * var(--step)));
+    transition: transform 0.35s var(--ease), opacity 0.4s ease;
     pointer-events: none;
   }
 
+  .dots [aria-current] ~ button::before {
+    transform: translateX(calc((var(--k) + 1) * var(--step)));
+  }
+
   .dots::after {
+    --k: var(--i);
     width: var(--pill);
     background: var(--black);
-    transform: translateX(calc((var(--strip) - var(--pill)) * var(--i) / (var(--n) - 1)));
-    transition: transform 0.35s var(--ease);
+  }
+
+  .dots.is-idle:not(:has(:focus-visible))::after,
+  .dots.is-idle:not(:has(:focus-visible)) button::before {
+    opacity: 0;
+  }
+
+  .dots.is-idle button {
+    pointer-events: none;
   }
 
   .block-text {
