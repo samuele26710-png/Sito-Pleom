@@ -62,6 +62,8 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [x] Home, telefono: form in un'unica card nera
 - [x] Telefono: la dissolvenza non si interrompe più a metà strisciata
 - [x] Telefono, hero: il cursore va su un prodotto solo quando il nome si legge
+- [x] Telefono: la strisciata cambia sezione senza far scorrere la pagina (su iPhone la dissolvenza si perdeva)
+- [x] Telefono, hero: la freccia non resta più ferma in attesa
 - [ ] Home: testi definitivi
 - [x] Processo: titoli nella linea sotto le card, al posto di "Fase 1-4" (desktop)
 - [x] Oggetti dell'hero più grandi, con un flusso costante sopra e sotto il titolo, senza doppioni e con entrata in dissolvenza

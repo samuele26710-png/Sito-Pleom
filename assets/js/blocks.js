@@ -172,10 +172,12 @@
     // Tre modi, uno alla volta, come classe del body:
     // "stage" (desktop): blocchi fermi, la dissolvenza segue lo scroll;
     // "snap" (telefono e tablet): blocchi fermi, ma niente insegue il dito.
-    //   È il browser a fermare lo scroll su un blocco per volta (scroll-snap)
-    //   e a eseguire le dissolvenze (transizioni CSS): qui si cambia solo il
-    //   blocco attivo. Su iPhone la posizione dello scroll arriva allo script
-    //   in ritardo: ciò che la insegue va a scatti;
+    //   Una strisciata è solo un comando, "blocco dopo" o "blocco prima", e la
+    //   pagina non scorre: su iPhone ciò che cambia durante lo scorrimento non
+    //   si vede, e la dissolvenza andava persa. La posizione della pagina si
+    //   allinea dopo, a dissolvenza finita. Rotella, tastiera e VoiceOver
+    //   scorrono davvero, un blocco per volta (scroll-snap). Le dissolvenze
+    //   sono transizioni CSS: qui si cambia solo il blocco attivo;
     // "flow": un blocco sotto l'altro, se a schermo intero non ci stanno.
     var mode = null, shown = 0, heroTimer = 0;
     // processo su desktop: q è la fase raggiunta, da 0 a 4
@@ -235,6 +237,7 @@
     // verso cambia solo se si torna indietro di almeno un decimo.
     var way = 0, tip = 0;
     function pick() {
+      if (settling) return;
       var p = Math.max(0, Math.min(blocks.length - 1, window.scrollY / step));
       if ((p - tip) * way > 0) tip = p;
       else if (Math.abs(p - tip) > 0.1) { way = p > tip ? 1 : -1; tip = p; }
@@ -243,19 +246,69 @@
 
     function goTo(b) { window.scrollTo({ top: mode === "stage" ? b.top : stop(b), behavior: "instant" }); }
 
+    // Mostra un blocco senza scorrere la pagina, che si allinea quando la
+    // dissolvenza è finita (settle)
+    var settling = 0;
+    function turnTo(i) {
+      clearTimeout(settling);
+      settling = setTimeout(settle, 1400);
+      // l'ultimo è al suo posto solo da quando comincia il penultimo
+      if (i === blocks.length - 1 && window.scrollY < stop(blocks[i - 1]) - 1) goTo(blocks[i]);
+      if (i !== shown) show(i);
+    }
+
+    function settle() {
+      if (!settling) return;
+      clearTimeout(settling);
+      settling = way = 0;
+      tip = shown;
+      if (mode === "snap") goTo(blocks[shown]);
+    }
+
+    // una strisciata, breve o lunga, cambia un blocco solo; dopo l'ultimo c'è
+    // il footer, che scorre davvero
+    function turn(dir) {
+      var end = blocks.length - 1;
+      var under = !settling && window.scrollY > stop(blocks[end]) + 2;
+      if (under || (dir > 0 && shown === end)) {
+        settle();
+        window.scrollTo({ top: dir > 0 ? root.scrollHeight : stop(blocks[end]), behavior: "smooth" });
+      } else if (blocks[shown + dir]) turnTo(shown + dir);
+    }
+
+    var finger = null;
+    document.addEventListener("touchstart", function (e) {
+      var t = e.touches[0];
+      finger = mode === "snap" && e.touches.length === 1 && !root.classList.contains("is-typing") &&
+        !e.target.closest(".mobile-menu, .cookie-banner")
+        ? { x: t.clientX, y: t.clientY, on: false, done: document.body.classList.contains("menu-open") } : null;
+    }, { passive: true });
+    document.addEventListener("touchmove", function (e) {
+      if (!finger) return;
+      var dx = e.touches[0].clientX - finger.x, dy = e.touches[0].clientY - finger.y;
+      if (!finger.on) {
+        // di lato scorrono i caroselli; in giù dal primo blocco si ricarica la pagina
+        if (Math.abs(dx) > Math.abs(dy) || (dy > 0 && !shown && !settling)) { finger = null; return; }
+        finger.on = true;
+      }
+      if (e.cancelable) e.preventDefault();
+      if (finger.done || Math.abs(dy) < 24) return;
+      finger.done = true;
+      turn(dy < 0 ? 1 : -1);
+    }, { passive: false });
+
     // i link a un blocco ci arrivano subito, senza sfogliare gli altri
     document.addEventListener("click", function (e) {
       var a = mode === "snap" && e.target.closest && e.target.closest('a[href^="#"]');
       var b = a && blocks.filter(function (x) { return "#" + x.el.id === a.getAttribute("href"); })[0];
       if (!b) return;
       e.preventDefault();
-      goTo(b);
-      pick();
+      turnTo(blocks.indexOf(b));
     });
 
     // con la tastiera aperta lo scroll torna libero
     document.addEventListener("focusin", function (e) {
-      if (e.target.matches("input:not([type=checkbox]), textarea, select")) root.classList.add("is-typing");
+      if (e.target.matches("input:not([type=checkbox]), textarea, select")) { settle(); root.classList.add("is-typing"); }
     });
     document.addEventListener("focusout", function () { root.classList.remove("is-typing"); });
 
@@ -582,9 +635,10 @@
     var spot = null;    // punto del prodotto su cui sta, dal suo centro
     var aim = null;     // dove si sta spostando: spot ci arriva con calma
     var wait = 1, left = 0, hop = 0, sway = 0, turn = 0;
+    var stroll = null;  // passeggiata verso il prossimo prodotto leggibile
 
     function hideTag(pause) {
-      tagged = move = null;
+      tagged = move = stroll = null;
       wait = pause;
       tag.classList.remove("is-on");
     }
@@ -621,6 +675,26 @@
         if (!best || (o.thing.turn || 0) < (best.thing.turn || 0)) best = o;
       });
       return best;
+    }
+
+    // Nessun nome leggibile: la mano non resta ferma, si avvia con calma verso
+    // il punto in cui lo sarà il prossimo prodotto che entra
+    function startStroll() {
+      var best = null, soon = Infinity;
+      items.forEach(function (o) {
+        if (turn && o.thing.turn === turn) return;
+        var at = W - 11 - pillOf(o) * 0.9 + speed * o.k * REACH; // leggibile da qui in poi
+        var time = (o.x - at) / (speed * o.k);
+        if (time > 0 && time < soon) { soon = time; best = { x: at, y: o.y }; }
+      });
+      var x = best ? best.x + rand(-30, 20) : W * rand(0.35, 0.65);
+      var y = best ? best.y + rand(-25, 25) : hand.y + rand(-60, 60);
+      // già lì vicino: un giro largo, altrimenti sembrerebbe ferma
+      if (Math.hypot(x - hand.x, y - hand.y) < 60) x = hand.x > W / 2 ? hand.x - rand(60, 110) : hand.x + rand(60, 110);
+      var dx = x - hand.x, dy = y - hand.y, d = Math.hypot(dx, dy) || 1;
+      var bow = d * rand(0.1, 0.2) * (Math.random() < 0.5 ? -1 : 1);
+      // non più veloce di una mano tranquilla; dopo ne parte un'altra
+      stroll = { x: hand.x, y: hand.y, dx: dx, dy: dy, nx: -dy / d * bow, ny: dx / d * bow, p: 0, time: Math.max(1.1, Math.min(2.6, d / 110)) };
     }
 
     // un punto pieno del PNG, verso destra così la pill copre poco il prodotto,
@@ -665,13 +739,25 @@
       if (!tagged) {
         // la mano si ferma e aspetta
         wait -= dt;
-        hand.vx *= Math.exp(-7 * dt);
-        hand.vy *= Math.exp(-7 * dt);
-        hand.x += hand.vx * dt;
-        hand.y += hand.vy * dt;
         var next = wait <= 0 && !hot && pickTag();
+        if (!next && wait <= 0 && !hot && hand.x !== -1 && !still && !stroll) startStroll();
+        if (stroll) {
+          stroll.p = Math.min(1, stroll.p + dt / stroll.time);
+          var g = stroll.p * stroll.p * (3 - 2 * stroll.p), arc = Math.sin(Math.PI * g);
+          var wx = stroll.x + stroll.dx * g + stroll.nx * arc, wy = stroll.y + stroll.dy * g + stroll.ny * arc;
+          if (dt) { hand.vx = (wx - hand.x) / dt; hand.vy = (wy - hand.y) / dt; }
+          hand.x = wx;
+          hand.y = wy;
+          if (stroll.p === 1) stroll = null;
+        } else {
+          hand.vx *= Math.exp(-7 * dt);
+          hand.vy *= Math.exp(-7 * dt);
+          hand.x += hand.vx * dt;
+          hand.y += hand.vy * dt;
+        }
         if (next) {
           tagged = next;
+          stroll = null;
           next.thing.turn = ++turn;
           left = TAG;
           startMove(next);
@@ -716,8 +802,9 @@
           tag.classList.add("is-on");
           left -= 0.001;
         } else if (left < TAG) left -= dt;
-        // finito il tempo, o la pill sta uscendo a sinistra con il prodotto
-        if (left <= 0 || (left < TAG && !move && hand.x < W / 2 && cut(o, hand.x) > 0)) hideTag(rand(0.25, 0.7));
+        // finito il tempo (se c'è già un altro nome leggibile, altrimenti resta
+        // qui), o la pill sta uscendo a sinistra con il prodotto
+        if ((left <= 0 && (still || pickTag())) || (left < TAG && !move && hand.x < W / 2 && cut(o, hand.x) > 0)) hideTag(rand(0.25, 0.7));
       }
       // la mano non è mai del tutto ferma
       var sx = Math.sin(hand.t * 1.3) * 1.1 + Math.sin(hand.t * 3.1 + 1) * 0.5;
