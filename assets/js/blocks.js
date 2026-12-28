@@ -552,6 +552,125 @@
     var items = [], bench = [], pointer = null, hot = null;
     var visible = true, raf = 0, last = 0, touchTimer = 0, entered = false;
 
+    /* Il titolo si lascia toccare: ogni lettera è appesa a una molla. Il
+       prodotto che le arriva addosso la sposta di lato, il cursore (vero,
+       finto o il dito) la scansa; quando non la tocca più niente torna al
+       suo posto con un piccolo rimbalzo. */
+    var letters = [], em = 0, finger = null;
+
+    function splitTitle() {
+      title.setAttribute("aria-label", title.textContent);
+      Array.prototype.slice.call(title.childNodes).forEach(function (node) {
+        if (node.nodeType !== 3) return;
+        var part = document.createDocumentFragment();
+        node.textContent.split(/(\s+)/).forEach(function (text) {
+          if (!text.trim()) { if (text) part.appendChild(document.createTextNode(" ")); return; }
+          var word = document.createElement("span");
+          word.className = "hero-word";
+          word.setAttribute("aria-hidden", "true");
+          Array.prototype.forEach.call(text, function (c) {
+            var el = document.createElement("span");
+            el.textContent = c;
+            word.appendChild(el);
+            letters.push({ el: el, x: 0, y: 0, dx: 0, dy: 0, vx: 0, vy: 0, s: 1, vs: 0, rest: true });
+          });
+          part.appendChild(word);
+        });
+        title.replaceChild(part, node);
+      });
+    }
+
+    // staccate, le lettere perdono la crenatura del font: si misura la parola
+    // intera e si rimette ognuna dov'era
+    function kern() {
+      var size = parseFloat(getComputedStyle(title).fontSize), range = document.createRange();
+      title.querySelectorAll(".hero-word").forEach(function (word) {
+        var whole = document.createElement("span"), at = [];
+        whole.className = "hero-word";
+        whole.style.cssText = "position:absolute;visibility:hidden";
+        whole.textContent = word.textContent;
+        title.appendChild(whole);
+        for (var i = 0; i < word.children.length; i++) {
+          range.setStart(whole.firstChild, i);
+          range.setEnd(whole.firstChild, i + 1);
+          at.push(range.getBoundingClientRect().width);
+        }
+        title.removeChild(whole);
+        Array.prototype.forEach.call(word.children, function (el, i) {
+          el.style.transform = "";
+          el.style.marginRight = "0";
+          range.selectNodeContents(el);
+          var gap = (at[i] - range.getBoundingClientRect().width) / size;
+          el.style.marginRight = gap.toFixed(4) + "em";
+        });
+      });
+    }
+
+    function placeLetters() {
+      em = parseFloat(getComputedStyle(title).fontSize);
+      letters.forEach(function (l) {
+        l.x = title.offsetLeft + l.el.offsetLeft + l.el.offsetWidth / 2;
+        // il centro delle minuscole, un po' sotto quello della riga
+        l.y = title.offsetTop + l.el.offsetTop + l.el.offsetHeight * 0.55;
+      });
+    }
+
+    // spinta di un cursore: più forte vicino, nulla a distanza far
+    function poke(l, p, far, much) {
+      if (!p) return;
+      var dx = l.x - p.x, dy = l.y - p.y, d = Math.hypot(dx, dy) || 1;
+      if (d >= far) return;
+      var push = much * (1 - d / far) * (2 - d / far);
+      l.tx += dx / d * push;
+      l.ty += dy / d * push;
+    }
+
+    function touchTitle(dt) {
+      var r = pointer || finger ? hero.getBoundingClientRect() : null;
+      var mouse = pointer && { x: pointer.x - r.left, y: pointer.y - r.top };
+      var tip = finger && { x: finger.x - r.left, y: finger.y - r.top };
+      var fake = !wide.matches && hand.x !== -1 ? hand : null;
+      letters.forEach(function (l) {
+        l.tx = l.ty = 0;
+        var ts = 1;
+        items.forEach(function (o) {
+          if (!o.el.classList.contains("is-on")) return;
+          var dx = l.x - o.x, dy = l.y - o.y, d = Math.hypot(dx, dy) || 1;
+          if (d > Math.max(o.w, o.h) * 0.75 + em) return;
+          // la sagoma tocca la lettera, o le è vicina?
+          var near = Math.min(d, em * 0.3), far = Math.min(d, em * 0.62);
+          var hit = hits(o, l.x - dx / d * near, l.y - dy / d * near) ? 1
+            : hits(o, l.x - dx / d * far, l.y - dy / d * far) ? 0.5 : 0;
+          if (!hit) return;
+          var front = o.k > TITLE;
+          l.tx += dx / d * hit * em * (front ? 0.17 : 0.11);
+          l.ty += dy / d * hit * em * (front ? 0.17 : 0.11);
+          // chi passa davanti la schiaccia, chi passa dietro la solleva
+          ts += hit * (front ? -0.1 : 0.08);
+        });
+        poke(l, mouse, em * 1.3, em * 0.2);
+        poke(l, tip, em * 1.8, em * 0.17);
+        poke(l, fake, em * 1.4, em * 0.13);
+        // molla smorzata poco: arriva, supera di poco e si assesta
+        var n = Math.max(1, Math.ceil(dt / 0.017)), h = dt / n;
+        for (var i = 0; i < n; i++) {
+          l.vx += (190 * (l.tx - l.dx) - 11 * l.vx) * h;
+          l.vy += (190 * (l.ty - l.dy) - 11 * l.vy) * h;
+          l.vs += (190 * (ts - l.s) - 11 * l.vs) * h;
+          l.dx += l.vx * h;
+          l.dy += l.vy * h;
+          l.s += l.vs * h;
+        }
+        var calm = !l.tx && !l.ty && ts === 1 && Math.abs(l.dx) + Math.abs(l.dy) < 0.05 && Math.abs(l.vx) + Math.abs(l.vy) < 0.5 && Math.abs(l.s - 1) < 0.001;
+        if (calm) {
+          if (!l.rest) { l.el.style.transform = ""; l.dx = l.dy = l.vx = l.vy = l.vs = 0; l.s = 1; l.rest = true; }
+          return;
+        }
+        l.rest = false;
+        l.el.style.transform = "translate(" + l.dx.toFixed(2) + "px, " + l.dy.toFixed(2) + "px) rotate(" + (l.dx / em * 45).toFixed(2) + "deg) scale(" + l.s.toFixed(3) + ")";
+      });
+    }
+
     function lerp(a, b, t) { return a + (b - a) * t; }
     function rand(a, b) { return lerp(a, b, Math.random()); }
 
@@ -563,6 +682,7 @@
       // nel design 1480 x 925 un oggetto a k = 1 ha lato medio 340px
       base = W > 1000 ? 340 * Math.max(0.62, Math.min(W / 1480, H / 925)) : Math.min(220, 66 + W * 0.187);
       speed = base * (W > 1000 ? 0.19 : 0.25);
+      placeLetters();
       items.forEach(size);
     }
 
@@ -582,20 +702,24 @@
 
     // altezza: dentro la propria fascia, fra navbar e titolo o fra titolo e
     // fondo. o.f (0-1) dice dove; se l'oggetto è più alto della fascia, sopra
-    // si infila un po' dietro la navbar e sotto esce dal bordo
+    // si infila un po' dietro la navbar e sotto esce dal bordo. Entra anche un
+    // po' nel titolo, così lo tocca: chi passa dietro di più, chi passa
+    // davanti poco, per non coprire la scritta
     function placeY(o) {
       var a = o.rot * Math.PI / 180;
       var half = Math.sqrt(Math.pow(o.h * Math.cos(a), 2) + Math.pow(o.w * Math.sin(a), 2)) / 2;
-      var gap = title.offsetHeight / 2;
+      var gap = title.offsetHeight / 2 - em * (o.k > TITLE ? 0.35 : 0.8);
       var bar = nav.getBoundingClientRect().bottom;
       var lo, hi;
       if (o.above) {
         hi = C - gap - half;
-        lo = Math.max(bar + half - 60, Math.min(bar + half + 12, hi));
+        lo = Math.max(bar + half - 60, Math.min(bar + half + 12, hi), hi - em * 1.6);
+        // davanti alla scritta non scende oltre: piuttosto sta più dietro la navbar
+        if (o.k > TITLE) lo = Math.min(lo, hi);
         hi = Math.max(lo, hi);
       } else {
         lo = C + gap + half;
-        hi = Math.max(lo, H - half - 12);
+        hi = Math.max(lo, Math.min(H - half - 12, lo + em * 1.6));
       }
       o.y = lerp(lo, hi, o.f);
     }
@@ -882,6 +1006,7 @@
       });
       updateHot();
       runTag(dt);
+      touchTitle(dt);
       play();
     }
 
@@ -968,9 +1093,12 @@
       }
     }
 
+    splitTitle();
     measure();
     build();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
+      kern();
+      measure();
       items.concat(bench).forEach(function (o) { (o.thing || o).pill = 0; });
     });
     enter();
@@ -984,6 +1112,15 @@
       if (still) updateHot();
     });
     hero.addEventListener("pointerleave", function () { pointer = null; updateHot(); });
+    // il dito sposta le lettere come il mouse
+    ["pointerdown", "pointermove"].forEach(function (type) {
+      hero.addEventListener(type, function (e) {
+        if (e.pointerType !== "mouse") finger = { x: e.clientX, y: e.clientY };
+      });
+    });
+    ["pointerup", "pointercancel"].forEach(function (type) {
+      window.addEventListener(type, function () { finger = null; });
+    });
     // touch: un tocco sull'oggetto mostra il nome per un attimo
     hero.addEventListener("click", function (e) {
       if (e.pointerType === "mouse") return;
