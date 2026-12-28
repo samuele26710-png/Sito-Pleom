@@ -1164,7 +1164,7 @@
   }
 
   /* a che punto è il carosello: un pallino grigio per card e, sopra quello
-     della card mostrata, una pill nera; a metà dello spazio sotto la card.
+     della card mostrata, una pill nera; poco sotto la card.
      --n card, --i quella mostrata, --k il numero del pallino (blocks.js).
      Mentre la pill avanza di un passo i pallini che supera le fanno posto.
      Tre secondi dopo l'ultimo swipe svanisce, al prossimo ricompare */
@@ -1180,7 +1180,9 @@
     justify-self: center;
     display: flex;
     width: calc(var(--n) * var(--step) + var(--dot));
-    margin-bottom: calc(-12px - 0.5 * var(--space));
+    /* il centro dei pallini, sotto il bordo della card */
+    --drop: max(0.32 * var(--space), min(10px, 0.5 * var(--space)));
+    margin-bottom: calc(-12px - var(--drop));
   }
 
   .dots::after,
