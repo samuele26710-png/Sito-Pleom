@@ -807,11 +807,14 @@
       tag.classList.remove("is-on");
     }
 
-    // quanto è larga la pill di un prodotto. Si misura mentre è spenta
+    // quanto è larga la pill di un prodotto. Il nome che si sta leggendo torna
+    // subito al suo posto
     function pillOf(o) {
       if (!o.thing.pill) {
+        var shown = tagName.textContent;
         tagName.textContent = o.name;
         o.thing.pill = tagName.offsetWidth;
+        tagName.textContent = shown;
       }
       return o.thing.pill;
     }

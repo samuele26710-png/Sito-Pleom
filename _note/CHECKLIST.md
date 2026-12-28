@@ -65,7 +65,7 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [x] Telefono: la strisciata cambia sezione senza far scorrere la pagina (su iPhone la dissolvenza si perdeva)
 - [x] Telefono, hero: la freccia non resta più ferma in attesa
 - [x] Tecnologie: cronometri dei tempi; telefono: pallini con pill che svaniscono 3 s dopo lo swipe, il carosello riparte da capo quando si cambia sezione, form con più aria
-- [x] Hero: scritta grande con le lettere che reagiscono (in prova: la versione di prima è il commit 69f656f)
+- [x] Hero: scritta media (82 px da pc) con le lettere che reagiscono (in prova: la versione di prima è il commit 69f656f)
 - [ ] Home: testi definitivi
 - [x] Processo: titoli nella linea sotto le card, al posto di "Fase 1-4" (desktop)
 - [x] Oggetti dell'hero più grandi, con un flusso costante sopra e sotto il titolo, senza doppioni e con entrata in dissolvenza

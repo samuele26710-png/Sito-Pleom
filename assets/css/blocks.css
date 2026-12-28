@@ -1338,8 +1338,8 @@
 
   .block--hero h1 {
     max-width: none;
-    /* larga quasi quanto lo schermo, ma mai più di metà dell'altezza */
-    font-size: min(13vw, 6.4rem, 15 * var(--sh) / 100);
+    /* legata alla larghezza, ma mai più di metà dell'altezza */
+    font-size: min(10.8vw, 4.9rem, 14.4 * var(--sh) / 100);
     line-height: 1.02;
     white-space: nowrap;
   }
@@ -1530,7 +1530,7 @@
 
   .block--hero h1 {
     max-width: none;
-    font-size: calc(116 * var(--u));
+    font-size: calc(82 * var(--u));
     line-height: 1.02;
   }
 
