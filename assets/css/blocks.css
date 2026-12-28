@@ -1326,7 +1326,11 @@
   }
 
   .block--hero h1 {
-    font-size: clamp(1.9rem, 8.6vw, 3.4rem);
+    max-width: none;
+    /* legata alla larghezza, ma mai più di metà dell'altezza */
+    font-size: min(10.8vw, 4.9rem, 14.4 * var(--sh) / 100);
+    line-height: 1.02;
+    white-space: nowrap;
   }
 
   .block-text,
@@ -1515,6 +1519,8 @@
 
   .block--hero h1 {
     max-width: none;
+    font-size: calc(82 * var(--u));
+    line-height: 1.02;
   }
 
   .block-text {

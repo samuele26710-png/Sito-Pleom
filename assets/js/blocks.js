@@ -592,6 +592,8 @@
       if (o.above) {
         hi = C - gap - half;
         lo = Math.max(bar + half - 60, Math.min(bar + half + 12, hi));
+        // davanti alla scritta non la copre: piuttosto sta più dietro la navbar
+        if (o.k > TITLE) lo = Math.min(lo, hi);
         hi = Math.max(lo, hi);
       } else {
         lo = C + gap + half;
