@@ -60,6 +60,8 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [x] Telefono: dissolvenza fra le sezioni con entrata a cascata (titolo, card, testo)
 - [x] Home, telefono: parte centrale quadrata in tutte le sezioni e quattro spazi uguali
 - [x] Home, telefono: form in un'unica card nera
+- [x] Telefono: la dissolvenza non si interrompe più a metà strisciata
+- [x] Telefono, hero: il cursore va su un prodotto solo quando il nome si legge
 - [ ] Home: testi definitivi
 - [x] Processo: titoli nella linea sotto le card, al posto di "Fase 1-4" (desktop)
 - [x] Oggetti dell'hero più grandi, con un flusso costante sopra e sotto il titolo, senza doppioni e con entrata in dissolvenza

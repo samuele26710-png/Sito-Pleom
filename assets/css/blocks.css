@@ -1357,14 +1357,6 @@
   .hero-tag span {
     line-height: 29px;
   }
-
-  /* sotto i 16px Safari su iPhone ingrandisce la pagina quando si tocca un
-     campo */
-  .contact-form input:not([type="checkbox"]),
-  .contact-form select,
-  .contact-form textarea {
-    font-size: 16px;
-  }
 }
 
 @media (max-width: 1000px) and (hover: hover) {

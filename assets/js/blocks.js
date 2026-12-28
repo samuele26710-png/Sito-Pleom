@@ -228,10 +228,17 @@
       else heroTimer = setTimeout(function () { onHeroVisible(false); }, 400);
     }
 
-    // superato un terzo della strada verso un altro blocco, si passa a quello
+    // Superato un terzo della strada verso un altro blocco, si passa a quello,
+    // ma solo nel verso in cui si sta scorrendo: a metà strada si è oltre un
+    // terzo da tutti e due i blocchi, e senza il verso si cambierebbe avanti e
+    // indietro a ogni movimento del dito, interrompendo la dissolvenza. Il
+    // verso cambia solo se si torna indietro di almeno un decimo.
+    var way = 0, tip = 0;
     function pick() {
       var p = Math.max(0, Math.min(blocks.length - 1, window.scrollY / step));
-      if (Math.abs(p - shown) > 0.33) show(Math.round(p + (p > shown ? 0.17 : -0.17)));
+      if ((p - tip) * way > 0) tip = p;
+      else if (Math.abs(p - tip) > 0.1) { way = p > tip ? 1 : -1; tip = p; }
+      if ((p - shown) * way > 0.33) show(Math.round(p + 0.17 * way));
     }
 
     function goTo(b) { window.scrollTo({ top: mode === "stage" ? b.top : stop(b), behavior: "instant" }); }
@@ -582,24 +589,43 @@
       tag.classList.remove("is-on");
     }
 
-    // il prodotto mostrato da più tempo, fra quelli che si vedranno abbastanza:
-    // può stare entrando, e uscire mentre il cursore lo segue
+    // quanto è larga la pill di un prodotto. Si misura mentre è spenta
+    function pillOf(o) {
+      if (!o.thing.pill) {
+        tagName.textContent = o.name;
+        o.thing.pill = tagName.offsetWidth;
+      }
+      return o.thing.pill;
+    }
+
+    // px di pill fuori dallo schermo con il cursore in x (la pill comincia 11px
+    // più a destra), oltre al decimo che si può perdere senza danni
+    function cut(o, x) {
+      var w = pillOf(o);
+      return Math.max(0, x + 11 + w - W, -x - 11) - w * 0.1;
+    }
+
+    // il prodotto mostrato da più tempo, fra quelli su cui la pill si legge
+    // appena il cursore arriva e resta leggibile per almeno STAY secondi
+    var STAY = 3, REACH = 0.8; // REACH: durata media del gesto
     function pickTag() {
       var best = null;
       // il banner dei cookie copre i prodotti in basso
       var covered = cookies && cookies.offsetHeight > 0 && getComputedStyle(cookies).visibility !== "hidden";
       items.forEach(function (o) {
-        var end = o.x - (still ? 0 : speed * o.k * (TAG + 0.8));
+        var end = o.x - (still ? 0 : speed * o.k * (STAY + REACH));
         if (covered && !o.above) return;
-        if (!o.el.classList.contains("is-on") || o.x > W + o.w * 0.1 || end < -o.w * 0.3) return;
+        if (!o.el.classList.contains("is-on") || end < -o.w * 0.3) return;
         if (turn && o.thing.turn === turn) return; // mai lo stesso due volte di fila
+        if (o.x > W / 2 && cut(o, o.x - (still ? 0 : speed * o.k * REACH)) > 0) return;
         if (!best || (o.thing.turn || 0) < (best.thing.turn || 0)) best = o;
       });
       return best;
     }
 
     // un punto pieno del PNG, verso destra così la pill copre poco il prodotto,
-    // e con la pill lontana da navbar e titolo. near: vicino al punto di prima
+    // e con la pill dentro lo schermo e lontana da navbar e titolo. near: vicino
+    // al punto di prima
     function findSpot(o, near) {
       var a = o.rot * Math.PI / 180, best = { x: 0, y: 0 }, cost = Infinity;
       var top = o.above ? nav.getBoundingClientRect().bottom + 42 : C + title.offsetHeight / 2 + 40;
@@ -609,6 +635,7 @@
         var p = { x: u * Math.cos(a) - v * Math.sin(a), y: u * Math.sin(a) + v * Math.cos(a) };
         var c = Math.max(0, top - o.y - p.y) + Math.max(0, o.y + p.y - bottom);
         if (!hits(o, o.x + p.x, o.y + p.y)) c += 60;
+        c += 3 * Math.max(0, cut(o, o.x + p.x - (near || still ? 0 : speed * o.k * REACH)));
         if (near) c += Math.max(0, Math.hypot(p.x - near.x, p.y - near.y) - o.w * 0.2);
         if (c < cost) { cost = c; best = p; }
         if (!c) break;
@@ -683,13 +710,14 @@
             hand.y += hand.vy * dt / n;
           }
         }
-        // la pill si accende quando il cursore tocca il prodotto
-        if (left === TAG && (!move || hits(o, hand.x, hand.y))) {
+        // la pill si accende quando il cursore tocca il prodotto e lei si legge
+        if (left === TAG && (!move || (hits(o, hand.x, hand.y) && cut(o, hand.x) <= 0))) {
           tagName.textContent = o.name;
           tag.classList.add("is-on");
           left -= 0.001;
         } else if (left < TAG) left -= dt;
-        if (left <= 0) hideTag(rand(0.25, 0.7));
+        // finito il tempo, o la pill sta uscendo a sinistra con il prodotto
+        if (left <= 0 || (left < TAG && !move && hand.x < W / 2 && cut(o, hand.x) > 0)) hideTag(rand(0.25, 0.7));
       }
       // la mano non è mai del tutto ferma
       var sx = Math.sin(hand.t * 1.3) * 1.1 + Math.sin(hand.t * 3.1 + 1) * 0.5;
@@ -815,6 +843,9 @@
 
     measure();
     build();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
+      items.concat(bench).forEach(function (o) { (o.thing || o).pill = 0; });
+    });
     enter();
     play();
     // tornando indietro da un'altra pagina il browser la ripresenta com'era
