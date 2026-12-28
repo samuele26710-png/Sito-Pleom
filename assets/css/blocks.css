@@ -1169,7 +1169,7 @@
   .dots {
     --strip: 144px;
     --pill: 28px;
-    --thick: min(11px, 0.45 * var(--space));
+    --thick: 6px;
     position: relative;
     z-index: 1;
     grid-row: 2;
