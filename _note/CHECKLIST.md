@@ -57,7 +57,7 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [x] Navbar nuova
 - [x] Desktop: metà scroll per attraversare la home
 - [x] Processo: icone vettoriali in assonometria obliqua
-- [x] Telefono: dissolvenza fra le sezioni con entrata a cascata (titolo, card, testo)
+- [x] Telefono: dissolvenza fra le sezioni , titolo card e testo insieme
 - [x] Home, telefono: parte centrale quadrata in tutte le sezioni e quattro spazi uguali
 - [x] Home, telefono: form in un'unica card nera
 - [x] Telefono: la dissolvenza non si interrompe più a metà strisciata
