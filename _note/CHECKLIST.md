@@ -60,7 +60,7 @@ Le modifiche vanno sul branch `main` e sono subito online.
 
 - [x] Pubblicazione: nuova home, Servizi e Progetti online, con dati per Google, sitemap e link aggiornati
 - [x] Home nuova per desktop: hero, processo, tecnologie, progetti, contatti
-- [x] Pagina Progetti (archivio) per desktop: tre card per riga (foto quadrata, sotto nome e cliente) che scorrono verso il basso
+- [x] Pagina Progetti (archivio) per desktop: tre card per riga (foto quadrata, sotto nome e cliente) che scorrono verso il basso; su telefono la card arriva fino alla barra del browser, con lo stesso spazio che c'è sotto il titolo
 - [x] Pagina Servizi per desktop: card apribili come nella home e testo sotto
 - [x] Navbar nuova
 - [x] Desktop: metà scroll per attraversare la home

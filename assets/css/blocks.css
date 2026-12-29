@@ -1827,31 +1827,9 @@ div.footer-legal {
   }
 }
 
-/* archivio in verticale: foto quadrata e sotto il testo. Se la card non sta
-   nello spazio libero (--cards) si stringe tutta la colonna */
-@media (max-width: 1000px) and (orientation: portrait) {
-  .archive--works {
-    --side: var(--pad-x);
-  }
-
-  .archive--works .archive-pin {
-    --foot: calc(40px + 2.5 * var(--text) - 3 * var(--in));
-    --pad-x: max(var(--side), (100vw - var(--cards) + var(--foot)) / 2);
-  }
-
-  .archive--works .projects,
-  .archive--works .project-card {
-    height: auto;
-  }
-
-  .archive--works .project-card img {
-    flex: none;
-    height: auto;
-    aspect-ratio: 1;
-  }
-}
-
-/* e in orizzontale: foto quadrata a sinistra */
+/* archivio con il telefono in orizzontale: foto quadrata a sinistra. In verticale
+   la card è alta --cards: sotto, fino alla barra del browser, resta lo stesso
+   spazio che c'è fra titolo e card */
 @media (max-width: 1000px) and (orientation: landscape) {
   .archive--works .project-card img {
     flex: none;
