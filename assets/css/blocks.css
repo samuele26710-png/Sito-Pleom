@@ -1936,47 +1936,29 @@
     border-radius: calc(23.5 * var(--u));
   }
 
-  /* pagina Progetti: tre card per riga che scorrono con la pagina. Foto intera
-     a sinistra, freccia in alto a destra, nome e cliente in basso */
+  /* pagina Progetti: tre card per riga che scorrono con la pagina. Foto sopra,
+     sotto nome e cliente a sinistra e freccia a destra */
   .archive--works .projects {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: calc(268 * var(--u));
   }
 
   .archive--works .project-card {
-    position: relative;
-    grid-template: 1fr auto / auto minmax(0, 1fr);
-    column-gap: calc(22 * var(--u));
-    align-content: stretch;
-    padding: calc(22 * var(--u));
+    padding: calc(27 * var(--u)) calc(25 * var(--u)) calc(27 * var(--u));
   }
 
   .archive--works .project-card img {
-    grid-area: 1 / 1 / 3 / 2;
-    width: calc(168 * var(--u));
-    height: calc(224 * var(--u));
-    margin: 0;
-  }
-
-  .archive--works .project-card h2 {
-    grid-area: 1 / 2;
-    align-self: end;
-  }
-
-  .archive--works .project-client {
-    grid-area: 2 / 2;
-    margin-bottom: calc(10 * var(--u));
+    height: calc(377 * var(--u));
+    aspect-ratio: auto;
+    margin-bottom: calc(20 * var(--u));
   }
 
   .archive--works .project-card h2,
-  .archive--works .project-card p {
-    margin-right: calc(-12 * var(--u));
+  .archive--works .project-client {
+    margin-left: calc(18 * var(--u));
   }
 
   .archive--works .project-card svg {
-    position: absolute;
-    top: calc(30 * var(--u));
-    right: calc(30 * var(--u));
+    margin-right: calc(21 * var(--u));
   }
 
   .project-card svg {
@@ -2020,24 +2002,15 @@
   }
 }
 
-/* pagina di un progetto, desktop: misure del disegno. Fra navbar e titolo e
-   fra titolo e card c'è lo stesso spazio (--air), contato dalle lettere */
+/* pagina di un progetto, desktop: la card è quella del disegno, gli spazi fra
+   navbar, titolo e card sono quelli di Servizi e Progetti */
 @media (min-width: 1001px) {
-  .project {
-    --air: calc(113 * var(--u) + max(0px, 100svh - 925 * var(--u)) / 3);
-  }
-
-  .project .archive-pin {
-    padding-top: calc(var(--nav-bottom) + var(--air) - 5 * var(--u));
-    padding-bottom: calc(var(--air) - 58 * var(--u));
-  }
-
   .sheet {
     grid-template-columns: calc(93.2 * var(--u)) calc(449 * var(--u)) minmax(0, 1fr);
     grid-template-rows: calc(449 * var(--u));
     gap: 0;
     height: calc(520 * var(--u));
-    margin-top: calc(var(--air) - 5 * var(--u));
+    margin-top: var(--drop);
     padding: calc(35.5 * var(--u)) calc(56 * var(--u)) calc(35.5 * var(--u)) calc(36.5 * var(--u));
     border-radius: calc(50 * var(--u));
     font-size: max(13px, calc(20 * var(--u)));
