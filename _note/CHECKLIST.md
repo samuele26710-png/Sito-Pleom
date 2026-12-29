@@ -32,7 +32,7 @@ Le modifiche vanno sul branch `main` e sono subito online.
 ## 3. Pagine
 
 - [ ] Footer nuovo (ora è provvisorio)
-- [ ] Decidere se eliminare Vision e Sostenibilità: non sono più linkate, ma sono ancora online e nella sitemap
+- [x] Vecchia versione rimossa: pagine Vision e Sostenibilità, loro foto e loghi clienti, script e stili che usavano solo loro (tutto recuperabile dalla cronologia di GitHub, prima del 29/12/2026)
 - [x] Pagine dei singoli progetti (`progetto-….html`), collegate dalle card dell'archivio e dagli oggetti dell'hero
   - [ ] Dati mancanti (le righe non compaiono finché non ci sono): Wedge, Globulo, Twist, Allestimento B2B: tecnologia, materiale, anno; Portachiavi: materiale, anno; Decorazioni natalizie: anno
   - [x] Clic sulla foto grande: a tutto schermo, nelle proporzioni originali
