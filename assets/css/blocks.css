@@ -900,6 +900,116 @@
   object-fit: contain;
 }
 
+.shots.can-zoom {
+  cursor: zoom-in;
+}
+
+.shots img:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: -6px;
+}
+
+/* foto a tutto schermo: grande quanto ci sta, mai tagliata. --w e --h sono le
+   misure del file */
+.viewer {
+  --edge: 0px;
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #000000;
+  overflow: hidden;
+  touch-action: pinch-zoom;
+  cursor: zoom-out;
+}
+
+.viewer[open] {
+  display: grid;
+  place-items: center;
+  animation: viewer-in 0.25s ease;
+}
+
+.viewer::backdrop {
+  background: #000000;
+  animation: viewer-in 0.25s ease;
+}
+
+@keyframes viewer-in {
+  from {
+    opacity: 0;
+  }
+}
+
+html:has(.viewer[open]) {
+  overflow: hidden;
+}
+
+.viewer img {
+  --fit: min(100vw - 2 * var(--edge), (100vh - 2 * var(--edge)) * var(--w) / var(--h));
+  box-sizing: border-box;
+  width: var(--fit);
+  height: auto;
+  aspect-ratio: var(--w) / var(--h);
+}
+
+@supports (height: 1dvh) {
+  .viewer img {
+    --fit: min(100vw - 2 * var(--edge), (100dvh - 2 * var(--edge)) * var(--w) / var(--h));
+  }
+}
+
+/* i ritagli sono file più piccoli: non si ingrandiscono oltre misura */
+.viewer .is-cut {
+  --cut: min(var(--fit), 1.5px * var(--w));
+  width: var(--cut);
+  padding: calc(0.06 * var(--cut));
+  background: #f1f1f1;
+  object-fit: contain;
+}
+
+.viewer button {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: 16px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #000000;
+  cursor: pointer;
+}
+
+.viewer button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.viewer button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+@media (min-width: 1001px) {
+  .viewer {
+    --edge: 24px;
+  }
+
+  .viewer img {
+    border-radius: 24px;
+  }
+}
+
 .shot-thumbs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -2139,6 +2249,8 @@
   .archive h1,
   .sheet,
   .shots img,
+  .viewer[open],
+  .viewer::backdrop,
   .projects li,
   .hero-object {
     animation: none;

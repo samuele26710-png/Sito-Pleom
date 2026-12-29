@@ -1042,7 +1042,42 @@
       thumbs.forEach(function (t, k) {
         if (k === i) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current");
       });
+      now = shots[i];
+      shots.forEach(function (s) { s.tabIndex = s === now && canZoom(s) ? 0 : -1; });
+      row.classList.toggle("can-zoom", canZoom(now));
     }
+
+    // clic sulla foto: a tutto schermo, nelle sue proporzioni originali
+    var now = shots[0], viewer = document.createElement("dialog");
+    function canZoom(s) { return !!viewer.showModal && !s.classList.contains("is-empty"); }
+    function zoom() {
+      if (!canZoom(now)) return;
+      var big = document.createElement("img");
+      big.src = now.currentSrc || now.src;
+      big.alt = now.alt;
+      big.className = now.classList.contains("is-cut") ? "is-cut" : "";
+      big.style.setProperty("--w", now.getAttribute("width"));
+      big.style.setProperty("--h", now.getAttribute("height"));
+      viewer.replaceChildren(close, big);
+      viewer.showModal();
+    }
+    var close = document.createElement("button");
+    close.type = "button";
+    close.setAttribute("aria-label", "Chiudi la foto");
+    close.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+    viewer.className = "viewer";
+    viewer.setAttribute("aria-label", "Foto a tutto schermo");
+    viewer.addEventListener("click", function () { viewer.close(); });
+    document.body.appendChild(viewer);
+    shots.forEach(function (s) {
+      if (canZoom(s)) { s.setAttribute("role", "button"); s.setAttribute("aria-label", "Ingrandisci: " + s.alt); }
+    });
+    row.addEventListener("click", zoom);
+    row.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoom(); }
+    });
+    show(0);
+
     // pronte prima che servano
     if (shots.length > 1) window.addEventListener("load", function () { shots.forEach(function (s) { s.loading = "eager"; }); });
     thumbs.forEach(function (t, i) {

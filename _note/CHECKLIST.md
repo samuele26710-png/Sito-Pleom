@@ -35,7 +35,8 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [ ] Decidere se eliminare Vision e Sostenibilità: non sono più linkate, ma sono ancora online e nella sitemap
 - [x] Pagine dei singoli progetti (`progetto-….html`), collegate dalle card dell'archivio e dagli oggetti dell'hero
   - [ ] Dati mancanti (le righe non compaiono finché non ci sono): Wedge, Globulo, Twist, Allestimento B2B: tecnologia, materiale, anno; Portachiavi: materiale, anno; Decorazioni natalizie: anno
-  - [ ] Foto: fino a 4 per progetto (ora 2 per Giro, Wedge, Globulo, Allestimento; 1 per Twist, Decorazioni, Portachiavi)
+  - [x] Clic sulla foto grande: a tutto schermo, nelle proporzioni originali
+  - [ ] Foto: 3 posti vuoti (`foto-vuota.svg`) da riempire in Twist, Decorazioni natalizie, Portachiavi; 2 foto per Giro, Wedge, Globulo, Allestimento (fino a 4)
   - [ ] Descrizioni definitive (ora c'è quella di Giro, le altre riprendono le card)
   - [ ] Nome: "Sottobicchiere Giro" nella pagina e nell'hero, "Sottobicchieri Giro" nelle card
   - [ ] Pagina per l'organizer da scrivania
