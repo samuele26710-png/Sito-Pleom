@@ -33,7 +33,12 @@ Le modifiche vanno sul branch `main` e sono subito online.
 
 - [ ] Footer nuovo (ora è provvisorio)
 - [ ] Decidere se eliminare Vision e Sostenibilità: non sono più linkate, ma sono ancora online e nella sitemap
-- [ ] Decidere se fare ora le pagine dei singoli progetti; fino ad allora le card dell'archivio e gli oggetti dell'hero non portano da nessuna parte
+- [x] Pagine dei singoli progetti (`progetto-….html`), collegate dalle card dell'archivio e dagli oggetti dell'hero
+  - [ ] Dati mancanti (le righe non compaiono finché non ci sono): Wedge, Globulo, Twist, Allestimento B2B: tecnologia, materiale, anno; Portachiavi: materiale, anno; Decorazioni natalizie: anno
+  - [ ] Foto: fino a 4 per progetto (ora 2 per Giro, Wedge, Globulo, Allestimento; 1 per Twist, Decorazioni, Portachiavi)
+  - [ ] Descrizioni definitive (ora c'è quella di Giro, le altre riprendono le card)
+  - [ ] Nome: "Sottobicchiere Giro" nella pagina e nell'hero, "Sottobicchieri Giro" nelle card
+  - [ ] Pagina per l'organizer da scrivania
 - [ ] Portare Privacy e 404 alla grafica nuova (la navbar è già aggiornata)
 
 ## 4. Funzioni e parte legale
@@ -52,7 +57,7 @@ Le modifiche vanno sul branch `main` e sono subito online.
 
 - [x] Pubblicazione: nuova home, Servizi e Progetti online, con dati per Google, sitemap e link aggiornati
 - [x] Home nuova per desktop: hero, processo, tecnologie, progetti, contatti
-- [x] Pagina Progetti (archivio) per desktop: due colonne che scorrono verso il basso, con descrizione
+- [x] Pagina Progetti (archivio) per desktop: tre card per riga che scorrono verso il basso
 - [x] Pagina Servizi per desktop: card apribili come nella home e testo sotto
 - [x] Navbar nuova
 - [x] Desktop: metà scroll per attraversare la home
@@ -65,7 +70,7 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [x] Telefono: la strisciata cambia sezione senza far scorrere la pagina (su iPhone la dissolvenza si perdeva)
 - [x] Telefono, hero: la freccia non resta più ferma in attesa
 - [x] Tecnologie: cronometri dei tempi; telefono: pallini con pill che svaniscono 3 s dopo lo swipe, il carosello riparte da capo quando si cambia sezione, form con più aria
-- [x] Hero: scritta più grande (82 px da pc, 42 da telefono), ferma
+- [x] Hero: scritta più grande (66 px da pc, 42 da telefono), ferma
 - [ ] Home: testi definitivi
 - [x] Processo: titoli nella linea sotto le card, al posto di "Fase 1-4" (desktop)
 - [x] Oggetti dell'hero più grandi, con un flusso costante sopra e sotto il titolo, senza doppioni e con entrata in dissolvenza

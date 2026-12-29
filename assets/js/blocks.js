@@ -1030,6 +1030,32 @@
     cards.forEach(function (li) { seen.observe(li); });
   })();
 
+  /* ---------- Pagina di un progetto: foto e miniature ----------
+     Desktop: la miniatura cambia la foto in dissolvenza. Telefono: le foto si
+     scorrono col dito e le miniature seguono. */
+  document.querySelectorAll("[data-shots]").forEach(function (sheet) {
+    var row = sheet.querySelector(".shots");
+    var shots = Array.prototype.slice.call(row.children);
+    var thumbs = Array.prototype.slice.call(sheet.querySelectorAll(".shot-thumbs button"));
+    function show(i) {
+      shots.forEach(function (s, k) { s.classList.toggle("is-on", k === i); });
+      thumbs.forEach(function (t, k) {
+        if (k === i) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current");
+      });
+    }
+    // pronte prima che servano
+    if (shots.length > 1) window.addEventListener("load", function () { shots.forEach(function (s) { s.loading = "eager"; }); });
+    thumbs.forEach(function (t, i) {
+      t.addEventListener("click", function () {
+        if (wide.matches) show(i);
+        else row.scrollTo({ left: i * row.clientWidth, behavior: still ? "instant" : "smooth" });
+      });
+    });
+    row.addEventListener("scroll", function () {
+      if (!wide.matches) show(Math.max(0, Math.min(shots.length - 1, Math.round(row.scrollLeft / (row.clientWidth || 1)))));
+    }, { passive: true });
+  });
+
   /* ---------- Card che si girano (processo) ---------- */
   document.querySelectorAll("[data-flip]").forEach(function (card) {
     var faces = card.querySelectorAll(".flip-face"), turning = 0;
