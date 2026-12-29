@@ -984,15 +984,16 @@ html:has(.viewer[open]) {
   height: 48px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: #ffffff;
-  color: #000000;
+  background: none;
+  color: #ffffff;
   cursor: pointer;
 }
 
+/* l'ombra la fa leggere anche quando sta sopra una foto chiara */
 .viewer button svg {
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.6));
 }
 
 .viewer button:focus-visible {
