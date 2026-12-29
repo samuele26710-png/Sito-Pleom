@@ -1583,6 +1583,39 @@
   }
 }
 
+/* archivio in verticale: foto quadrata e sotto il testo. Se la card non sta
+   nello spazio libero (--cards) si stringe tutta la colonna */
+@media (max-width: 1000px) and (orientation: portrait) {
+  .archive--works {
+    --side: var(--pad-x);
+  }
+
+  .archive--works .archive-pin {
+    --foot: calc(40px + 2.5 * var(--text) - 3 * var(--in));
+    --pad-x: max(var(--side), (100vw - var(--cards) + var(--foot)) / 2);
+  }
+
+  .archive--works .projects,
+  .archive--works .project-card {
+    height: auto;
+  }
+
+  .archive--works .project-card img {
+    flex: none;
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+
+/* e in orizzontale: foto quadrata a sinistra */
+@media (max-width: 1000px) and (orientation: landscape) {
+  .archive--works .project-card img {
+    flex: none;
+    width: auto;
+    aspect-ratio: 1;
+  }
+}
+
 @media (min-width: 600px) and (max-width: 1000px) and (orientation: portrait) {
   .home {
     --edge: 40px;
@@ -1939,7 +1972,12 @@
   /* pagina Progetti: tre card per riga che scorrono con la pagina. Foto sopra,
      sotto nome e cliente a sinistra e freccia a destra */
   .archive--works .projects {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* la foto è quadrata, quindi la card è alta quanto è larga più 72u di
+       testo: su schermi molto larghi si stringe (--fit), così la prima riga si
+       vede tutta, e lo spazio va fra le card */
+    --fit: calc(100svh - var(--nav-bottom) - var(--pad-y) - var(--drop) - (48 + 24 + 72) * var(--u));
+    grid-template-columns: repeat(3, min((100% - 50 * var(--u)) / 3, max(300 * var(--u), var(--fit))));
+    justify-content: space-between;
   }
 
   .archive--works .project-card {
@@ -1947,8 +1985,7 @@
   }
 
   .archive--works .project-card img {
-    height: calc(377 * var(--u));
-    aspect-ratio: auto;
+    aspect-ratio: 1;
     margin-bottom: calc(20 * var(--u));
   }
 
