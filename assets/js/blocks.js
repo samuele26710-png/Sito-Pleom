@@ -2,6 +2,9 @@
 (function () {
   "use strict";
 
+  // testi scritti da qui: italiano, o inglese nelle pagine in /en/
+  var en = document.documentElement.lang === "en";
+
   var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- Blocchi fermi che si alternano in dissolvenza ----------
@@ -23,7 +26,7 @@
       var dot = document.createElement("button");
       dot.type = "button";
       dot.style.setProperty("--k", i);
-      dot.setAttribute("aria-label", "Mostra " + slide.querySelector("h3, h2").textContent);
+      dot.setAttribute("aria-label", (en ? "Show " : "Mostra ") + slide.querySelector("h3, h2").textContent);
       dot.addEventListener("click", function () {
         row.scrollTo({ left: i * row.clientWidth, behavior: still ? "instant" : "smooth" });
       });
@@ -1063,14 +1066,14 @@
     }
     var close = document.createElement("button");
     close.type = "button";
-    close.setAttribute("aria-label", "Chiudi la foto");
+    close.setAttribute("aria-label", (en ? "Close photo" : "Chiudi la foto"));
     close.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
     viewer.className = "viewer";
-    viewer.setAttribute("aria-label", "Foto a tutto schermo");
+    viewer.setAttribute("aria-label", (en ? "Full screen photo" : "Foto a tutto schermo"));
     viewer.addEventListener("click", function () { viewer.close(); });
     document.body.appendChild(viewer);
     shots.forEach(function (s) {
-      if (canZoom(s)) { s.setAttribute("role", "button"); s.setAttribute("aria-label", "Ingrandisci: " + s.alt); }
+      if (canZoom(s)) { s.setAttribute("role", "button"); s.setAttribute("aria-label", (en ? "Enlarge: " : "Ingrandisci: ") + s.alt); }
     });
     row.addEventListener("click", zoom);
     row.addEventListener("keydown", function (e) {

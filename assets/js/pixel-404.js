@@ -395,7 +395,7 @@
   function listenMotion() {
     window.addEventListener("devicemotion", onMotion);
     if (hint) {
-      hint.textContent = "Scuoti il telefono";
+      hint.textContent = document.documentElement.lang === "en" ? "Shake your phone" : "Scuoti il telefono";
       hint.disabled = true;
     }
   }
@@ -404,7 +404,7 @@
     if (hint) hint.hidden = false;
     if (typeof DeviceMotionEvent.requestPermission === "function") {
       if (hint) {
-        hint.textContent = "Tocca qui e scuoti il telefono";
+        hint.textContent = document.documentElement.lang === "en" ? "Tap here and shake your phone" : "Tocca qui e scuoti il telefono";
         hint.addEventListener("click", function () {
           DeviceMotionEvent.requestPermission().then(function (state) {
             if (state === "granted") listenMotion();

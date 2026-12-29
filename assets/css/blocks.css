@@ -1063,8 +1063,20 @@ html:has(.viewer[open]) {
   font-weight: 600;
 }
 
+/* dato che manca ancora */
+.sheet dd.is-empty {
+  opacity: 0.45;
+}
+
 .sheet-text {
   padding: 14px 11px 10px;
+}
+
+/* fra la foto e le miniature lo stesso spazio che c'è fra la foto e il bordo */
+@media (max-width: 1000px) {
+  .shot-thumbs {
+    margin-top: calc(var(--in) - 8px);
+  }
 }
 
 .sheet p {
@@ -1203,8 +1215,136 @@ html:has(.viewer[open]) {
   }
 }
 
+/* ---------- Lingua (navbar) ---------- */
+
+.nav-lang {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  height: 42px;
+  font-size: 0.92rem;
+  opacity: 0.6;
+  transition: opacity 0.25s ease;
+}
+
+@media (hover: hover) {
+  .nav-lang:hover {
+    opacity: 1;
+  }
+}
+
+/* ---------- Footer ----------
+   Una card nera come le altre, sul bianco della pagina: logo, link e lingua,
+   sotto il copyright. */
+
+footer {
+  position: relative;
+  z-index: 3;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0 var(--pad-x) var(--pad-x);
+}
+
 .new-home:not(.legal-page, .page-404) footer {
-  background: var(--bg);
+  background: var(--surface);
+}
+
+.legal-page footer,
+.page-404 footer {
+  padding-top: 40px;
+}
+
+/* su telefono e tablet la pagina riempie lo schermo (anche dietro la barra del
+   browser): il footer si vede solo scorrendo */
+@media (max-width: 1000px) {
+  .new-home:not(.home, .legal-page, .page-404) main {
+    min-height: max(var(--lh), 100lvh);
+  }
+}
+
+.footer-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px 16px;
+  box-sizing: border-box;
+  padding: 30px calc(var(--in, 16px) + 11px);
+  border-radius: 34px;
+  background: var(--black);
+  color: #ffffff;
+  font-size: var(--text, 1rem);
+  line-height: 1.25;
+}
+
+.footer-card p {
+  margin: 0;
+}
+
+.footer-logo,
+.footer-card .footer-legal {
+  grid-column: 1 / -1;
+}
+
+.footer-logo {
+  justify-self: start;
+}
+
+.footer-logo img {
+  display: block;
+  width: auto;
+  height: 22px;
+  filter: invert(1);
+}
+
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.footer-col p {
+  font-weight: 600;
+}
+
+.footer-col span {
+  opacity: 0.6;
+}
+
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  color: #8f8f8f;
+}
+
+div.footer-legal {
+  margin-top: -22px;
+}
+
+@media (hover: hover) {
+  .footer-card a:hover {
+    opacity: 0.6;
+  }
+}
+
+/* area da toccare più alta della riga */
+@media (max-width: 1000px) {
+  .footer-card a:not(.footer-logo) {
+    position: relative;
+  }
+
+  .footer-card a:not(.footer-logo)::after {
+    content: "";
+    position: absolute;
+    inset: -5px -8px;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 1000px) {
+  .footer-card {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 /* ---------- Schermi medi ---------- */
@@ -2146,6 +2286,44 @@ html:has(.viewer[open]) {
     left: 0;
     top: calc(100% + 8 * var(--u));
     font-size: max(12px, calc(14 * var(--u)));
+  }
+}
+
+/* footer, desktop */
+@media (min-width: 1001px) {
+  footer {
+    padding-bottom: calc(55 * var(--u));
+  }
+
+  .footer-card {
+    grid-template-columns: 1fr repeat(3, calc(220 * var(--u)));
+    gap: calc(70 * var(--u)) 0;
+    padding: calc(48 * var(--u)) calc(56 * var(--u)) calc(44 * var(--u));
+    border-radius: calc(50 * var(--u));
+    font-size: max(13px, calc(20 * var(--u)));
+    line-height: 1.2;
+  }
+
+  .footer-logo {
+    grid-column: 1;
+  }
+
+  .footer-logo img {
+    height: calc(28 * var(--u));
+  }
+
+  .footer-col {
+    gap: calc(13 * var(--u));
+  }
+
+  .footer-card p.footer-legal {
+    grid-column: 1;
+  }
+
+  .footer-card div.footer-legal {
+    grid-column: 2 / -1;
+    gap: 0 calc(36 * var(--u));
+    margin: 0;
   }
 }
 

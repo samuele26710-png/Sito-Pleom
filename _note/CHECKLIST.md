@@ -31,10 +31,12 @@ Le modifiche vanno sul branch `main` e sono subito online.
 
 ## 3. Pagine
 
-- [ ] Footer nuovo (ora è provvisorio)
+- [x] Footer nuovo: una card nera con logo, link, lingua e copyright; su telefono si vede solo scorrendo
+- [x] Versione inglese in `en/`, creata da `_note/en.py` con le traduzioni di `_note/en.json` (rilanciarlo a ogni modifica)
+  - [ ] Far rileggere le traduzioni, soprattutto la privacy policy
 - [x] Vecchia versione rimossa: pagine Vision e Sostenibilità, loro foto e loghi clienti, script e stili che usavano solo loro (tutto recuperabile dalla cronologia di GitHub, prima del 29/12/2026)
 - [x] Pagine dei singoli progetti (`progetto-….html`), collegate dalle card dell'archivio e dagli oggetti dell'hero
-  - [ ] Dati mancanti (le righe non compaiono finché non ci sono): Wedge, Globulo, Twist, Allestimento B2B: tecnologia, materiale, anno; Portachiavi: materiale, anno; Decorazioni natalizie: anno
+  - [ ] Dati mancanti (ora c'è una lineetta): Wedge, Globulo, Twist, Allestimento B2B: tecnologia, materiale, anno; Portachiavi: materiale, anno; Decorazioni natalizie: anno
   - [x] Clic sulla foto grande: a tutto schermo, nelle proporzioni originali
   - [ ] Foto: 3 posti vuoti (`foto-vuota.svg`) da riempire in Twist, Decorazioni natalizie, Portachiavi; 2 foto per Giro, Wedge, Globulo, Allestimento (fino a 4)
   - [ ] Descrizioni definitive (ora c'è quella di Giro, le altre riprendono le card)
@@ -45,8 +47,8 @@ Le modifiche vanno sul branch `main` e sono subito online.
 ## 4. Funzioni e parte legale
 
 - [ ] Form contatti: ora apre l'app di posta del visitatore. Collegarlo a un servizio di invio, o decidere di lasciarlo così
-- [ ] Newsletter: ora ringrazia ma non salva l'indirizzo. Collegarla a un servizio o toglierla
-- [ ] Privacy policy: inserire i dati legali del titolare (ora c'è solo "Pleom") e aggiornarla se cambiano form o newsletter
+- [x] Newsletter tolta dal footer, dagli script e dalla privacy policy
+- [ ] Privacy policy: inserire i dati legali del titolare (ora c'è solo "Pleom") e aggiornarla se cambia il form
 
 ## 5. Controlli sul sito online
 

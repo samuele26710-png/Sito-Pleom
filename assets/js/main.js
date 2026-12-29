@@ -1,9 +1,12 @@
 /* ============================================================
-   Pleom — menu del telefono, newsletter, cookie, form contatti
+   Pleom — menu del telefono, cookie, form contatti
    ============================================================ */
 
 (function () {
   "use strict";
+
+  // testi scritti da qui: italiano, o inglese nelle pagine in /en/
+  var en = document.documentElement.lang === "en";
 
   /* ---------- Mobile nav ---------- */
 
@@ -26,20 +29,6 @@
       });
     });
   }
-
-  /* ---------- Newsletter form ---------- */
-
-  document.querySelectorAll("[data-newsletter-form]").forEach(function (form) {
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var input = form.querySelector("input[type=email]");
-      var email = input ? input.value : "";
-      var note = document.createElement("p");
-      note.className = "newsletter-note";
-      note.textContent = "Grazie! Ti scriveremo a " + email + " con le prossime novità.";
-      form.replaceWith(note);
-    });
-  });
 
   /* ---------- Cookie consent ---------- */
 
@@ -154,18 +143,18 @@
 
     function openMail(data) {
       var body = [
-        "Nome: " + data.nome,
+        (en ? "Name: " : "Nome: ") + data.nome,
         "Email: " + data.email,
-        "Azienda: " + (data.azienda || "-"),
-        "Tipo di richiesta: " + data.tipo,
+        (en ? "Company: " : "Azienda: ") + (data.azienda || "-"),
+        (en ? "Type of request: " : "Tipo di richiesta: ") + data.tipo,
         "",
         data.messaggio
       ].join("\n");
       window.location.href =
         "mailto:" + mailto +
-        "?subject=" + encodeURIComponent("Richiesta dal sito - " + data.tipo) +
+        "?subject=" + encodeURIComponent((en ? "Request from the website - " : "Richiesta dal sito - ") + data.tipo) +
         "&body=" + encodeURIComponent(body);
-      say("Si apre la tua app di posta: premi invio per mandarci la richiesta.");
+      say((en ? "Your mail app is opening: press send to submit your request." : "Si apre la tua app di posta: premi invio per mandarci la richiesta."));
     }
 
     form.addEventListener("submit", function (e) {
@@ -191,15 +180,15 @@
       }
 
       form.classList.add("is-sending");
-      say("Invio in corso…");
+      say((en ? "Sending…" : "Invio in corso…"));
       fetch(endpoint, { method: "POST", body: fd, headers: { Accept: "application/json" } })
         .then(function (res) {
           if (!res.ok) throw new Error("bad response");
           form.reset();
-          say("Grazie! Abbiamo ricevuto la tua richiesta e ti risponderemo a breve.");
+          say((en ? "Thank you! We have received your request and will get back to you shortly." : "Grazie! Abbiamo ricevuto la tua richiesta e ti risponderemo a breve."));
         })
         .catch(function () {
-          say("Invio non riuscito. Ti apriamo la mail per mandarcela direttamente.", true);
+          say((en ? "Sending failed. We are opening your mail app so you can send it directly." : "Invio non riuscito. Ti apriamo la mail per mandarcela direttamente."), true);
           openMail(data);
         })
         .then(function () {

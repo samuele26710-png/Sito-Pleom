@@ -324,7 +324,7 @@ body.menu-open .mobile-menu {
   z-index: 2;
   height: calc(var(--radius) + 20px);
   margin: calc((var(--radius) + 20px) * -1) 0;
-  background: var(--bg);
+  background: var(--surface);
   border-radius: calc(var(--radius) + 20px) calc(var(--radius) + 20px) 0 0;
 }
 
@@ -341,156 +341,6 @@ body.menu-open .mobile-menu {
   background-image: radial-gradient(circle at calc(var(--px) / 2) calc(var(--px) / 2), var(--dot-color, rgba(240, 240, 240, 0.16)) 1px, transparent 1.6px);
   background-size: calc(var(--px) * 3) calc(var(--px) * 3);
   background-position: 0 0;
-}
-
-/* ---------- Footer ---------- */
-
-footer {
-  position: relative;
-  z-index: 3;
-  width: 100%;
-  padding: 20px 20px 28px;
-}
-
-.footer-panel {
-  --footer-gutter: 28px;
-  --footer-inner-radius: calc(var(--radius) - var(--footer-gutter));
-  background: var(--surface);
-  color: var(--ink);
-  border-radius: var(--radius);
-  padding: var(--footer-gutter);
-  box-shadow: 0 12px 40px rgba(16, 16, 16, 0.1);
-}
-
-.footer-links {
-  display: flex;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding-bottom: 28px;
-}
-
-.footer-pill {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  background: var(--bg);
-  border-radius: var(--footer-inner-radius);
-  min-height: calc(var(--footer-inner-radius) * 2);
-  padding: 8px 24px;
-  flex-wrap: wrap;
-}
-
-.footer-pill .h {
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  opacity: 0.45;
-}
-
-.footer-pill a {
-  font-size: 0.92rem;
-  opacity: 0.72;
-  transition: opacity 0.2s ease;
-}
-
-.footer-pill a:hover {
-  opacity: 1;
-}
-
-.footer-bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  font-size: 0.85rem;
-  opacity: 0.55;
-}
-
-.footer-bottom a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.footer-bottom a:hover {
-  text-decoration: underline;
-}
-
-/* ---------- Newsletter ---------- */
-
-.footer-newsletter {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 32px;
-  flex-wrap: wrap;
-  background: var(--bg);
-  border-radius: var(--footer-inner-radius);
-  padding: 24px 28px;
-  margin-bottom: 24px;
-}
-
-.footer-newsletter h3 {
-  font-size: 1.1rem;
-  margin-bottom: 6px;
-}
-
-.footer-newsletter p {
-  opacity: 0.62;
-  font-size: 0.92rem;
-  max-width: 340px;
-}
-
-.newsletter-form {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  background: var(--surface);
-  border-radius: var(--radius);
-  padding: 6px 6px 6px 22px;
-  min-width: 360px;
-}
-
-.newsletter-form input {
-  flex: 1;
-  border: none;
-  outline: none;
-  background: transparent;
-  font-family: inherit;
-  font-size: 0.92rem;
-  color: var(--ink);
-  padding: 10px 0;
-}
-
-.newsletter-form input::placeholder {
-  color: var(--ink);
-  opacity: 0.4;
-}
-
-.newsletter-form button {
-  flex-shrink: 0;
-}
-
-.newsletter-note {
-  font-size: 0.85rem;
-  opacity: 0.6;
-  padding: 12px 4px;
-}
-
-@media (max-width: 760px) {
-  .footer-panel {
-    padding: var(--footer-gutter);
-  }
-  .footer-links {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .footer-newsletter {
-    padding: 24px;
-  }
-  .newsletter-form {
-    min-width: 100%;
-  }
 }
 
 /* ---------- Cookie banner ---------- */
@@ -586,10 +436,9 @@ footer {
   color: var(--bg);
 }
 
-/* Same grey outer rim as the other pages: the sheet's radius is the panel
-   radius plus the 20px footer gutter, so the curves are concentric. */
+/* sotto la pagina scura il footer è un foglio bianco con gli angoli tondi */
 .legal-page footer {
-  background: var(--bg);
+  background: var(--surface);
   border-radius: calc(var(--radius) + 20px) calc(var(--radius) + 20px) 0 0;
 }
 
@@ -756,25 +605,6 @@ footer {
     padding: 9px 14px;
   }
 
-  /* footer: le due pillole diventano due colonne con i link in elenco */
-  .footer-links {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .footer-links .footer-pill {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    border-radius: var(--radius-sm);
-    padding: 14px 18px 16px;
-  }
-
-  .footer-pill .h {
-    margin-bottom: 2px;
-  }
-
   /* navbar bianca a tutta larghezza, attaccata al bordo alto e arrotondata
      solo sotto: Safari (iOS 26+) ne prolunga il bianco nella barra di stato */
   .nav-wrap {
@@ -806,21 +636,6 @@ footer {
   .legal-lede {
     font-size: 1rem;
   }
-
-  .newsletter-form {
-    min-width: 0;
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  .newsletter-form input {
-    min-width: 0;
-  }
-
-  .footer-pill {
-    gap: 4px 16px;
-    padding: 10px 20px;
-  }
 }
 
 /* ---------- 404 ---------- */
@@ -838,10 +653,9 @@ footer {
   background: var(--ink);
 }
 
-/* footer like the other pages: grey sheet (.hero-cap) with rounded top over
-   the black stage, grey around the panel below it */
+/* come nella pagina privacy: foglio bianco (.hero-cap) sopra lo sfondo scuro */
 .page-404 footer {
-  background: linear-gradient(transparent calc(var(--radius) + 20px), var(--bg) 0);
+  background: linear-gradient(transparent calc(var(--radius) + 20px), var(--surface) 0);
 }
 
 .nf-stage {
@@ -922,139 +736,6 @@ footer {
   }
 }
 
-/* ---------- Mobile: margini laterali ridotti ---------- */
-
-/* text was inset 20px (page) + 32px (container) = 52px: on phones it is now
-   20px + 12px = 32px from the edge */
-@media (max-width: 760px) {
-
-  .footer-panel {
-    --footer-gutter: 20px;
-  }
-
-  .footer-newsletter {
-    padding: 20px;
-  }
-}
-
-/* ---------- Footer a due strati (tutti gli schermi) ---------- */
-
-/* grey sheet + white cards: the white panel in between is gone */
-.footer-panel {
-  background: transparent;
-  box-shadow: none;
-}
-
-.footer-pill,
-.footer-newsletter {
-  background: var(--surface);
-}
-
-/* the email field now sits on white: grey field */
-.newsletter-form {
-  background: var(--bg);
-}
-
-.footer-bottom {
-  padding: 0 4px;
-}
-
-@media (max-width: 760px) {
-  /* footer cards 32px from the screen edge, like the text, and 32px below
-     the top of the grey sheet: with the sheet's 70px corners, 70 - 32 = 38px
-     inner corners make the curves concentric */
-  .footer-panel {
-    padding: 12px 12px 0;
-  }
-
-  .footer-links .footer-pill,
-  .footer-newsletter {
-    border-radius: 38px;
-  }
-
-  /* same 10px gap between the two top cards and below them */
-  .footer-links {
-    padding-bottom: 0;
-    margin-bottom: 10px;
-  }
-}
-
-/* ---------- Footer mobile: contenuti centrati nelle card ---------- */
-
-@media (max-width: 760px) {
-  /* centred both ways: "Contatti" has fewer links than "Sito" */
-  .footer-links .footer-pill {
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 8px;
-    padding: 25px 16px;
-  }
-
-  .footer-pill .h {
-    margin-bottom: 4px;
-  }
-
-  .footer-newsletter {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 18px;
-    text-align: center;
-    padding: 28px 22px 22px;
-  }
-
-  .footer-newsletter p {
-    max-width: none;
-  }
-
-  .footer-bottom {
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    text-align: center;
-    padding: 6px 0 0;
-  }
-}
-
-/* ---------- Footer mobile: una sola card per Sito e Contatti ---------- */
-
-/* the two link cards become one white card with two left-aligned rows:
-   the label on top, the links on one line under it */
-@media (max-width: 760px) {
-  .footer-links {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    background: var(--surface);
-    border-radius: 38px;
-    padding: 12px 26px;
-  }
-
-  .footer-links .footer-pill {
-    flex-direction: row;
-    flex-wrap: wrap;
-    /* both rows run the full width of the card: "Contatti" ends where "Sito"
-       ends */
-    justify-content: space-between;
-    align-items: baseline;
-    text-align: left;
-    gap: 6px 14px;
-    background: none;
-    border-radius: 0;
-    min-height: 0;
-    padding: 18px 0;
-  }
-
-  .footer-links .footer-pill + .footer-pill {
-    padding-top: 0;
-  }
-
-  .footer-links .footer-pill .h {
-    flex-basis: 100%;
-    margin-bottom: 2px;
-  }
-}
-
 /* ---------- Righe di lunghezza simile (tutti gli schermi) ---------- */
 
 /* long text: no single-word last line */
@@ -1070,7 +751,6 @@ h2,
 h3,
 .legal-lede,
 .nf-lede,
-.footer-newsletter p,
 .cookie-banner p {
   text-wrap: balance;
 }
@@ -1143,20 +823,6 @@ h3,
     display: none;
   }
 
-  /* footer: text left-aligned like the rest of the site, except the
-     copyright line at the bottom */
-  .footer-links .footer-pill {
-    justify-content: flex-start;
-    gap: 6px 14px;
-  }
-
-  /* text on the same left edge as the links card above */
-  .footer-newsletter {
-    text-align: left;
-    padding-left: 26px;
-    padding-right: 26px;
-  }
-
   /* "Contattaci" in the open menu: a true pill (height = 2 x radius) with
      the same 14px gap on the sides and below, so its corners are concentric
      with the panel's (24 + 14 = 38px) */
@@ -1186,43 +852,6 @@ h3,
   }
 }
 
-/* ---------- Desktop: footer come quello mobile ---------- */
-
-/* one white card for the site and contact links (label above, links on a
-   line under it, the two groups side by side), then the newsletter card,
-   then the copyright line centred */
-@media (min-width: 761px) {
-  .footer-links {
-    flex-wrap: nowrap;
-    gap: 72px;
-    background: var(--surface);
-    border-radius: var(--footer-inner-radius);
-    padding: 24px 28px;
-    margin-bottom: 16px;
-  }
-
-  .footer-links .footer-pill {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 20px;
-    background: none;
-    border-radius: 0;
-    min-height: 0;
-    padding: 0;
-  }
-
-  .footer-links .footer-pill .h {
-    flex-basis: 100%;
-    margin-bottom: 2px;
-  }
-
-  .footer-bottom {
-    justify-content: center;
-    text-align: center;
-  }
-}
-
 /* ---------- Form contatti: campi neri su sfondo bianco ---------- */
 
 .form-status.is-error {
@@ -1230,13 +859,6 @@ h3,
 }
 
 /* ---------- Mobile: niente zoom sui campi, nessuna fessura sotto i raccordi ---------- */
-
-/* iOS zooms the page in on any field whose text is under 16px */
-@media (max-width: 760px) {
-  .newsletter-form input {
-    font-size: 16px;
-  }
-}
 
 .hero-cap {
   height: calc(var(--radius) + 21px);
