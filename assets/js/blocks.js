@@ -1051,10 +1051,11 @@
     }
 
     // clic sulla foto: a tutto schermo, nelle sue proporzioni originali
-    var now = shots[0], viewer = document.createElement("dialog");
+    var byKey = false, now = shots[0], viewer = document.createElement("dialog");
     function canZoom(s) { return !!viewer.showModal && !s.classList.contains("is-empty"); }
-    function zoom() {
+    function zoom(e) {
       if (!canZoom(now)) return;
+      byKey = !!e && e.type === "keydown";
       var big = document.createElement("img");
       big.src = now.currentSrc || now.src;
       big.alt = now.alt;
@@ -1063,12 +1064,19 @@
       big.style.setProperty("--h", now.getAttribute("height"));
       viewer.replaceChildren(close, big);
       viewer.showModal();
+      // il browser selezionerebbe la X, disegnandole attorno un contorno
+      viewer.focus();
     }
     var close = document.createElement("button");
     close.type = "button";
     close.setAttribute("aria-label", (en ? "Close photo" : "Chiudi la foto"));
     close.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
     viewer.className = "viewer";
+    viewer.tabIndex = -1;
+    // chi usa la tastiera torna sulla foto; col mouse o col dito niente contorno
+    viewer.addEventListener("close", function () {
+      if (!byKey && document.activeElement) document.activeElement.blur();
+    });
     viewer.setAttribute("aria-label", (en ? "Full screen photo" : "Foto a tutto schermo"));
     viewer.addEventListener("click", function () { viewer.close(); });
     document.body.appendChild(viewer);
@@ -1077,7 +1085,7 @@
     });
     row.addEventListener("click", zoom);
     row.addEventListener("keydown", function (e) {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoom(); }
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zoom(e); }
     });
     show(0);
 

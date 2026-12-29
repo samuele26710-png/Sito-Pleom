@@ -927,6 +927,8 @@
   overflow: hidden;
   touch-action: pinch-zoom;
   cursor: zoom-out;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .viewer[open] {
@@ -984,6 +986,7 @@ html:has(.viewer[open]) {
   height: 48px;
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: none;
   color: #ffffff;
   cursor: pointer;
@@ -996,9 +999,13 @@ html:has(.viewer[open]) {
   filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.6));
 }
 
+/* solo per chi arriva alla X con il tasto Tab */
+.viewer button {
+  outline: none;
+}
+
 .viewer button:focus-visible {
   outline: 2px solid #ffffff;
-  outline-offset: 3px;
 }
 
 @media (min-width: 1001px) {
