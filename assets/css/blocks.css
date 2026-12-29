@@ -1215,28 +1215,9 @@ html:has(.viewer[open]) {
   }
 }
 
-/* ---------- Lingua (navbar) ---------- */
-
-.nav-lang {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 42px;
-  height: 42px;
-  font-size: 0.92rem;
-  opacity: 0.6;
-  transition: opacity 0.25s ease;
-}
-
-@media (hover: hover) {
-  .nav-lang:hover {
-    opacity: 1;
-  }
-}
-
 /* ---------- Footer ----------
-   Una card nera come le altre, sul bianco della pagina: logo, link e lingua,
-   sotto il copyright. */
+   Una card nera come le altre, sul bianco della pagina: link e lingua, sotto
+   il copyright. */
 
 footer {
   position: relative;
@@ -1280,20 +1261,8 @@ footer {
   margin: 0;
 }
 
-.footer-logo,
 .footer-card .footer-legal {
   grid-column: 1 / -1;
-}
-
-.footer-logo {
-  justify-self: start;
-}
-
-.footer-logo img {
-  display: block;
-  width: auto;
-  height: 22px;
-  filter: invert(1);
 }
 
 .footer-col {
@@ -1307,8 +1276,29 @@ footer {
   font-weight: 600;
 }
 
-.footer-col span {
-  opacity: 0.6;
+/* menu a tendina della lingua, come quello del form */
+.footer-col select {
+  box-sizing: border-box;
+  height: 44px;
+  margin: 0;
+  padding: 0 44px 0 18px;
+  border: 0;
+  border-radius: 22px;
+  background: #2a2a2a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23fff' stroke-width='1.8'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 18px center / 12px 8px;
+  color: #ffffff;
+  font: inherit;
+  /* sotto i 16px iOS ingrandisce la pagina quando si apre il menu */
+  font-size: max(16px, 1em);
+  letter-spacing: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+
+.footer-col select:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 .footer-legal {
@@ -1326,15 +1316,19 @@ div.footer-legal {
   .footer-card a:hover {
     opacity: 0.6;
   }
+
+  .footer-col select:hover {
+    background-color: #3a3a3a;
+  }
 }
 
 /* area da toccare più alta della riga */
 @media (max-width: 1000px) {
-  .footer-card a:not(.footer-logo) {
+  .footer-card a {
     position: relative;
   }
 
-  .footer-card a:not(.footer-logo)::after {
+  .footer-card a::after {
     content: "";
     position: absolute;
     inset: -5px -8px;
@@ -2296,7 +2290,7 @@ div.footer-legal {
   }
 
   .footer-card {
-    grid-template-columns: 1fr repeat(3, calc(220 * var(--u)));
+    grid-template-columns: repeat(2, calc(240 * var(--u))) 1fr auto;
     gap: calc(70 * var(--u)) 0;
     padding: calc(48 * var(--u)) calc(56 * var(--u)) calc(44 * var(--u));
     border-radius: calc(50 * var(--u));
@@ -2304,24 +2298,25 @@ div.footer-legal {
     line-height: 1.2;
   }
 
-  .footer-logo {
-    grid-column: 1;
-  }
-
-  .footer-logo img {
-    height: calc(28 * var(--u));
-  }
-
   .footer-col {
     gap: calc(13 * var(--u));
   }
 
+  .footer-col:nth-child(3) {
+    grid-column: 4;
+  }
+
+  .footer-col select {
+    height: max(34px, calc(48 * var(--u)));
+    font-size: 1em;
+  }
+
   .footer-card p.footer-legal {
-    grid-column: 1;
+    grid-column: 1 / 4;
   }
 
   .footer-card div.footer-legal {
-    grid-column: 2 / -1;
+    grid-column: 4;
     gap: 0 calc(36 * var(--u));
     margin: 0;
   }

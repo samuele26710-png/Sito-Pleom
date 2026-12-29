@@ -120,14 +120,11 @@ def pagina(nome, diz, mancanti, usati):
     it = '' if nome == 'index' else nome
     s = s.replace(f'<link rel="canonical" href="{SITO}{it}">', f'<link rel="canonical" href="{SITO}{en_url(nome)}">')
     s = s.replace(f'<meta property="og:url" content="{SITO}{it}">', f'<meta property="og:url" content="{SITO}{en_url(nome)}">')
-    # cambio lingua, nella navbar e nel footer
-    radice = '/' if nome == '404' else ''
-    qui = radice + en_url(nome)
+    # menu a tendina della lingua, nel footer
     torna = '/' if nome == '404' else '../' + it
-    s = re.sub(r'<a href="[^"]*" class="nav-lang"[^>]*>EN</a>',
-               f'<a href="{torna}" class="nav-lang" hreflang="it" lang="it" aria-label="Versione italiana">IT</a>', s)
-    s = re.sub(r'<span aria-current="true">Italiano</span>\n(\s*)<a href="[^"]*" hreflang="en" lang="en">English</a>',
-               lambda m: f'<a href="{torna}" hreflang="it" lang="it">Italiano</a>\n{m[1]}<span aria-current="true">English</span>', s)
+    s, n = re.subn(r'<option value="" selected>Italiano</option>\n(\s*)<option value="[^"]*" lang="en">English</option>',
+                   lambda m: f'<option value="{torna}" lang="it">Italiano</option>\n{m[1]}<option value="" selected>English</option>', s)
+    assert n == 1, f'{nome}: manca il menu della lingua'
 
     # link alle altre pagine e file del sito
     def link(m):

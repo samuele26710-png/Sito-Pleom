@@ -24,7 +24,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/work-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css?v=351">
-<link rel="stylesheet" href="assets/css/blocks.css?v=71">
+<link rel="stylesheet" href="assets/css/blocks.css?v=72">
 <!-- Spazio in basso su iPhone: con Safari 26 il valore di 100svh non è affidabile
      (sullo stesso telefono 699 o 650px, con la barra nello stesso punto). La
      barra aperta sta sempre a 81px dal fondo dello schermo, quindi l'altezza si
@@ -55,7 +55,6 @@
       <a href="progetti" class="active">Progetti</a>
     </div>
     <div class="nav-cta">
-      <a href="en/project-christmas-decorations" class="nav-lang" hreflang="en" lang="en" aria-label="English version">EN</a>
       <a href="./#contatti" class="btn btn-primary btn-sm desktop-only">Contattaci</a>
       <button class="nav-toggle" aria-label="Apri menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -110,7 +109,6 @@
 
 <footer>
   <div class="footer-card">
-    <a href="./" class="footer-logo"><img src="assets/img/logo.svg" alt="Pleom" width="53" height="20"></a>
     <div class="footer-col">
       <p>Sito</p>
       <a href="./">Home</a>
@@ -125,8 +123,10 @@
     </div>
     <div class="footer-col">
       <p>Lingua</p>
-      <span aria-current="true">Italiano</span>
-      <a href="en/project-christmas-decorations" hreflang="en" lang="en">English</a>
+      <select data-lang aria-label="Lingua" autocomplete="off">
+        <option value="" selected>Italiano</option>
+        <option value="en/project-christmas-decorations" lang="en">English</option>
+      </select>
     </div>
     <p class="footer-legal">© 2026 Pleom. Tutti i diritti riservati</p>
     <div class="footer-legal">
@@ -146,7 +146,7 @@
   </div>
 </div>
 
-<script src="assets/js/main.js?v=40"></script>
+<script src="assets/js/main.js?v=41"></script>
 <script src="assets/js/blocks.js?v=49"></script>
 </body>
 </html>

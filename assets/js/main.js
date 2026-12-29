@@ -1,5 +1,5 @@
 /* ============================================================
-   Pleom — menu del telefono, cookie, form contatti
+   Pleom — menu del telefono, lingua, cookie, form contatti
    ============================================================ */
 
 (function () {
@@ -29,6 +29,17 @@
       });
     });
   }
+
+  /* ---------- Lingua (menu a tendina nel footer) ---------- */
+
+  document.querySelectorAll("[data-lang]").forEach(function (menu) {
+    var here = menu.value;
+    menu.addEventListener("change", function () {
+      if (menu.value) window.location.href = menu.value;
+    });
+    // tornando indietro col browser il menu mostra di nuovo questa lingua
+    window.addEventListener("pageshow", function () { menu.value = here; });
+  });
 
   /* ---------- Cookie consent ---------- */
 

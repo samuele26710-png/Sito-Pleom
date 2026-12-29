@@ -25,7 +25,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../assets/fonts/work-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/style.css?v=351">
-<link rel="stylesheet" href="../assets/css/blocks.css?v=71">
+<link rel="stylesheet" href="../assets/css/blocks.css?v=72">
 <script>
 (function () {
   if (!/iPhone.* Version\/(2[6-9]|[3-9]\d)/.test(navigator.userAgent)) return;
@@ -51,7 +51,6 @@
       <a href="projects" class="active">Projects</a>
     </div>
     <div class="nav-cta">
-      <a href="../progetto-portachiavi" class="nav-lang" hreflang="it" lang="it" aria-label="Versione italiana">IT</a>
       <a href="./#contatti" class="btn btn-primary btn-sm desktop-only">Contact us</a>
       <button class="nav-toggle" aria-label="Open menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -102,7 +101,6 @@
 
 <footer>
   <div class="footer-card">
-    <a href="./" class="footer-logo"><img src="../assets/img/logo.svg" alt="Pleom" width="53" height="20"></a>
     <div class="footer-col">
       <p>Site</p>
       <a href="./">Home</a>
@@ -117,8 +115,10 @@
     </div>
     <div class="footer-col">
       <p>Language</p>
-      <a href="../progetto-portachiavi" hreflang="it" lang="it">Italiano</a>
-      <span aria-current="true">English</span>
+      <select data-lang aria-label="Language" autocomplete="off">
+        <option value="../progetto-portachiavi" lang="it">Italiano</option>
+        <option value="" selected>English</option>
+      </select>
     </div>
     <p class="footer-legal">© 2026 Pleom. All rights reserved</p>
     <div class="footer-legal">
@@ -138,7 +138,7 @@
   </div>
 </div>
 
-<script src="../assets/js/main.js?v=40"></script>
+<script src="../assets/js/main.js?v=41"></script>
 <script src="../assets/js/blocks.js?v=49"></script>
 </body>
 </html>
