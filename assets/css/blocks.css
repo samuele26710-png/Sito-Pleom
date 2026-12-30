@@ -484,8 +484,14 @@
   text-align: center;
 }
 
+/* il testo sta al centro esatto della card */
 .step-back {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   padding: 15px 14px;
+  text-align: center;
 }
 
 .step-text {
@@ -1767,8 +1773,7 @@ div.footer-legal {
     transform: none;
   }
 
-  /* dietro il titolo resta solo per chi usa un lettore di schermo: il testo
-     parte sotto la freccia */
+  /* dietro il titolo resta solo per chi usa un lettore di schermo */
   .step-back .step-name {
     position: absolute;
     width: 1px;
@@ -1779,7 +1784,7 @@ div.footer-legal {
   }
 
   .step-back {
-    padding: 44px 12px 12px 17px;
+    padding: 12px 14px;
   }
 
   .step-text {
@@ -1861,7 +1866,7 @@ div.footer-legal {
 
 @media (max-width: 760px) and (max-height: 630px) {
   .step-back {
-    padding: 37px 9px 8px 14px;
+    padding: 8px 10px;
   }
 
   .step-back .step-text {
@@ -1871,6 +1876,16 @@ div.footer-legal {
   /* card più piccola: "Tipo di richiesta" si legge comunque intero */
   .contact-form {
     grid-template-columns: 2fr 3fr;
+  }
+}
+
+/* card piccole: la freccia si accosta all'angolo, lontano dal testo centrato */
+@media (max-width: 760px) and (max-height: 630px), (max-width: 345px) {
+  .step-turn {
+    top: 12px;
+    right: 14px;
+    width: 13px;
+    height: 13px;
   }
 }
 
@@ -2046,11 +2061,12 @@ div.footer-legal {
 
   /* il testo parte sotto la freccia */
   .step-back {
-    padding: calc(84 * var(--u)) calc(30 * var(--u)) calc(30 * var(--u)) calc(46 * var(--u));
+    padding: calc(30 * var(--u)) calc(34 * var(--u));
   }
 
   .step-text {
     margin-top: 0;
+    text-wrap: balance;
     font-size: max(13px, calc(20 * var(--u)));
   }
 
