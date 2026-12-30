@@ -2462,12 +2462,12 @@ footer {
   }
 
   .sheet:has(.shot-thumbs) .shots {
-    margin-left: calc(40.6 * var(--u));
-    margin-right: calc(-40.6 * var(--u));
+    margin-left: calc(30 * var(--u));
+    margin-right: calc(-30 * var(--u));
   }
 
   .sheet:has(.shot-thumbs) .sheet-text {
-    margin-left: calc(82 * var(--u));
+    margin-left: calc(71.4 * var(--u));
   }
 
   /* una sull'altra: si passa dall'una all'altra in dissolvenza */
