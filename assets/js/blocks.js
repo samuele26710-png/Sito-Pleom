@@ -1058,7 +1058,11 @@
     // fascia, non soltanto per l'oggetto più vicino all'ingresso.
     function canSpawn(above, k) {
       var list = lane(above);
-      if (list.length >= capacity(above) || !bench.length) return false;
+      if (!bench.length || (wide.matches && items.length >= 5)) return false;
+      // Desktop: anticipa il ricambio quando la prima sagoma sta uscendo.
+      // Massimo un ingresso extra per volta; su mobile resta il limite di 4.
+      var early = wide.matches && list.length === 2 && list[0].x + list[0].halfW <= W * 0.24;
+      if (list.length >= capacity(above) && !early) return false;
       var v = speed * k;
       return list.every(function (o) {
         var right = o.x + o.halfW;
