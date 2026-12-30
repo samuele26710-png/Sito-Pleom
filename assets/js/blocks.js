@@ -618,9 +618,14 @@
     // destra, 1 = esce a sinistra) l'oggetto che passa sopra il titolo
     // Ogni prodotto è in scena una volta sola: servono 6 prodotti per tre
     // piani, con meno se ne usano due.
-    var PLANES = models.length < 6
-      ? [{ k: 1.18, at: 0.31 }, { k: 0.7, at: 0.84 }]
-      : [{ k: 1.18, at: 0.31 }, { k: 0.82, at: 0.84 }, { k: 0.45, at: 0.56 }];
+    // La scena cresce con il catalogo: 2-4 piani, due oggetti per piano.
+    // Ogni piano occupa una profondità distinta e una fase diversa del giro;
+    // i prodotti in eccesso restano in panchina e subentrano a rotazione.
+    var planeCount = Math.max(2, Math.min(4, Math.ceil(models.length / 2)));
+    var PLANES = Array.from({ length: planeCount }, function (_, i) {
+      var t = planeCount === 1 ? 0 : i / (planeCount - 1);
+      return { k: lerp(1.18, 0.45, t), at: (0.31 + i * 0.265) % 1 };
+    });
     var W = 0, H = 0, C = 0, base = 0, speed = 0, reach = 0.76; // lato e px al secondo a k = 1
     var items = [], bench = [], pointer = null, hot = null;
     var visible = true, raf = 0, last = 0, touchTimer = 0, entered = false;
