@@ -808,8 +808,11 @@
       var best = null;
       // il banner dei cookie copre i prodotti in basso
       var covered = cookies && cookies.offsetHeight > 0 && getComputedStyle(cookies).visibility !== "hidden";
+      // Sugli schermi molto stretti il nome ha meno spazio: è meglio mostrarlo
+      // per un tempo un po' più breve che escludere sempre certi prodotti.
+      var minStay = W <= 360 ? 1.8 : STAY;
       items.forEach(function (o) {
-        var end = o.x - (still ? 0 : speed * o.k * (STAY + REACH));
+        var end = o.x - (still ? 0 : speed * o.k * (minStay + REACH));
         if (covered && !o.above) return;
         if (!o.el.classList.contains("is-on") || end < -o.w * 0.3) return;
         if (turn && o.thing.turn === turn) return; // mai lo stesso due volte di fila
