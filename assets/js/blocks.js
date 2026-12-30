@@ -785,12 +785,20 @@
         });
       }
       setHot(found);
-      if (found) {
-        if (!labelWidth) labelWidth = label.offsetWidth;
-        var x = Math.max(8, Math.min(pointer.x + 11, W - labelWidth - 8));
-        var transform = "translate(" + x + "px, " + Math.max(8, pointer.y - 31) + "px)";
-        if (label.style.transform !== transform) label.style.transform = transform;
-      }
+      positionLabel();
+    }
+
+    // Il cursore deve essere indipendente dal tick lento dei prodotti.
+    // La larghezza si misura solo quando cambia il testo della pill.
+    function positionLabel() {
+      if (!hot || !pointer) return;
+      if (!labelWidth) labelWidth = label.offsetWidth;
+      var x = Math.max(8, Math.min(pointer.x + 11, W - labelWidth - 8));
+      var y = Math.max(8, pointer.y - 31);
+      var transform = wide.matches
+        ? "translate3d(" + x + "px, " + y + "px, 0)"
+        : "translate(" + x + "px, " + y + "px)";
+      if (label.style.transform !== transform) label.style.transform = transform;
     }
 
     /* Telefono e tablet: un cursore finto passa da un prodotto all'altro e,
@@ -1142,7 +1150,10 @@
     function nativeFrame(t) {
       raf = 0;
       if (!visible || document.hidden) { items.forEach(stopMotion); return; }
-      if (!entered || (last && t - last < 40)) { play(); return; }
+      if (!entered) { play(); return; }
+      // Anche tra un tick di controllo e l'altro, la pill segue il mouse
+      // ad ogni fotogramma, senza toccare le animazioni native degli oggetti.
+      if (last && t - last < 40) { positionLabel(); play(); return; }
       var dt = last ? Math.min(0.2, (t - last) / 1000) : 0.04;
       last = t;
       items.forEach(draw);
