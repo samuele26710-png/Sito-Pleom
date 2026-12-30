@@ -2422,12 +2422,13 @@ footer {
    navbar, titolo e card sono quelli di Servizi e Progetti */
 @media (min-width: 1001px) {
   .sheet {
-    grid-template-columns: calc(93.2 * var(--u)) calc(449 * var(--u)) minmax(0, 1fr);
-    grid-template-rows: calc(449 * var(--u));
+    grid-template-columns: calc(96 * var(--u)) calc(460 * var(--u)) minmax(0, 1fr);
+    grid-template-rows: calc(460 * var(--u));
     gap: 0;
     height: calc(520 * var(--u));
     margin-top: var(--drop);
-    padding: calc(35.5 * var(--u)) calc(56 * var(--u)) calc(35.5 * var(--u)) calc(36.5 * var(--u));
+    /* 30u come le foto delle card a fisarmonica; a destra resta il margine del testo. */
+    padding: calc(30 * var(--u)) calc(56 * var(--u)) calc(30 * var(--u)) calc(30 * var(--u));
     border-radius: calc(50 * var(--u));
     font-size: max(13px, calc(20 * var(--u)));
     line-height: 1.2;
@@ -2435,20 +2436,19 @@ footer {
 
   /* una foto sola: niente colonna delle miniature */
   .sheet:not(:has(.shot-thumbs)) {
-    grid-template-columns: calc(449 * var(--u)) minmax(0, 1fr);
-    padding-left: calc(35.5 * var(--u));
+    grid-template-columns: calc(460 * var(--u)) minmax(0, 1fr);
   }
 
   .shot-thumbs {
     grid-area: 1 / 1;
     display: flex;
     flex-direction: column;
-    gap: calc(25.4 * var(--u));
+    gap: calc(25.333333 * var(--u));
   }
 
   .shot-thumbs button {
-    width: calc(93.2 * var(--u));
-    height: calc(93.2 * var(--u));
+    width: calc(96 * var(--u));
+    height: calc(96 * var(--u));
     border-radius: calc(15 * var(--u));
   }
 
