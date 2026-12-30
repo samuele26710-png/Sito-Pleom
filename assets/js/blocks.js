@@ -14,6 +14,16 @@
   var FADE = 0.4; // tratto di dissolvenza, in altezze di schermo
   var wide = window.matchMedia("(min-width: 1001px)");
 
+  // form: su desktop c'è spazio per ricordare gli allegati (il form apre la mail)
+  var idea = document.querySelector(".contact-form textarea"), hint = idea && idea.placeholder;
+  function setHint() {
+    idea.placeholder = hint + (!wide.matches ? "" : en ? " (attach any files to the email)" : " (allega eventuali file nella mail)");
+  }
+  if (idea) {
+    setHint();
+    window.addEventListener("resize", setHint);
+  }
+
   /* ---------- Telefono e tablet: caroselli ----------
      Scorrono da soli (scroll-snap, vedi blocks.css). Qui: i pallini sotto, le foto
      caricate un passo prima e lo spazio per il testo più lungo. */

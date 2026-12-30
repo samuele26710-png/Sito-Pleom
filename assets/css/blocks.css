@@ -2304,10 +2304,46 @@ footer {
     padding-top: calc(34 * var(--u));
   }
 
+  /* una pillola sola: casella e testo a sinistra, a destra il pulsante bianco */
   .contact-last {
     grid-column: 1 / -1;
-    grid-template-columns: 855fr 400fr;
-    gap: calc(25 * var(--u));
+    grid-template-columns: 1fr calc(286 * var(--u));
+    gap: calc(12 * var(--u));
+    box-sizing: border-box;
+    padding: calc(12 * var(--u));
+    border-radius: calc(35 * var(--u));
+    background: var(--black);
+  }
+
+  .contact-last .contact-check {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: calc(24 * var(--u));
+    padding: 0 calc(18 * var(--u));
+    background: none;
+  }
+
+  .contact-check input {
+    width: calc(18 * var(--u));
+    height: calc(18 * var(--u));
+  }
+
+  .contact-check input:checked::after {
+    width: calc(10 * var(--u));
+    height: calc(10 * var(--u));
+  }
+
+  .contact-last button {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .contact-last button:hover {
+    background: #d9d9d9;
+  }
+
+  .contact-last button:focus-visible {
+    outline-color: #000000;
   }
 
   .contact-form .form-status {

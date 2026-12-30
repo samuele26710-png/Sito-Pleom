@@ -26,7 +26,7 @@ Le modifiche vanno sul branch `main` e sono subito online.
 
 - [ ] Cambiare le foto di Bridge Manufacturing e Custom branding in Servizi (ora sono le stesse di Progetti)
 - [ ] Confermare che "Decorazioni natalizie" sia il progetto di Frolla e che la foto sia giusta
-- [x] Nomi nell'hero: "Organizer da ufficio" e "Tag personalizzati" (Piantala; nel resto del sito il progetto resta "Allestimento B2B")
+- [x] Nomi nell'hero: "Organizer da ufficio" e "Tag personalizzati" (Piantala), quest'ultimo in tutto il sito; l'indirizzo della pagina resta `progetto-allestimento-b2b`
 - [ ] Almeno altri 2 oggetti per l'hero (con 6 diversi se ne vedono 6 alla volta, ora 4), e un PNG più grande del centrotavola (almeno 900 px)
 
 ## 3. Pagine
@@ -36,9 +36,9 @@ Le modifiche vanno sul branch `main` e sono subito online.
   - [ ] Far rileggere le traduzioni, soprattutto la privacy policy
 - [x] Vecchia versione rimossa: pagine Vision e Sostenibilità, loro foto e loghi clienti, script e stili che usavano solo loro (tutto recuperabile dalla cronologia di GitHub, prima del 29/12/2026)
 - [x] Pagine dei singoli progetti (`progetto-….html`), collegate dalle card dell'archivio e dagli oggetti dell'hero
-  - [ ] Dati mancanti (ora c'è una lineetta): Wedge, Globulo, Twist, Allestimento B2B: tecnologia, materiale, anno; Portachiavi: materiale, anno; Decorazioni natalizie: anno
+  - [ ] Dati mancanti (ora c'è una lineetta): Wedge, Globulo, Twist, Tag personalizzati: tecnologia, materiale, anno; Portachiavi: materiale, anno; Decorazioni natalizie: anno
   - [x] Clic sulla foto grande: a tutto schermo, nelle proporzioni originali
-  - [ ] Foto: 3 posti vuoti (`foto-vuota.svg`) da riempire in Twist, Decorazioni natalizie, Portachiavi; 2 foto per Giro, Wedge, Globulo, Allestimento (fino a 4)
+  - [ ] Foto: 3 posti vuoti (`foto-vuota.svg`) da riempire in Twist, Decorazioni natalizie, Portachiavi; 2 foto per Giro, Wedge, Globulo, Tag personalizzati (fino a 4)
   - [ ] Descrizioni definitive (ora c'è quella di Giro, le altre riprendono le card)
   - [ ] Nome: "Sottobicchiere Giro" nella pagina e nell'hero, "Sottobicchieri Giro" nelle card
   - [ ] Pagina per l'organizer da ufficio
