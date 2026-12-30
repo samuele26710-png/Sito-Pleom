@@ -1269,9 +1269,17 @@ footer {
     min-height: max(var(--lh), 100lvh);
   }
 
-  .new-home:not(.home, .legal-page, .page-404) main > section {
+  .new-home:not(.home, .legal-page, .page-404) main > section:not(.project) {
     position: sticky;
     top: 0;
+  }
+
+  /* Le schede progetto sono più alte dello schermo e devono scorrere
+     naturalmente. Safari iOS taglia gli elementi sticky all'altezza della
+     barra degli indirizzi, lasciando una fascia bianca dietro il vetro. */
+  .new-home:not(.home, .legal-page, .page-404) main > section.project {
+    position: relative;
+    top: auto;
   }
 }
 

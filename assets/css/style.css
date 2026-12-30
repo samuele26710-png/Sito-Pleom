@@ -759,6 +759,8 @@ h3,
     box-sizing: border-box;
     height: 64px;
     overflow: hidden;
+    overflow-anchor: none;
+    justify-content: flex-start;
     padding: 0 14px;
     border-radius: 0 0 32px 32px;
     box-shadow: 0 12px 40px rgba(16, 16, 16, 0.12);
@@ -779,17 +781,16 @@ h3,
     margin-bottom: 22px;
   }
 
-  /* links fade in once the panel has started opening */
+  /* I link restano nella posizione finale per tutta l'apertura: si anima
+     soltanto l'opacità, senza il piccolo salto verticale di WebKit. */
   .mobile-menu a {
     opacity: 0;
-    transform: translateY(-6px);
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transition: opacity 0.2s ease;
   }
 
   body.menu-open .mobile-menu a {
     opacity: 0.65;
-    transform: none;
-    transition: opacity 0.3s ease 0.12s, transform 0.3s ease 0.12s;
+    transition: opacity 0.3s ease 0.12s;
   }
 
   body.menu-open .mobile-menu a.active,
