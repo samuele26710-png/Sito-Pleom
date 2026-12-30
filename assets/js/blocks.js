@@ -84,13 +84,6 @@
     document.body.classList.remove("is-measuring");
   }
 
-  // iPhone ingrandisce la pagina quando si tocca un campo con testo sotto i
-  // 16px: qui si evita (lo zoom con due dita resta)
-  if (/iP(hone|ad|od)/.test(navigator.userAgent)) {
-    var view = document.querySelector('meta[name="viewport"]');
-    view.content += ", maximum-scale=1";
-  }
-
   /* ---------- Processo: le card e la linea delle fasi ----------
      La linea è un solo tracciato: quattro pill unite da un collo. Ogni pill
      nasce come una goccia dalla precedente e si allunga verso destra. */

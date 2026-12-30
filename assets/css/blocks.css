@@ -1254,7 +1254,8 @@ footer {
   }
 }
 
-/* misure del design (telefono): in vw quelle orizzontali, il resto in em */
+/* proporzioni del design (telefono): in vw le misure orizzontali, il resto in
+   em */
 .footer-card {
   display: grid;
   grid-template-columns: 47.4vw 1fr;
@@ -1264,7 +1265,8 @@ footer {
   border-radius: min(11.5vw, 60px) min(11.5vw, 60px) 0 0;
   background: #eeeeee;
   color: #5f5f5f;
-  font-size: clamp(1rem, 4.7vw, 1.2rem);
+  /* come i paragrafi delle pagine */
+  font-size: var(--text, 1rem);
   line-height: 1.2;
 }
 
@@ -1276,7 +1278,7 @@ footer {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.33em;
+  gap: 0.42em;
 }
 
 .footer-col p {
@@ -1287,11 +1289,11 @@ footer {
 /* menu a tendina della lingua */
 .footer-col select {
   box-sizing: border-box;
-  height: 2.18em;
+  height: 2.4em;
   margin: 0.3em 0 0;
   padding: 0 1.85em 0 0.78em;
   border: 0;
-  border-radius: 1.09em;
+  border-radius: 1.2em;
   background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 32' fill='none' stroke='%235f5f5f' stroke-width='3'%3E%3Cpath d='M15 0v29M1.5 15.5L15 29l13.5-13.5'/%3E%3C/svg%3E") no-repeat right 0.82em center / 0.67em 0.71em;
   color: inherit;
   /* mai sotto i 16px su telefono: iOS ingrandirebbe la pagina */

@@ -30,6 +30,13 @@
     });
   }
 
+  // iPhone ingrandisce la pagina quando si tocca un campo con testo sotto i
+  // 16px: qui si evita (lo zoom con due dita resta)
+  if (/iP(hone|ad|od)/.test(navigator.userAgent)) {
+    var view = document.querySelector('meta[name="viewport"]');
+    view.content += ", maximum-scale=1";
+  }
+
   /* ---------- Lingua (menu a tendina nel footer) ---------- */
 
   document.querySelectorAll("[data-lang]").forEach(function (menu) {
