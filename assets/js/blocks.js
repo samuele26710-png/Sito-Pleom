@@ -596,14 +596,11 @@
   })();
 
   /* ---------- Hero: oggetti in uno spazio 3D ----------
-     Come in una vera prospettiva, tutto dipende dalla vicinanza k: un oggetto
-     con k doppio è grande il doppio e scorre da destra a sinistra al doppio
-     della velocità.
-     Il flusso è costante: su ogni piano viaggiano due oggetti alla stessa
-     velocità, a mezzo giro di distanza, uno sopra il titolo e uno sotto.
-     Così sopra e sotto, a destra e a sinistra, ce n'è sempre lo stesso
-     numero; cambiano solo i prodotti e gli incroci fra i piani. I piani oltre
-     TITLE passano davanti al titolo, gli altri dietro. */
+     La vicinanza k determina dimensione e profondità. Gli oggetti viaggiano
+     in due fasce a velocità uniforme per fascia, con posti equidistanti e
+     ingressi sfalsati. Il percorso tiene conto dell'ingombro dei prodotti:
+     possono cambiare senza accavallarsi. I piani oltre TITLE passano davanti
+     al titolo, gli altri dietro. */
   (function () {
     var box = document.querySelector("[data-hero-objects]");
     var label = document.querySelector("[data-cursor-label]");
@@ -612,18 +609,21 @@
     var hero = box.closest(".block-content");
     var title = hero.querySelector("h1");
     var nav = document.querySelector(".navbar");
-    var models = Array.prototype.slice.call(box.querySelectorAll(".hero-object"));
+    var models = Array.prototype.slice.call(box.querySelectorAll(".hero-object")).map(function (el) {
+      var img = el.querySelector("img");
+      return { el: el, img: img, px: +img.getAttribute("width"), ratio: (+img.getAttribute("width") || img.naturalWidth || 1) / (+img.getAttribute("height") || img.naturalHeight || 1), name: el.getAttribute("data-name"), tilt: +el.getAttribute("data-tilt") || 40 };
+    });
     var TITLE = 0.8;
-    // per ogni piano: vicinanza e punto del giro da cui parte (0 = entra da
-    // destra, 1 = esce a sinistra) l'oggetto che passa sopra il titolo
-    // 2-4 piani con due posti per piano; con un catalogo dispari almeno
-    // un prodotto resta in panchina e subentra quando un altro esce.
-    var planeCount = Math.max(2, Math.min(4, (still ? Math.ceil(models.length / 2) : Math.floor(models.length / 2))));
+    // Due fasce con posti equidistanti. Sul telefono al massimo quattro
+    // prodotti in scena, gli altri entrano man mano dalla panchina.
+    var maxPlanes = still ? 4 : wide.matches ? 3 : 2;
+    var planeCount = Math.max(2, Math.min(maxPlanes, still ? Math.ceil(models.length / 2) : Math.floor(models.length / 2)));
     var PLANES = Array.from({ length: planeCount }, function (_, i) {
       var t = planeCount === 1 ? 0 : i / (planeCount - 1);
-      return { k: lerp(1.18, 0.45, t), at: (0.31 + i * 0.265) % 1 };
+      return { k: lerp(1.18, 0.45, t), at: (0.22 + i / planeCount) % 1 };
     });
-    var W = 0, H = 0, C = 0, base = 0, speed = 0, reach = 0.76; // lato e px al secondo a k = 1
+    var W = 0, H = 0, C = 0, base = 0, speed = 0, trackOut = 0, trackLap = 1;
+    var lanePace = [1, 1];
     var items = [], bench = [], pointer = null, hot = null;
     var titleGap = 0, navBottom = 0, labelWidth = 0;
     var visible = true, raf = 0, last = 0, touchTimer = 0, entered = false;
@@ -643,6 +643,7 @@
       // nel design 1480 x 925 un oggetto a k = 1 ha lato medio 340px
       base = W > 1000 ? 340 * Math.max(0.62, Math.min(W / 1480, H / 925)) : Math.min(220, 66 + W * 0.187);
       speed = base * (W > 1000 ? 0.19 : 0.25);
+      measureTrack();
       items.forEach(size);
     }
 
@@ -653,6 +654,32 @@
       return base * o.k * scale;
     }
 
+    // Calcola l'ingombro orizzontale massimo, anche con la rotazione,
+    // di tutti i prodotti per ogni piano. Un unico percorso per entrambe
+    // le fasce impedisce che quelli più veloci raggiungano quelli davanti.
+    function measureTrack() {
+      var gap = Math.max(12, base * 0.08);
+      var halves = PLANES.map(function (p) {
+        var side = visualSide(p);
+        return models.reduce(function (max, m) {
+          var k = Math.sqrt(m.ratio || 1);
+          var w = side * k, h = side / k;
+          var a = Math.min(Math.abs(m.tilt) * Math.PI / 180, Math.atan2(h, w));
+          return Math.max(max, (w * Math.cos(a) + h * Math.sin(a)) / 2);
+        }, 0);
+      });
+      var half = Math.max.apply(null, halves);
+      var pair = halves.reduce(function (max, h, i) {
+        return Math.max(max, h + halves[(i + 1) % halves.length]);
+      }, 0);
+      trackLap = Math.max(W + 2 * (half + gap), planeCount * (pair + gap));
+      trackOut = (trackLap - W) / 2;
+    }
+
+    function velocity(o) {
+      return speed * (o.above ? 0.91 * lanePace[0] : lanePace[1]);
+    }
+
     function size(o) {
       var side = visualSide(o);
       var k = Math.sqrt(o.ratio);
@@ -660,10 +687,9 @@
       o.h = side / k;
       o.el.style.width = o.w.toFixed(1) + "px";
       o.el.style.zIndex = Math.round(o.k * 20) + (o.k > TITLE ? 51 : 0);
-      // un giro: tutto lo schermo più lo spazio per uscire del tutto. È uguale
-      // per ogni prodotto, così le distanze non cambiano mai
-      o.out = side * reach;
-      o.lap = W + 2 * o.out;
+      // Giro identico per tutti, con margini sufficienti per la sagoma più larga.
+      o.out = trackOut;
+      o.lap = trackLap;
       placeY(o);
     }
 
@@ -672,7 +698,7 @@
     // si infila un po' dietro la navbar e sotto esce dal bordo
     function placeY(o) {
       var a = o.rot * Math.PI / 180;
-      var half = Math.sqrt(Math.pow(o.h * Math.cos(a), 2) + Math.pow(o.w * Math.sin(a), 2)) / 2;
+      var half = (Math.abs(o.h * Math.cos(a)) + Math.abs(o.w * Math.sin(a))) / 2;
       var gap = wide.matches ? titleGap : title.offsetHeight / 2;
       var bar = wide.matches ? navBottom : nav.getBoundingClientRect().bottom;
       var lo, hi;
@@ -812,11 +838,11 @@
       // per un tempo un po' più breve che escludere sempre certi prodotti.
       var minStay = W <= 360 ? 1.8 : STAY;
       items.forEach(function (o) {
-        var end = o.x - (still ? 0 : speed * o.k * (minStay + REACH));
+        var end = o.x - (still ? 0 : velocity(o) * (minStay + REACH));
         if (covered && !o.above) return;
         if (!o.el.classList.contains("is-on") || end < -o.w * 0.3) return;
         if (turn && o.thing.turn === turn) return; // mai lo stesso due volte di fila
-        if (o.x > W / 2 && cut(o, o.x - (still ? 0 : speed * o.k * REACH)) > 0) return;
+        if (o.x > W / 2 && cut(o, o.x - (still ? 0 : velocity(o) * REACH)) > 0) return;
         if (!best || (o.thing.turn || 0) < (best.thing.turn || 0)) best = o;
       });
       return best;
@@ -828,8 +854,8 @@
       var best = null, soon = Infinity;
       items.forEach(function (o) {
         if (turn && o.thing.turn === turn) return;
-        var at = W - 11 - pillOf(o) * 0.9 + speed * o.k * REACH; // leggibile da qui in poi
-        var time = (o.x - at) / (speed * o.k);
+        var at = W - 11 - pillOf(o) * 0.9 + velocity(o) * REACH; // leggibile da qui in poi
+        var time = (o.x - at) / (velocity(o));
         if (time > 0 && time < soon) { soon = time; best = { x: at, y: o.y }; }
       });
       var x = best ? best.x + rand(-30, 20) : W * rand(0.35, 0.65);
@@ -854,7 +880,7 @@
         var p = { x: u * Math.cos(a) - v * Math.sin(a), y: u * Math.sin(a) + v * Math.cos(a) };
         var c = Math.max(0, top - o.y - p.y) + Math.max(0, o.y + p.y - bottom);
         if (!hits(o, o.x + p.x, o.y + p.y)) c += 60;
-        c += 3 * Math.max(0, cut(o, o.x + p.x - (near || still ? 0 : speed * o.k * REACH)));
+        c += 3 * Math.max(0, cut(o, o.x + p.x - (near || still ? 0 : velocity(o) * REACH)));
         if (near) c += Math.max(0, Math.hypot(p.x - near.x, p.y - near.y) - o.w * 0.2);
         if (c < cost) { cost = c; best = p; }
         if (!c) break;
@@ -972,13 +998,14 @@
       raf = 0;
       var dt = Math.min(0.05, (t - (last || t)) / 1000);
       last = t;
+      // Il cursore rallenta dolcemente l'intera fascia interessata: i prodotti
+      // conservano la distanza reciproca e l'altra fascia continua a scorrere.
+      for (var lane = 0; lane < 2; lane++) {
+        var target = hot && (hot.above ? 0 : 1) === lane ? 0.65 : 1;
+        lanePace[lane] += (target - lanePace[lane]) * Math.min(1, dt * 6);
+      }
       items.forEach(function (o) {
-        // sotto il cursore rallenta un po', così si legge il nome; poi recupera
-        // il ritardo, per tornare alla giusta distanza dagli altri
-        var pace = o === hot ? 0.6 : 1 + Math.min(0.6, o.late / base);
-        o.pace += (pace - o.pace) * Math.min(1, dt * 6);
-        o.late = Math.max(0, o.late + speed * o.k * (1 - o.pace) * dt);
-        o.at += speed * o.k * o.pace * dt / o.lap;
+        o.at += velocity(o) * dt / o.lap;
         if (o.at >= 1) {
           o.at -= 1;
           swap(o);
@@ -1006,18 +1033,18 @@
     }
 
     function build() {
-      models.forEach(function (el) {
-        var img = el.querySelector("img");
-        var m = { el: el, img: img, px: +img.getAttribute("width"), ratio: +img.getAttribute("width") / +img.getAttribute("height") || 1, name: el.getAttribute("data-name"), tilt: +el.getAttribute("data-tilt") || 40 };
-        if (img.complete && img.naturalWidth) prepareModel(m);
-        else img.addEventListener("load", function () { prepareModel(m); }, { once: true });
+      models.forEach(function (m) {
+        if (m.img.complete && m.img.naturalWidth) prepareModel(m);
+        else m.img.addEventListener("load", function () { prepareModel(m); }, { once: true });
         bench.push(m);
       });
+      // Le dimensioni naturali possono essere più precise di quelle dichiarate.
+      measureTrack();
       bench.sort(function () { return Math.random() - 0.5; });
       PLANES.forEach(function (p, i) {
         [true, false].forEach(function (above) {
           if (!bench.length) return;
-          var o = { k: p.k, above: above, at: (p.at + (above ? 0 : 0.5)) % 1, f: (i * 0.37 + (above ? 0.2 : 0.7)) % 1, pace: 1, late: 0 };
+          var o = { k: p.k, above: above, at: (p.at + (above ? 0 : 0.5 / planeCount)) % 1, f: (i * 0.37 + (above ? 0.2 : 0.7)) % 1 };
           items.push(o);
           swap(o);
           vary(o);
