@@ -616,12 +616,9 @@
     var TITLE = 0.8;
     // per ogni piano: vicinanza e punto del giro da cui parte (0 = entra da
     // destra, 1 = esce a sinistra) l'oggetto che passa sopra il titolo
-    // Ogni prodotto è in scena una volta sola: servono 6 prodotti per tre
-    // piani, con meno se ne usano due.
-    // La scena cresce con il catalogo: 2-4 piani, due oggetti per piano.
-    // Ogni piano occupa una profondità distinta e una fase diversa del giro;
-    // i prodotti in eccesso restano in panchina e subentrano a rotazione.
-    var planeCount = Math.max(2, Math.min(4, Math.ceil(models.length / 2)));
+    // 2-4 piani con due posti per piano; con un catalogo dispari almeno
+    // un prodotto resta in panchina e subentra quando un altro esce.
+    var planeCount = Math.max(2, Math.min(4, (still ? Math.ceil(models.length / 2) : Math.floor(models.length / 2))));
     var PLANES = Array.from({ length: planeCount }, function (_, i) {
       var t = planeCount === 1 ? 0 : i / (planeCount - 1);
       return { k: lerp(1.18, 0.45, t), at: (0.31 + i * 0.265) % 1 };
@@ -1008,15 +1005,20 @@
       });
     }
 
-    // chi entra: il primo della panchina, dove può c'è sempre un prodotto
-    // nuovo. I file piccoli stanno lontani, per non sgranarsi
+    // Preferisce i prodotti in attesa compatibili con la dimensione del
+    // piano, ma dopo due rinvii il primo entra comunque: nessuno resta escluso.
     function next(o) {
       var best = 0;
-      bench.some(function (m, i) {
-        best = i;
-        return m.px * 1.2 >= base * o.k * Math.sqrt(m.img.width / m.img.height || 1);
-      });
-      return bench.splice(best, 1)[0];
+      if ((bench[0].skips || 0) < 2) {
+        var eligible = bench.findIndex(function (m) {
+          return m.px * 1.2 >= base * o.k * Math.sqrt(m.img.width / m.img.height || 1);
+        });
+        if (eligible >= 0) best = eligible;
+      }
+      bench.slice(0, best).forEach(function (m) { m.skips = (m.skips || 0) + 1; });
+      var m = bench.splice(best, 1)[0];
+      m.skips = 0;
+      return m;
     }
 
     // il posto o passa al primo oggetto in panchina
@@ -1047,7 +1049,11 @@
       if (m.img.complete && m.img.naturalWidth) o.ready = ready;
       else {
         o.ready = null;
-        m.img.addEventListener("load", function () { o.ready = ready; if (entered) ready(); }, { once: true });
+        m.img.addEventListener("load", function () {
+          if (o.thing !== m) return;
+          o.ready = ready;
+          if (entered) ready();
+        }, { once: true });
       }
     }
 

@@ -1,4 +1,5 @@
 {
+ "2026": "2026",
  "Bridge manufacturing: prototipi e prime serie di prodotto con digital manufacturing e post-processing, senza stampi e senza minimi d'ordine.": "Bridge manufacturing: prototypes and first product runs with digital manufacturing and post-processing, no moulds and no minimum order.",
  "Accetta": "Accept",
  "Rifiuta": "Decline",
@@ -126,7 +127,6 @@
  "Segnatavolo, vasi, sottobicchieri, insegne e gadget: i progetti che Pleom ha disegnato e prodotto con la manifattura digitale.": "Table markers, vases, coasters, signs and gadgets: the projects Pleom has designed and produced with digital manufacturing.",
  "Progetti – Pleom": "Projects – Pleom",
  "Un set composto da 8 sottobicchieri realizzati a partire da fogli di sughero da 6mm, pensati per far nascere spontaneamente interazioni sociali tra i vari partecipanti ad una serata.": "A set of 8 coasters made from 6 mm cork sheets, designed to spark spontaneous social interactions among the guests of an evening.",
- "2026": "2026",
  "Anno": "Year",
  "Sughero": "Cork",
  "Materiale": "Material",
@@ -220,5 +220,16 @@
  "L'indirizzo che hai aperto non esiste o è stato spostato.": "The address you opened doesn’t exist or has been moved.",
  "<span class=\"visually-hidden\">404 — </span>Pagina non trovata": "<span class=\"visually-hidden\">404 — </span>Page not found",
  "Pagina non trovata — Pleom": "Page not found — Pleom",
- "© 2026 Pleom": "© 2026 Pleom"
+ "© 2026 Pleom": "© 2026 Pleom",
+ "Portachiavi custom": "Portachiavi custom",
+ "Portachiavi personalizzati": "Custom keyrings",
+ "Portachiavi personalizzati – Pleom": "Custom keyrings – Pleom",
+ "Portachiavi personalizzati: un progetto Pleom per FKA 059 con elementi sagomati, componenti metallici e dettagli colorati.": "Custom keyrings: a Pleom project for FKA 059 with shaped elements, metal components and colourful details.",
+ "Portachiavi personalizzati con due elementi sagomati colorati": "Custom keyrings with two colourful shaped elements",
+ "FKA 059": "FKA 059",
+ "per FKA 059": "for FKA 059",
+ "Portachiavi personalizzati composti da elementi sagomati, collegamenti metallici e dettagli cromatici. Un progetto su misura per FKA 059. Altre immagini e specifiche tecniche saranno aggiunte quando disponibili.": "Custom keyrings made of shaped elements, metal links and colourful details. A bespoke project for FKA 059. More images and technical specifications will be added when available.",
+ "Portachiavi brandizzati": "Keyrings",
+ "Vaso Twist": "Twist",
+ "Svuotatasche Globulo": "Globulo"
 }

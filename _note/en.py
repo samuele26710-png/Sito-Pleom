@@ -27,6 +27,7 @@ PAGINE = {
     'progetto-twist': 'project-twist',
     'progetto-allestimento-b2b': 'project-b2b-display',
     'progetto-portachiavi': 'project-keyrings',
+    'progetto-portachiavi-custom': 'project-custom-keyrings',
     'privacy': 'privacy',
     '404': '404',
 }
