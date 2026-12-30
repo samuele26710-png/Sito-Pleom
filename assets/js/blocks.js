@@ -625,6 +625,7 @@
     });
     var W = 0, H = 0, C = 0, base = 0, speed = 0, reach = 0.76; // lato e px al secondo a k = 1
     var items = [], bench = [], pointer = null, hot = null;
+    var titleGap = 0, navBottom = 0, labelWidth = 0;
     var visible = true, raf = 0, last = 0, touchTimer = 0, entered = false;
 
     function lerp(a, b, t) { return a + (b - a) * t; }
@@ -633,16 +634,27 @@
     function measure() {
       W = hero.clientWidth;
       H = hero.clientHeight;
+      // Misure del layout fuori dal ciclo di animazione (in particolare WebKit).
+      titleGap = title.offsetHeight / 2;
+      navBottom = nav.getBoundingClientRect().bottom;
+      labelWidth = 0;
       // centro del titolo: su telefono è più in basso di metà schermo
-      C = W > 1000 ? H / 2 : title.offsetTop + title.offsetHeight / 2;
+      C = W > 1000 ? H / 2 : title.offsetTop + titleGap;
       // nel design 1480 x 925 un oggetto a k = 1 ha lato medio 340px
       base = W > 1000 ? 340 * Math.max(0.62, Math.min(W / 1480, H / 925)) : Math.min(220, 66 + W * 0.187);
       speed = base * (W > 1000 ? 0.19 : 0.25);
       items.forEach(size);
     }
 
+    // Sul telefono aumenta soprattutto il piano lontano: resta riconoscibile
+    // senza affollare la fascia del titolo con gli oggetti in primo piano.
+    function visualSide(o) {
+      var scale = W > 1000 ? 1 : lerp(1.35, 1.08, (o.k - 0.45) / (1.18 - 0.45));
+      return base * o.k * scale;
+    }
+
     function size(o) {
-      var side = base * o.k;
+      var side = visualSide(o);
       var k = Math.sqrt(o.ratio);
       o.w = side * k;
       o.h = side / k;
@@ -661,8 +673,8 @@
     function placeY(o) {
       var a = o.rot * Math.PI / 180;
       var half = Math.sqrt(Math.pow(o.h * Math.cos(a), 2) + Math.pow(o.w * Math.sin(a), 2)) / 2;
-      var gap = title.offsetHeight / 2;
-      var bar = nav.getBoundingClientRect().bottom;
+      var gap = wide.matches ? titleGap : title.offsetHeight / 2;
+      var bar = wide.matches ? navBottom : nav.getBoundingClientRect().bottom;
       var lo, hi;
       if (o.above) {
         hi = C - gap - half;
@@ -713,6 +725,7 @@
       if (o) {
         o.el.classList.add("is-hot");
         label.textContent = o.name;
+        labelWidth = 0;
       }
       label.classList.toggle("is-on", !!o);
     }
@@ -720,15 +733,24 @@
     function updateHot() {
       var found = null;
       if (pointer) {
-        var r = hero.getBoundingClientRect();
+        // La Hero desktop è fissa: durante il moto degli oggetti si usano
+        // le coordinate del puntatore già calcolate dal relativo evento.
+        var px = pointer.localX, py = pointer.localY;
+        if (!wide.matches || px == null) {
+          var r = hero.getBoundingClientRect();
+          px = pointer.x - r.left;
+          py = pointer.y - r.top;
+        }
         items.forEach(function (o) {
-          if (hits(o, pointer.x - r.left, pointer.y - r.top) && (!found || o.k > found.k)) found = o;
+          if (hits(o, px, py) && (!found || o.k > found.k)) found = o;
         });
       }
       setHot(found);
       if (found) {
-        var x = Math.max(8, Math.min(pointer.x + 11, W - label.offsetWidth - 8));
-        label.style.transform = "translate(" + x + "px, " + Math.max(8, pointer.y - 31) + "px)";
+        if (!labelWidth) labelWidth = label.offsetWidth;
+        var x = Math.max(8, Math.min(pointer.x + 11, W - labelWidth - 8));
+        var transform = "translate(" + x + "px, " + Math.max(8, pointer.y - 31) + "px)";
+        if (label.style.transform !== transform) label.style.transform = transform;
       }
     }
 
@@ -938,7 +960,9 @@
 
     function draw(o) {
       o.x = W + o.out - o.at * o.lap;
-      o.el.style.transform = "translate(" + (o.x - o.w / 2).toFixed(2) + "px, " + (o.y - o.h / 2).toFixed(2) + "px) rotate(" + o.rot.toFixed(2) + "deg)";
+      var xy = (o.x - o.w / 2).toFixed(2) + "px, " + (o.y - o.h / 2).toFixed(2) + "px";
+      // Trasformazioni sul livello di compositing, senza cambiare la geometria.
+      o.el.style.transform = (wide.matches ? "translate3d(" + xy + ", 0)" : "translate(" + xy + ")") + " rotate(" + o.rot.toFixed(2) + "deg)";
     }
 
     function frame(t) {
@@ -956,7 +980,7 @@
           o.at -= 1;
           swap(o);
           vary(o);
-          if (o.ready) o.ready();
+          if (o.ready) o.ready(false);
         }
         draw(o);
       });
@@ -969,10 +993,22 @@
       if (!raf && visible && !still && !document.hidden) raf = requestAnimationFrame(frame);
     }
 
+    // Prepariamo proporzioni e maschera alpha anche per i prodotti in attesa,
+    // al caricamento dell'immagine, non quando entrano nel fotogramma.
+    function prepareModel(m) {
+      if (m.maskReady || !m.img.naturalWidth) return;
+      m.ratio = m.img.naturalWidth / m.img.naturalHeight || m.ratio;
+      readMask(m);
+      m.maskReady = true;
+    }
+
     function build() {
       models.forEach(function (el) {
         var img = el.querySelector("img");
-        bench.push({ el: el, img: img, px: +img.getAttribute("width"), name: el.getAttribute("data-name"), tilt: +el.getAttribute("data-tilt") || 40 });
+        var m = { el: el, img: img, px: +img.getAttribute("width"), ratio: +img.getAttribute("width") / +img.getAttribute("height") || 1, name: el.getAttribute("data-name"), tilt: +el.getAttribute("data-tilt") || 40 };
+        if (img.complete && img.naturalWidth) prepareModel(m);
+        else img.addEventListener("load", function () { prepareModel(m); }, { once: true });
+        bench.push(m);
       });
       bench.sort(function () { return Math.random() - 0.5; });
       PLANES.forEach(function (p, i) {
@@ -1011,7 +1047,7 @@
       var best = 0;
       if ((bench[0].skips || 0) < 2) {
         var eligible = bench.findIndex(function (m) {
-          return m.px * 1.2 >= base * o.k * Math.sqrt(m.img.width / m.img.height || 1);
+          return m.px * 1.2 >= visualSide(o) * Math.sqrt(m.ratio || 1);
         });
         if (eligible >= 0) best = eligible;
       }
@@ -1037,13 +1073,16 @@
       o.name = m.name;
       o.tilt = m.tilt;
       o.mask = m.mask;
-      o.ratio = m.img.width / m.img.height || 1;
-      function ready() {
+      o.ratio = m.ratio || 1;
+      function ready(drawNow) {
         if (o.thing !== m) return;
-        o.ratio = m.img.naturalWidth / m.img.naturalHeight || o.ratio;
-        if (!m.mask) { readMask(o); m.mask = o.mask; }
-        size(o);
-        draw(o);
+        prepareModel(m);
+        o.mask = m.mask;
+        if (o.ratio !== m.ratio) {
+          o.ratio = m.ratio;
+          size(o);
+        }
+        if (drawNow !== false) draw(o);
         m.el.classList.add("is-on");
       }
       if (m.img.complete && m.img.naturalWidth) o.ready = ready;
@@ -1061,6 +1100,8 @@
     build();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
       items.concat(bench).forEach(function (o) { (o.thing || o).pill = 0; });
+      measure();
+      items.forEach(draw);
     });
     enter();
     play();
@@ -1070,6 +1111,11 @@
     hero.addEventListener("pointermove", function (e) {
       if (e.pointerType !== "mouse") return;
       pointer = { x: e.clientX, y: e.clientY };
+      if (wide.matches) {
+        var r = hero.getBoundingClientRect();
+        pointer.localX = e.clientX - r.left;
+        pointer.localY = e.clientY - r.top;
+      }
       if (still) updateHot();
     });
     hero.addEventListener("pointerleave", function () { pointer = null; updateHot(); });
@@ -1086,6 +1132,11 @@
       // su telefono l'altezza cambia con le barre del browser: conta la larghezza
       if (hero.clientWidth === W && hero.clientHeight === H) return;
       measure();
+      if (pointer && wide.matches) {
+        var r = hero.getBoundingClientRect();
+        pointer.localX = pointer.x - r.left;
+        pointer.localY = pointer.y - r.top;
+      }
       items.forEach(draw);
     });
     document.addEventListener("visibilitychange", function () { last = 0; play(); });
