@@ -612,7 +612,7 @@
       return { el: el, img: img, px: +img.getAttribute("width"), ratio: (+img.getAttribute("width") || img.naturalWidth || 1) / (+img.getAttribute("height") || img.naturalHeight || 1), name: el.getAttribute("data-name"), tilt: +el.getAttribute("data-tilt") || 40 };
     });
     var TITLE = 0.8;
-    // Due fasce; su mobile un solo oggetto per fascia, su desktop due.
+    // Due fasce; sul telefono due posti sopra il titolo e uno sotto.
     // Ogni nuovo ingresso cambia piano: più vicino = più grande e più veloce.
     var DEPTHS = [1.18, 0.45, 0.95, 0.65];
     var depthCursor = [0, 2];
@@ -620,12 +620,22 @@
     var items = [], bench = [], lanes = [[], []], pointer = null, hot = null;
     var titleGap = 0, navBottom = 0, labelWidth = 0;
     var visible = true, raf = 0, last = 0, touchTimer = 0, entered = false;
+    // Safari desktop può far scattare le trasformazioni scritte via JS.
+    // Lì lasciamo al motore nativo il movimento, con fallback ai RAF.
+    var nativeSafari = typeof navigator !== "undefined" &&
+      /Version\/[\d.]+.*Safari\//.test(navigator.userAgent) &&
+      !/Chrome|Chromium|CriOS|FxiOS|Edg|Android/.test(navigator.userAgent) &&
+      !(navigator.maxTouchPoints > 1) &&
+      models.every(function (m) { return typeof m.el.animate === "function"; });
+    var nativeFailed = false;
+    function useNative() { return nativeSafari && !nativeFailed && wide.matches && !still; }
 
     function lerp(a, b, t) { return a + (b - a) * t; }
     function rand(a, b) { return lerp(a, b, Math.random()); }
 
     function measure() {
       var oldW = W;
+      items.forEach(stopMotion);
       W = hero.clientWidth;
       H = hero.clientHeight;
       // Misure del layout fuori dal ciclo di animazione (in particolare WebKit).
@@ -644,7 +654,7 @@
       });
       [true, false].forEach(function (above) {
         var list = lane(above);
-        while (!still && list.length > capacity()) {
+        while (!still && list.length > capacity(above)) {
           var excess = list[list.length - 1];
           release(excess);
           items.splice(items.indexOf(excess), 1);
@@ -663,8 +673,8 @@
       return base * o.k * scale;
     }
 
-    function capacity() {
-      return still ? Math.min(3, Math.ceil(models.length / 2)) : wide.matches ? 2 : 1;
+    function capacity(above) {
+      return still ? Math.min(3, Math.ceil(models.length / 2)) : (wide.matches || above ? 2 : 1);
     }
 
     function lane(above) {
@@ -990,10 +1000,57 @@
     if (still) tag.classList.add("is-still");
     if (still) setInterval(function () { if (visible && !document.hidden) runTag(0.25); }, 250);
 
+    function transformAt(o, x) {
+      var xy = (x - o.w / 2).toFixed(2) + "px, " + (o.y - o.h / 2).toFixed(2) + "px";
+      return (wide.matches ? "translate3d(" + xy + ", 0)" : "translate(" + xy + ")") + " rotate(" + o.rot.toFixed(2) + "deg)";
+    }
+
+    function syncMotion(o) {
+      var m = o.motion;
+      if (!m || m.animation.currentTime == null) return;
+      var t = Math.max(0, Math.min(m.duration, Number(m.animation.currentTime)));
+      if (!isFinite(t)) return;
+      o.x = lerp(m.from, m.to, t / m.duration);
+      o.v = m.nominal * m.rate;
+    }
+
+    function stopMotion(o) {
+      if (!o.motion) return;
+      syncMotion(o);
+      o.el.style.transform = transformAt(o, o.x);
+      o.motion.animation.cancel();
+      o.motion = null;
+    }
+
+    function setRate(o, rate) {
+      var m = o.motion;
+      if (!m || Math.abs(rate - m.rate) < 0.008) return;
+      // updatePlaybackRate sincronizza la posizione del compositor.
+      if (typeof m.animation.updatePlaybackRate === "function") m.animation.updatePlaybackRate(rate);
+      else m.animation.playbackRate = rate;
+      m.rate = rate;
+    }
+
     function draw(o) {
-      var xy = (o.x - o.w / 2).toFixed(2) + "px, " + (o.y - o.h / 2).toFixed(2) + "px";
-      // Trasformazioni sul livello di compositing, senza cambiare la geometria.
-      o.el.style.transform = (wide.matches ? "translate3d(" + xy + ", 0)" : "translate(" + xy + ")") + " rotate(" + o.rot.toFixed(2) + "deg)";
+      if (useNative() && entered && visible && !document.hidden) {
+        if (o.motion) return;
+        var from = o.x, to = -o.halfW - 1, nominal = speed * o.k;
+        if (from > to && nominal > 0) {
+          try {
+            var duration = (from - to) * 1000 / nominal;
+            var animation = o.el.animate([
+              { transform: transformAt(o, from) }, { transform: transformAt(o, to) }
+            ], { duration: duration, easing: "linear", fill: "forwards" });
+            o.motion = { animation: animation, from: from, to: to, duration: duration, nominal: nominal, rate: 1 };
+            setRate(o, Math.max(0.01, Math.min(1, velocity(o) / nominal)));
+            return;
+          } catch (e) {
+            nativeFailed = true;
+            items.forEach(stopMotion);
+          }
+        }
+      }
+      o.el.style.transform = transformAt(o, o.x);
     }
 
     // Un nuovo oggetto più veloce entra solo quando può arrivare a sinistra
@@ -1001,7 +1058,7 @@
     // fascia, non soltanto per l'oggetto più vicino all'ingresso.
     function canSpawn(above, k) {
       var list = lane(above);
-      if (list.length >= capacity() || !bench.length) return false;
+      if (list.length >= capacity(above) || !bench.length) return false;
       var v = speed * k;
       return list.every(function (o) {
         var right = o.x + o.halfW;
@@ -1031,6 +1088,7 @@
       if (!o.thing) return;
       if (hot === o) setHot(null);
       if (tagged === o) hideTag(0.4);
+      stopMotion(o);
       o.thing.el.style.transition = "none";
       o.thing.el.classList.remove("is-on");
       bench.push(o.thing);
@@ -1075,8 +1133,51 @@
       play();
     }
 
+    // Tick di controllo a circa 25 Hz. I fotogrammi intermedi sono prodotti
+    // dal browser: niente scritture di transform a ogni RAF su Safari.
+    function nativeFrame(t) {
+      raf = 0;
+      if (!visible || document.hidden) { items.forEach(stopMotion); return; }
+      if (!entered || (last && t - last < 40)) { play(); return; }
+      var dt = last ? Math.min(0.2, (t - last) / 1000) : 0.04;
+      last = t;
+      items.forEach(draw);
+      if (!useNative()) { last = 0; play(); return; }
+      items.forEach(syncMotion);
+      updateHot();
+      [true, false].forEach(function (above) {
+        var ahead = null;
+        lane(above).forEach(function (o) {
+          var nominal = speed * o.k;
+          o.pace += ((o === hot ? 0.65 : 1) - o.pace) * Math.min(1, dt * 6);
+          var v = nominal * o.pace;
+          if (ahead) {
+            var minX = ahead.x + ahead.halfW + spacing + o.halfW;
+            if (o.x < minX) {
+              stopMotion(o);
+              o.x = Math.max(o.x, minX);
+              draw(o);
+            }
+            // Stima conservativa fino all'uscita di chi precede: niente
+            // sorpassi nemmeno se JavaScript resta occupato per qualche frame.
+            var time = Math.max(0.1, (ahead.x + ahead.halfW + 1) / Math.max(1, ahead.v));
+            v = Math.min(v, ahead.v + Math.max(0, o.x - minX) / time);
+          }
+          setRate(o, Math.max(0.01, v / nominal));
+          o.v = o.motion ? nominal * o.motion.rate : v;
+          ahead = o;
+        });
+      });
+      for (var i = items.length - 1; i >= 0; i--) {
+        var o = items[i];
+        if (o.x + o.halfW <= 0) { release(o); items.splice(i, 1); }
+      }
+      [true, false].forEach(function (above) { spawn(above); });
+      play();
+    }
+
     function play() {
-      if (!raf && visible && !still && !document.hidden) raf = requestAnimationFrame(frame);
+      if (!raf && visible && !still && !document.hidden) raf = requestAnimationFrame(useNative() ? nativeFrame : frame);
     }
 
     // Prepariamo proporzioni e maschera alpha anche per i prodotti in attesa,
@@ -1095,11 +1196,12 @@
         bench.push(m);
       });
       bench.sort(function () { return Math.random() - 0.5; });
-      var count = capacity();
+      var count = Math.max(capacity(true), capacity(false));
       for (var i = 0; i < count; i++) {
         [true, false].forEach(function (above) {
-          if (!bench.length) return;
-          var fraction = count === 1 ? (above ? 0.7 : 0.28) : (i + (above ? 0.55 : 0.28)) / count;
+          var n = capacity(above);
+          if (!bench.length || i >= n) return;
+          var fraction = n === 1 ? (above ? 0.7 : 0.28) : (i + (above ? 0.55 : 0.28)) / n;
           var list = lane(above);
           var ahead = list[list.length - 1];
           var o = spawn(above, W * fraction);
@@ -1161,6 +1263,7 @@
         prepareModel(m);
         o.mask = m.mask;
         if (o.ratio !== m.ratio) {
+          stopMotion(o);
           o.ratio = m.ratio;
           size(o);
         }
@@ -1188,7 +1291,7 @@
     enter();
     play();
     // tornando indietro da un'altra pagina il browser la ripresenta com'era
-    window.addEventListener("pageshow", function (e) { if (e.persisted) { last = 0; enter(); play(); } });
+    window.addEventListener("pageshow", function (e) { if (e.persisted) { items.forEach(stopMotion); last = 0; enter(); play(); } });
 
     hero.addEventListener("pointermove", function (e) {
       if (e.pointerType !== "mouse") return;
@@ -1221,11 +1324,15 @@
       }
       items.forEach(draw);
     });
-    document.addEventListener("visibilitychange", function () { last = 0; play(); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) items.forEach(stopMotion);
+      last = 0;
+      play();
+    });
     onHeroVisible = function (on) {
       visible = on;
       last = 0;
-      if (!on) { pointer = null; setHot(null); hideTag(0.8); }
+      if (!on) { items.forEach(stopMotion); pointer = null; setHot(null); hideTag(0.8); }
       play();
     };
   })();
