@@ -37,6 +37,15 @@
     view.content += ", maximum-scale=1";
   }
 
+  /* ---------- Fondo della pagina grigio come il footer (blocks.css) ---------- */
+
+  var foot = document.querySelector("footer");
+  if (foot && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (list) {
+      document.documentElement.classList.toggle("at-foot", list[list.length - 1].isIntersecting);
+    }, { threshold: 0.2 }).observe(foot);
+  }
+
   /* ---------- Lingua (menu a tendina nel footer) ---------- */
 
   document.querySelectorAll("[data-lang]").forEach(function (menu) {

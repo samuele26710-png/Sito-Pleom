@@ -1239,6 +1239,27 @@ footer {
   background: var(--surface);
 }
 
+.legal-page footer {
+  background: var(--ink);
+}
+
+/* In fondo alla pagina Safari colora con lo sfondo del body tutto ciò che sta
+   oltre: dietro la barra di ricerca e quando si tira la pagina. Arrivati al
+   footer (.at-foot, main.js) diventa grigio come lui; il colore della pagina
+   passa a main, quindi sopra non cambia niente */
+.at-foot,
+.at-foot body.new-home {
+  background: #eeeeee;
+}
+
+.at-foot .new-home main {
+  background: var(--surface);
+}
+
+.at-foot .new-home:is(.legal-page, .page-404) main {
+  background: var(--ink);
+}
+
 /* su telefono e tablet la pagina riempie lo schermo (anche dietro la barra del
    browser): il footer si vede solo scorrendo. Come nell'ultimo blocco della
    home, il contenuto resta fermo (sticky) mentre il footer sale; quando il
