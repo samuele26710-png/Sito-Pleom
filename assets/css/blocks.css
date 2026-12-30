@@ -1611,7 +1611,8 @@ footer {
   .dots {
     --dot: 8px;
     --step: 15px;
-    --pill: calc(var(--dot) + var(--step));
+    /* quanto la pillola è più lunga di un pallino */
+    --more: 10px;
     position: relative;
     z-index: 1;
     grid-row: 2;
@@ -1619,7 +1620,7 @@ footer {
     align-self: end;
     justify-self: center;
     display: flex;
-    width: calc(var(--n) * var(--step) + var(--dot));
+    width: calc((var(--n) - 1) * var(--step) + var(--more) + var(--dot));
     /* il centro dei pallini, sotto il bordo della card */
     --drop: max(0.32 * var(--space), min(10px, 0.5 * var(--space)));
     margin-bottom: calc(-12px - var(--drop));
@@ -1641,12 +1642,12 @@ footer {
   }
 
   .dots [aria-current] ~ button::before {
-    transform: translateX(calc((var(--k) + 1) * var(--step)));
+    transform: translateX(calc(var(--k) * var(--step) + var(--more)));
   }
 
   .dots::after {
     --k: var(--i);
-    width: var(--pill);
+    width: calc(var(--dot) + var(--more));
     background: var(--black);
   }
 
