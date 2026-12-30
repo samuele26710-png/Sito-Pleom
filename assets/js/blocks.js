@@ -227,6 +227,7 @@
       raf = last = 0;
       idle = true;
       pos = heroOn = null;
+      setFree(false);
       blocks.forEach(function (b) {
         b.o = -1;
         b.y = b.extra = 0;
@@ -271,6 +272,7 @@
     var way = 0, tip = 0;
     function pick() {
       if (settling) return;
+      if (free && follow()) return;
       var p = Math.max(0, Math.min(blocks.length - 1, window.scrollY / step));
       if ((p - tip) * way > 0) tip = p;
       else if (Math.abs(p - tip) > 0.1) { way = p > tip ? 1 : -1; tip = p; }
@@ -279,10 +281,57 @@
 
     function goTo(b) { window.scrollTo({ top: mode === "stage" ? b.top : stop(b), behavior: "instant" }); }
 
+    /* Footer: arrivati all'ultimo blocco la pagina torna a scorrere davvero
+       (niente scroll-snap, il dito non è più un comando). Il blocco è sticky:
+       resta fermo mentre il footer sale, e quando il footer è a --space dal
+       testo scorrono insieme (blocks.css). Risalendo ci si ferma sull'ultimo
+       blocco; da lì una nuova strisciata torna al precedente. */
+    var free = false, under = false, touching = false, calmTimer = 0;
+    var end = blocks[blocks.length - 1];
+
+    function setFree(on) {
+      if (free === on) return;
+      free = on;
+      under = false;
+      root.classList.toggle("is-free", on);
+    }
+
+    function isTyping() { return root.classList.contains("is-typing"); }
+
+    // false: si sta risalendo ai blocchi prima (rotella, tastiera)
+    function follow() {
+      if (isTyping()) return true;
+      var over = stop(end) - window.scrollY;
+      if (over < -2) under = true;
+      else if (over > 1) {
+        if (!under) { setFree(false); return false; }
+        // si è tornati su dal footer: il blocco è fermo per tutta questa
+        // strada, quindi riportare la pagina al suo posto non si vede
+        if (!touching || over > step / 2) goTo(end);
+      }
+      return true;
+    }
+
+    // la pagina si è fermata
+    function calm() {
+      if (mode !== "snap" || settling || touching || isTyping() || blocks[shown] !== end) return;
+      var over = stop(end) - window.scrollY;
+      if (over > 1) goTo(end);
+      setFree(true);
+      if (over > -2) under = false;
+    }
+
+    function calmSoon() {
+      clearTimeout(calmTimer);
+      calmTimer = setTimeout(calm, 160);
+    }
+
     // Mostra un blocco senza scorrere la pagina, che si allinea quando la
     // dissolvenza è finita (settle)
     var settling = 0;
     function turnTo(i) {
+      if (free && window.scrollY > stop(end)) goTo(end);
+      setFree(false);
       clearTimeout(settling);
       settling = setTimeout(settle, 1400);
       // l'ultimo è al suo posto solo da quando comincia il penultimo
@@ -295,24 +344,19 @@
       clearTimeout(settling);
       settling = way = 0;
       tip = shown;
-      if (mode === "snap") goTo(blocks[shown]);
+      if (mode !== "snap") return;
+      goTo(blocks[shown]);
+      setFree(blocks[shown] === end);
     }
 
-    // una strisciata, breve o lunga, cambia un blocco solo; dopo l'ultimo c'è
-    // il footer, che scorre davvero
-    function turn(dir) {
-      var end = blocks.length - 1;
-      var under = !settling && window.scrollY > stop(blocks[end]) + 2;
-      if (under || (dir > 0 && shown === end)) {
-        settle();
-        window.scrollTo({ top: dir > 0 ? root.scrollHeight : stop(blocks[end]), behavior: "smooth" });
-      } else if (blocks[shown + dir]) turnTo(shown + dir);
-    }
+    // una strisciata, breve o lunga, cambia un blocco solo
+    function turn(dir) { if (blocks[shown + dir]) turnTo(shown + dir); }
 
     var finger = null;
     document.addEventListener("touchstart", function (e) {
       var t = e.touches[0];
-      finger = mode === "snap" && e.touches.length === 1 && !root.classList.contains("is-typing") &&
+      touching = true;
+      finger = mode === "snap" && e.touches.length === 1 && !isTyping() &&
         !e.target.closest(".mobile-menu, .cookie-banner")
         ? { x: t.clientX, y: t.clientY, on: false, done: document.body.classList.contains("menu-open") } : null;
     }, { passive: true });
@@ -320,8 +364,16 @@
       if (!finger) return;
       var dx = e.touches[0].clientX - finger.x, dy = e.touches[0].clientY - finger.y;
       if (!finger.on) {
+        if (!dx && !dy) return;
         // di lato scorrono i caroselli; in giù dal primo blocco si ricarica la pagina
         if (Math.abs(dx) > Math.abs(dy) || (dy > 0 && !shown && !settling)) { finger = null; return; }
+        // dall'ultimo blocco in giù, e sul footer, scorre la pagina
+        if (!finger.done && blocks[shown] === end && (dy < 0 || window.scrollY > stop(end) + 2)) {
+          settle();
+          setFree(true);
+          finger = null;
+          return;
+        }
         finger.on = true;
       }
       if (e.cancelable) e.preventDefault();
@@ -329,6 +381,12 @@
       finger.done = true;
       turn(dy < 0 ? 1 : -1);
     }, { passive: false });
+    ["touchend", "touchcancel"].forEach(function (name) {
+      document.addEventListener(name, function (e) {
+        touching = e.touches.length > 0;
+        calmSoon();
+      }, { passive: true });
+    });
 
     // i link a un blocco ci arrivano subito, senza sfogliare gli altri
     document.addEventListener("click", function (e) {
@@ -343,7 +401,13 @@
     document.addEventListener("focusin", function (e) {
       if (e.target.matches("input:not([type=checkbox]), textarea, select")) { settle(); root.classList.add("is-typing"); }
     });
-    document.addEventListener("focusout", function () { root.classList.remove("is-typing"); });
+    document.addEventListener("focusout", function (e) {
+      root.classList.remove("is-typing");
+      // la tastiera può aver spostato la pagina: il form torna al suo posto
+      if (free && end.el.contains(e.target)) setTimeout(function () {
+        if (free && !isTyping()) goTo(end);
+      }, 160);
+    });
 
     /* ---- blocchi uno sotto l'altro ---- */
 
@@ -382,7 +446,10 @@
           // misure senza transizioni, altrimenti si leggono altezze a metà
           document.body.classList.add("is-measuring");
           setMode("snap");
-          if (blocks.some(function (b) { return b.content.offsetHeight > vh + 1; })) setMode("flow");
+          // lo spazio sotto il testo (quello dal footer) può restare fuori
+          if (blocks.some(function (b) {
+            return b.content.offsetHeight - parseFloat(getComputedStyle(b.content).paddingBottom) > vh + 1;
+          })) setMode("flow");
           document.body.offsetWidth;
           document.body.classList.remove("is-measuring");
           if (size && mode === "snap") goTo(blocks[shown]);
@@ -411,7 +478,6 @@
       blocks.forEach(function (b) { b.top = b.el.offsetTop; });
       // da qui in poi il footer è nello schermo: l'ultimo blocco lo segue
       if (scrub) range = host.el.offsetHeight - host.extra - (FADE + 0.15) * vh;
-      var end = blocks[blocks.length - 1];
       release = end.top + end.el.offsetHeight - end.content.offsetHeight + end.extra;
       wake();
     }
@@ -480,7 +546,7 @@
     function wake() { if (!raf) raf = requestAnimationFrame(frame); }
 
     window.addEventListener("scroll", function () {
-      if (mode === "snap") pick();
+      if (mode === "snap") { pick(); calmSoon(); }
       if (mode !== "stage") return;
       idle = false;
       clearTimeout(idleTimer);
@@ -491,7 +557,7 @@
     // con il tasto Tab si arriva anche ai blocchi non visibili: ci si sposta
     blocks.forEach(function (b, i) {
       b.content.addEventListener("focusin", function (e) {
-        if (mode === "snap" && i !== shown) { goTo(b); pick(); }
+        if (mode === "snap" && i !== shown) { setFree(false); goTo(b); pick(); }
         if (mode !== "stage") return;
         var y = b.top, step = -1;
         // una card del processo non ancora apparsa: si va alla sua fase
@@ -515,6 +581,7 @@
     function toHash() {
       var b = blocks.filter(function (x) { return "#" + x.el.id === location.hash; })[0];
       if (!b) return;
+      setFree(false);
       if (mode === "flow") window.scrollTo({ top: b.el.offsetTop - nav.offsetHeight, behavior: "instant" });
       else goTo(b);
       if (mode === "snap") pick();

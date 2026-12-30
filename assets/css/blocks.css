@@ -149,8 +149,9 @@
     scroll-behavior: auto;
   }
 
-  /* mentre si scrive nel form lo scroll è libero */
-  .has-snap.is-typing {
+  /* mentre si scrive nel form, e dall'ultimo blocco in giù, lo scroll è libero */
+  .has-snap.is-typing,
+  .has-snap.is-free {
     scroll-snap-type: none;
   }
 
@@ -198,8 +199,8 @@
   }
 
   /* L'ultimo blocco parte insieme al precedente e resta attaccato in alto
-     (sticky) finché non arriva il footer, che lo spinge via scorrendo: è
-     fermo come gli altri, ma senza script. */
+     (sticky) mentre il footer sale; quando il footer è a --space dal testo lo
+     spinge via, e la pagina scorre normalmente. */
   .is-snap .block:last-child {
     height: calc(var(--step) + var(--lh));
     margin-top: calc(-1 * var(--step));
@@ -213,7 +214,6 @@
 
   .is-snap footer {
     position: relative;
-    scroll-snap-align: end;
   }
 }
 
@@ -1123,10 +1123,6 @@ html:has(.viewer[open]) {
 }
 
 @media (max-width: 1000px) {
-  .project .archive-pin {
-    padding-bottom: 40px;
-  }
-
   .project .sheet {
     margin-top: var(--space);
   }
@@ -1251,10 +1247,17 @@ footer {
 }
 
 /* su telefono e tablet la pagina riempie lo schermo (anche dietro la barra del
-   browser): il footer si vede solo scorrendo */
+   browser): il footer si vede solo scorrendo. Come nell'ultimo blocco della
+   home, il contenuto resta fermo (sticky) mentre il footer sale; quando il
+   footer è a --space dal contenuto, scorrono insieme */
 @media (max-width: 1000px) {
   .new-home:not(.home, .legal-page, .page-404) main {
     min-height: max(var(--lh), 100lvh);
+  }
+
+  .new-home:not(.home, .legal-page, .page-404) main > section {
+    position: sticky;
+    top: 0;
   }
 }
 
@@ -1434,6 +1437,16 @@ div.footer-legal {
 
   .block:not(.block--hero) .block-content > .block-text {
     margin-top: -0.3em;
+  }
+
+  /* dove sotto c'è il footer il contenuto finisce a --space dal testo */
+  .block:not(.block--hero):last-child .block-content {
+    min-height: 0;
+    padding-bottom: var(--space);
+  }
+
+  .block:not(.block--hero):last-child .block-content > .block-text {
+    margin-bottom: -0.29em;
   }
 
   .process,
