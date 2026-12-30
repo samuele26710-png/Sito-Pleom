@@ -1226,24 +1226,17 @@ html:has(.viewer[open]) {
 }
 
 /* ---------- Footer ----------
-   Una card nera come le altre, sul bianco della pagina: link e lingua, sotto
-   il copyright. */
+   Un foglio grigio largo quanto lo schermo, con gli angoli in alto tondi: link
+   e lingua, sotto una riga con copyright, privacy e cookie. */
 
 footer {
   position: relative;
   z-index: 3;
-  box-sizing: border-box;
   width: 100%;
-  padding: 0 var(--pad-x) var(--pad-x);
 }
 
 .new-home:not(.legal-page, .page-404) footer {
   background: var(--surface);
-}
-
-.legal-page footer,
-.page-404 footer {
-  padding-top: 40px;
 }
 
 /* su telefono e tablet la pagina riempie lo schermo (anche dietro la barra del
@@ -1261,51 +1254,48 @@ footer {
   }
 }
 
+/* misure del design (telefono): in vw quelle orizzontali, il resto in em */
 .footer-card {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 30px 16px;
+  grid-template-columns: 47.4vw 1fr;
+  gap: 1.4em 0;
   box-sizing: border-box;
-  padding: 30px calc(var(--in, 16px) + 11px);
-  border-radius: 34px;
-  background: var(--black);
-  color: #ffffff;
-  font-size: var(--text, 1rem);
-  line-height: 1.25;
+  padding: 2.36em 0 1.2em min(10.2vw, 60px);
+  border-radius: min(11.5vw, 60px) min(11.5vw, 60px) 0 0;
+  background: #eeeeee;
+  color: #5f5f5f;
+  font-size: clamp(1rem, 4.7vw, 1.2rem);
+  line-height: 1.2;
 }
 
 .footer-card p {
   margin: 0;
 }
 
-.footer-card .footer-legal {
-  grid-column: 1 / -1;
-}
-
 .footer-col {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: 0.33em;
 }
 
 .footer-col p {
+  margin-bottom: 0.2em;
   font-weight: 600;
 }
 
-/* menu a tendina della lingua, come quello del form */
+/* menu a tendina della lingua */
 .footer-col select {
   box-sizing: border-box;
-  height: 44px;
-  margin: 0;
-  padding: 0 44px 0 18px;
+  height: 2.18em;
+  margin: 0.3em 0 0;
+  padding: 0 1.85em 0 0.78em;
   border: 0;
-  border-radius: 22px;
-  background: #2a2a2a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23fff' stroke-width='1.8'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 18px center / 12px 8px;
-  color: #ffffff;
+  border-radius: 1.09em;
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 32' fill='none' stroke='%235f5f5f' stroke-width='3'%3E%3Cpath d='M15 0v29M1.5 15.5L15 29l13.5-13.5'/%3E%3C/svg%3E") no-repeat right 0.82em center / 0.67em 0.71em;
+  color: inherit;
+  /* mai sotto i 16px su telefono: iOS ingrandirebbe la pagina */
   font: inherit;
-  /* sotto i 16px iOS ingrandisce la pagina quando si apre il menu */
-  font-size: max(16px, 1em);
   letter-spacing: inherit;
   -webkit-appearance: none;
   appearance: none;
@@ -1314,19 +1304,21 @@ footer {
 }
 
 .footer-col select:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid #5f5f5f;
   outline-offset: 2px;
 }
 
 .footer-legal {
+  grid-column: 1 / -1;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px 20px;
-  color: #8f8f8f;
+  margin-top: 0.55em;
+  white-space: nowrap;
 }
 
-div.footer-legal {
-  margin-top: -22px;
+.footer-legal a::before {
+  content: "–";
+  display: inline-block;
+  margin: 0 0.72em;
 }
 
 @media (hover: hover) {
@@ -1335,7 +1327,7 @@ div.footer-legal {
   }
 
   .footer-col select:hover {
-    background-color: #3a3a3a;
+    background-color: #f8f8f8;
   }
 }
 
@@ -1348,7 +1340,11 @@ div.footer-legal {
   .footer-card a::after {
     content: "";
     position: absolute;
-    inset: -5px -8px;
+    inset: -3px -8px;
+  }
+
+  .footer-legal a::after {
+    inset: -10px -4px -10px 2em;
   }
 }
 
@@ -2298,42 +2294,26 @@ div.footer-legal {
   }
 }
 
-/* footer, desktop */
+/* footer, desktop: i testi partono dove partono quelli della pagina */
 @media (min-width: 1001px) {
-  footer {
-    padding-bottom: calc(55 * var(--u));
-  }
-
   .footer-card {
     grid-template-columns: repeat(2, calc(240 * var(--u))) 1fr auto;
-    gap: calc(70 * var(--u)) 0;
-    padding: calc(48 * var(--u)) calc(56 * var(--u)) calc(44 * var(--u));
-    border-radius: calc(50 * var(--u));
+    gap: calc(52 * var(--u)) 0;
+    padding: calc(60 * var(--u)) var(--pad-x) calc(44 * var(--u));
+    border-radius: calc(60 * var(--u)) calc(60 * var(--u)) 0 0;
     font-size: max(13px, calc(20 * var(--u)));
-    line-height: 1.2;
   }
 
   .footer-col {
-    gap: calc(13 * var(--u));
+    gap: 0.5em;
   }
 
   .footer-col:nth-child(3) {
     grid-column: 4;
   }
 
-  .footer-col select {
-    height: max(34px, calc(48 * var(--u)));
-    font-size: 1em;
-  }
-
-  .footer-card p.footer-legal {
-    grid-column: 1 / 4;
-  }
-
-  .footer-card div.footer-legal {
-    grid-column: 4;
-    gap: 0 calc(36 * var(--u));
-    margin: 0;
+  .footer-legal {
+    margin-top: 0;
   }
 }
 
