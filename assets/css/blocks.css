@@ -2307,7 +2307,7 @@ footer {
   /* una pillola sola: casella e testo a sinistra, a destra il pulsante bianco */
   .contact-last {
     grid-column: 1 / -1;
-    grid-template-columns: 1fr calc(286 * var(--u));
+    grid-template-columns: 1fr calc(230 * var(--u));
     gap: calc(12 * var(--u));
     box-sizing: border-box;
     padding: calc(12 * var(--u));
