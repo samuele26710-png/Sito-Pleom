@@ -612,7 +612,7 @@
       return { el: el, img: img, px: +img.getAttribute("width"), ratio: (+img.getAttribute("width") || img.naturalWidth || 1) / (+img.getAttribute("height") || img.naturalHeight || 1), name: el.getAttribute("data-name"), tilt: +el.getAttribute("data-tilt") || 40 };
     });
     var TITLE = 0.8;
-    // Due fasce; sul telefono due posti sopra il titolo e uno sotto.
+    // Due fasce con due posti ciascuna, anche sul telefono.
     // Ogni nuovo ingresso cambia piano: più vicino = più grande e più veloce.
     var DEPTHS = [1.18, 0.45, 0.95, 0.65];
     var depthCursor = [0, 2];
@@ -646,7 +646,7 @@
       C = W > 1000 ? H / 2 : title.offsetTop + titleGap;
       // nel design 1480 x 925 un oggetto a k = 1 ha lato medio 340px
       base = W > 1000 ? 340 * Math.max(0.62, Math.min(W / 1480, H / 925)) : Math.min(220, 66 + W * 0.187);
-      speed = base * (W > 1000 ? 0.19 : 0.25);
+      speed = base * (W > 1000 ? 0.19 : 0.20);
       spacing = Math.max(12, base * 0.09);
       items.forEach(function (o) {
         if (oldW && W !== oldW) o.x *= W / oldW;
@@ -674,7 +674,7 @@
     }
 
     function capacity(above) {
-      return still ? Math.min(3, Math.ceil(models.length / 2)) : (wide.matches || above ? 2 : 1);
+      return still ? Math.min(3, Math.ceil(models.length / 2)) : 2;
     }
 
     function lane(above) {
