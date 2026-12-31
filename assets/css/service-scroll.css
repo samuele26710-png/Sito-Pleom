@@ -1,0 +1,89 @@
+/* Le pagine servizio hanno soltanto due blocchi. Il secondo deve iniziare
+   dopo il primo, non alla stessa quota come l'ultimo blocco della home. */
+@media (max-width: 1000px) {
+  .service-page .service-intro .block-content {
+    --intro-gap: min(var(--space), max(14px, 3 * var(--vh)));
+    gap: var(--intro-gap);
+    padding-top: calc(var(--nav-bottom) + var(--intro-gap));
+    padding-bottom: var(--intro-gap);
+    grid-template-rows: auto minmax(min-content, 1fr);
+  }
+
+  .service-page .service-panel {
+    padding: clamp(14px, 4vw, 24px);
+    gap: 12px;
+  }
+
+  .service-page .service-copy { gap: 16px; }
+  .service-page .service-paragraphs { gap: 10px; }
+
+  /* Entrambe le sezioni sono ferme durante la dissolvenza. La seconda
+     diventa sticky solo quando lo script ha allineato lo scroll alla sua
+     posizione e ha sbloccato lo scorrimento verso il footer. */
+  .service-page.is-snap .service-details:last-child {
+    height: var(--lh);
+    margin-top: 0;
+    scroll-margin-top: 0;
+  }
+
+  .service-page.is-snap .service-details:last-child .block-content {
+    position: fixed;
+    top: 0;
+  }
+
+  html.is-free .service-page.is-snap .service-details:last-child .block-content {
+    position: sticky;
+  }
+
+  /* La sezione uscente viene realmente nascosta alla fine del fade:
+     niente livelli fissi che restano dipinti sopra l'altra card su Safari. */
+  .service-page.is-snap .block-content {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    will-change: auto;
+    transition: opacity .4s ease-in-out, visibility 0s linear .4s;
+  }
+
+  .service-page.is-snap .block-content.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity .7s ease-out .4s, visibility 0s;
+  }
+
+  /* La modalità naturale rimane disponibile su schermi troppo bassi:
+     nessun testo o pulsante deve essere tagliato. */
+  .service-page.is-flow .block-content {
+    position: relative;
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+
+@media (max-width: 1000px) and (orientation: portrait) {
+  .service-page .service-panel {
+    grid-template-rows: minmax(90px, 1fr) auto;
+  }
+
+  .service-page .service-illustration {
+    max-height: 180px;
+  }
+
+  .service-page.is-flow .service-panel {
+    grid-template-rows: auto auto;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1000px) and (orientation: portrait) {
+  .service-page .service-illustration {
+    max-height: 260px;
+  }
+}
+
+@media (max-width: 1000px) and (prefers-reduced-motion: reduce) {
+  .service-page.is-snap .block-content,
+  .service-page.is-snap .block-content.is-active {
+    transition: none;
+  }
+}
