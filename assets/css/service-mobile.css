@@ -9,34 +9,78 @@
     gap: var(--space);
   }
 
+  /* Consulenza ha un solo blocco: non applicare all'intro la regola che
+     accorcia l'ultimo blocco dei caroselli in presenza del footer. */
+  .service-page .service-intro:only-child .block-content {
+    min-height: var(--sh);
+    padding-bottom: var(--intro-gap);
+  }
+
   .service-page .service-panel {
-    /* Come il bordo + il rientro del testo nelle card del carosello. */
-    padding-inline: calc(var(--in) + 11px);
+    --service-panel-in: clamp(14px, 4vw, 24px);
+  }
+
+  /* Il rientro del carosello (bordo + 11px) vale soltanto per i paragrafi.
+     La card e i pulsanti mantengono il padding originario. */
+  .service-page .service-paragraphs {
+    padding-inline: max(0px, calc(var(--in) + 11px - var(--service-panel-in)));
   }
 
   .service-page .service-actions .btn {
-    flex: 1 1 116px;
+    flex: 1 1 min(125px, calc((100% - 10px) / 2));
     box-sizing: border-box;
     height: 44px;
     min-height: 44px;
     max-height: 44px;
-    padding: 0 8px;
+    padding: 10px 12px;
     white-space: nowrap;
+  }
+
+  /* Compensazione dei margini trasparenti misurati nei cinque SVG:
+     è l'altezza del disegno visibile (non della sua tela) a essere uguale. */
+  .service-page .service-illustration {
+    --art-scale: 1;
+    --art-shift: 0;
+    width: auto;
+    max-width: 100%;
+    height: calc(var(--service-art-height) * var(--art-scale));
+    max-height: none;
+    object-fit: contain;
+    transform: translateY(calc(var(--service-art-height) * var(--art-shift)));
+  }
+
+  .service-page .service-illustration[src$="/design-e-sviluppo.svg"] {
+    --art-scale: 1.16788;
+    --art-shift: .02555;
+  }
+
+  .service-page .service-illustration[src$="/prototipazione-rapida.svg"] {
+    --art-scale: 1.11498;
+    --art-shift: .01916;
+  }
+
+  .service-page .service-illustration[src$="/custom-branding.svg"] {
+    --art-scale: 1.05263;
+  }
+
+  .service-page .service-illustration[src$="/consulenza-produzione.svg"] {
+    --art-scale: 1.015625;
+    --art-shift: .0015625;
+  }
+
+  .service-page .service-illustration[src$="/bridge-manufacturing.svg"] {
+    --art-scale: 1.03560;
+    --art-shift: .01456;
   }
 }
 
 @media (max-width: 1000px) and (orientation: portrait) {
   .service-page .service-panel {
-    --service-art-height: clamp(76px, 16 * var(--vh), 118px);
+    --service-art-height: clamp(82px, 17.2 * var(--vh), 126px);
+    /* Soltanto i due spazi attorno al disegno: +6px, in tutte le card. */
+    padding-top: calc(var(--service-panel-in) + 6px);
+    row-gap: 18px;
     grid-template-rows: var(--service-art-height) minmax(min-content, 1fr);
-  }
-
-  .service-page .service-illustration {
-    width: 100%;
-    max-width: 240px;
-    height: var(--service-art-height);
-    max-height: none;
-    object-fit: contain;
   }
 
   .service-page.is-flow .service-panel {
@@ -46,18 +90,12 @@
 
 @media (min-width: 600px) and (max-width: 1000px) and (orientation: portrait) {
   .service-page .service-panel {
-    --service-art-height: clamp(118px, 18 * var(--vh), 180px);
-  }
-
-  .service-page .service-illustration {
-    max-width: 300px;
+    --service-art-height: clamp(118px, 19 * var(--vh), 192px);
   }
 }
 
 @media (max-width: 1000px) and (orientation: landscape) {
-  .service-page .service-illustration {
-    width: min(100%, 240px);
-    height: clamp(70px, 29 * var(--vh), 150px);
-    max-height: none;
+  .service-page .service-panel {
+    --service-art-height: clamp(76px, 30.5 * var(--vh), 160px);
   }
 }
