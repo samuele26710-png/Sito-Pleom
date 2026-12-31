@@ -2532,3 +2532,24 @@ footer {
     transition: none !important;
   }
 }
+
+/* Telefono orizzontale: stessa scala tipografica del telefono in verticale.
+   Lo spazio non dipende più dall'altezza residua del viewport: le sezioni
+   possono scorrere in altezza senza comprimere i distacchi. */
+@media (max-width: 1000px) and (orientation: landscape) and (pointer: coarse) {
+  .new-home {
+    --text: 0.94rem;
+    --title: clamp(1.55rem, 7.1vmin, 2.65rem);
+    --title: clamp(1.55rem, 7.1lvmin, 2.65rem);
+    --space: 36px;
+  }
+
+  .block--hero h1 {
+    font-size: min(10.8vmin, 4.9rem);
+    font-size: min(10.8lvmin, 4.9rem);
+  }
+
+  .is-flow .block:not(.block--hero) .block-content {
+    padding-bottom: var(--space);
+  }
+}

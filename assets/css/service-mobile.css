@@ -147,3 +147,12 @@
     transition: none !important;
   }
 }
+
+/* In orizzontale la prima scheda usa gli stessi distacchi dei caroselli
+   anziché comprimerli in funzione dell'altezza dello schermo. */
+@media (max-width: 1000px) and (orientation: landscape) and (pointer: coarse) {
+  .service-page .service-intro .block-content {
+    --service-title-space: var(--space);
+    --intro-gap: var(--space);
+  }
+}

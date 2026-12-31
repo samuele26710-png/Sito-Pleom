@@ -844,3 +844,48 @@ h3,
 
 /* ---------- Mobile: niente zoom sui campi ---------- */
 
+
+/* Telefono ruotato: fasce nere nella zona laterale dello schermo.
+   Il viewport rimane quello del browser, senza modifiche alla safe area
+   o all'altezza dello scroll. */
+@media (max-width: 1000px) and (orientation: landscape) and (pointer: coarse) {
+  html:root {
+    --landscape-edge: max(12px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    background: #000;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  html:root::before,
+  html:root::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: var(--landscape-edge);
+    background: #000;
+    pointer-events: none;
+    z-index: 2147483647;
+  }
+
+  html:root::before { left: 0; }
+  html:root::after { right: 0; }
+
+  .legal-head h1 {
+    font-size: clamp(2rem, 4lvmin, 2.75rem);
+  }
+
+  .legal-lede {
+    font-size: 1rem;
+    line-height: 1.38;
+  }
+
+  .legal-body {
+    font-size: 0.94rem;
+    line-height: 1.55;
+  }
+
+  .nf-title {
+    font-size: clamp(1.2rem, 2lvmin, 1.6rem);
+  }
+}
