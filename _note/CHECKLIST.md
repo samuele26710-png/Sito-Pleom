@@ -31,6 +31,9 @@ Le modifiche vanno sul branch `main` e sono subito online.
 
 ## 3. Pagine
 
+- [x] Cinque pagine dei servizi individuali, IT/EN, con illustrazioni SVG, link dalla pagina Servizi, transizioni della home e sitemap.
+- [ ] Verificare su dispositivi reali impaginazione e testi dei nuovi servizi.
+
 - [x] Footer nuovo: un foglio grigio largo quanto lo schermo, con link, lingua (menu a tendina) e una riga con copyright, privacy e cookie; da telefono sale con lo scroll mentre la pagina resta ferma, fino allo stesso spazio che c'è fra card e testo, poi scorrono insieme (home compresa); su telefono si vede solo scorrendo
 - [x] Versione inglese in `en/`, creata da `_note/en.py` con le traduzioni di `_note/en.json` (rilanciarlo a ogni modifica)
   - [ ] Far rileggere le traduzioni, soprattutto la privacy policy

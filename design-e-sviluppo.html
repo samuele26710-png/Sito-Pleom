@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design e sviluppo prodotto su misura | Pleom</title>
+<meta name="description" content="Progettazione e sviluppo prodotto per aziende e brand: dal concept alla modellazione 3D, fino alla produzione con tecnologie di manifattura digitale.">
+<link rel="alternate" hreflang="it" href="https://www.pleom.design/design-e-sviluppo">
+<link rel="alternate" hreflang="en" href="https://www.pleom.design/en/product-design-development">
+<link rel="alternate" hreflang="x-default" href="https://www.pleom.design/design-e-sviluppo">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="canonical" href="https://www.pleom.design/design-e-sviluppo">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pleom">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Design e sviluppo prodotto su misura | Pleom">
+<meta property="og:description" content="Progettazione e sviluppo prodotto per aziende e brand: dal concept alla modellazione 3D, fino alla produzione con tecnologie di manifattura digitale.">
+<meta property="og:url" content="https://www.pleom.design/design-e-sviluppo">
+<meta property="og:image" content="https://www.pleom.design/assets/img/og-image.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Pleom">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/work-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css?v=353">
+<link rel="stylesheet" href="assets/css/blocks.css?v=87">
+<!-- Spazio in basso su iPhone: con Safari 26 il valore di 100svh non è affidabile
+     (sullo stesso telefono 699 o 650px, con la barra nello stesso punto). La
+     barra aperta sta sempre a 81px dal fondo dello schermo, quindi l'altezza si
+     ricava dal modello: altezza dello schermo e della barra di stato. Sta qui,
+     prima di disegnare la pagina, così niente si sposta dopo. -->
+<script>
+(function () {
+  if (!/iPhone.* Version\/(2[6-9]|[3-9]\d)/.test(navigator.userAgent)) return;
+  var h = Math.max(screen.width, screen.height);
+  var top = { 812: 50, 844: 47, 852: 59, 874: 62, 896: 48, 912: 68, 926: 47, 932: 59, 956: 62 }[h];
+  if (!top) return;
+  var css = document.documentElement.style;
+  css.setProperty("--ios-sh", h - top - 98 + "px");
+  css.setProperty("--ios-lh", h - top + "px");
+  css.setProperty("--ios-bar", "17px");
+})();
+</script>
+</head>
+<body class="new-home service-page">
+
+
+<div class="nav-wrap">
+  <nav class="navbar">
+    <a href="./" class="nav-logo"><img src="assets/img/logo.svg" alt="Pleom" width="53" height="20"></a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="servizi" class="active">Servizi</a>
+      <a href="progetti">Progetti</a>
+    </div>
+    <div class="nav-cta">
+      <a href="./#contatti" class="btn btn-primary btn-sm desktop-only">Contattaci</a>
+      <button class="nav-toggle" aria-label="Apri menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<div class="mobile-menu">
+  <a href="./">Home</a>
+  <a href="servizi" class="active">Servizi</a>
+  <a href="progetti">Progetti</a>
+  <a href="./#contatti" class="btn btn-primary">Contattaci</a>
+</div>
+
+<main>
+  <section class="block service-intro" id="servizio">
+    <div class="block-content">
+      <h1>Design e sviluppo.</h1>
+      <div class="service-panel">
+        <img class="service-illustration" src="assets/img/servizi/design-e-sviluppo.svg" width="480" height="320" alt="Illustrazione assonometrica di una scrivania per il design di prodotto" decoding="async">
+        <div class="service-copy">
+          <div class="service-paragraphs">
+              <p>Hai un’idea? Bene, ci basta quella per partire. Abbiamo 5 anni di esperienza nel campo del product design e conosciamo a menadito le tecnologie che utilizziamo.</p>
+              <p>Facciamo tutto noi, dal concept fino alla consegna, comunicandoti regolarmente tutti gli aggiornamenti sul lavoro.</p>
+              <p>Meno corse dietro a fornitori, più tempo per concentrarti sulla tua azienda!</p>
+          </div>
+          <div class="service-actions">
+              <a href="./#contatti" class="btn btn-light">Preventivo</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block service-details" id="dettagli">
+    <div class="block-content">
+      <h2>Cosa possiamo progettare.</h2>
+      <ul class="folds" data-folds>
+        <li class="fold is-open">
+          <button type="button" class="fold-toggle" aria-expanded="true" aria-controls="caso-1">
+            <span class="fold-name">Home decor</span>
+            <span class="fold-sign" aria-hidden="true"></span>
+          </button>
+          <div class="fold-body" id="caso-1">
+            <img src="assets/img/progetto-globulo.webp" width="660" height="881" loading="lazy" decoding="async" alt="Svuotatasche Globulo rosso traslucido con chiavi e auricolari">
+            <div class="fold-text">
+              <h3>Home decor</h3>
+              <p>Oggetti d’arredo, accessori e complementi personalizzati. Sviluppiamo forme, materiali e finiture in funzione dell’ambiente e dell’identità del prodotto.</p>
+              <a class="service-fold-link" href="progetto-globulo">Scopri il progetto</a>
+            </div>
+          </div>
+        </li>
+        <li class="fold">
+          <button type="button" class="fold-toggle" aria-expanded="false" aria-controls="caso-2">
+            <span class="fold-name">Componenti tecnici e ricambi</span>
+            <span class="fold-sign" aria-hidden="true"></span>
+          </button>
+          <div class="fold-body" id="caso-2">
+            <img src="assets/img/tecnologie/cnc.webp" width="720" height="720" loading="lazy" decoding="async" alt="Lavorazione CNC">
+            <div class="fold-text">
+              <h3>Componenti tecnici e ricambi</h3>
+              <p>Progettiamo componenti su misura, adattatori e ricambi, tenendo conto di ingombri, tolleranze e modalità di assemblaggio.</p>
+            </div>
+          </div>
+        </li>
+        <li class="fold">
+          <button type="button" class="fold-toggle" aria-expanded="false" aria-controls="caso-3">
+            <span class="fold-name">Phygital e interazione</span>
+            <span class="fold-sign" aria-hidden="true"></span>
+          </button>
+          <div class="fold-body" id="caso-3">
+            <img src="assets/img/progetto-centrotavola-wedge.webp" width="658" height="877" loading="lazy" decoding="async" alt="Segnatavolo Wedge numerato su un tavolo apparecchiato">
+            <div class="fold-text">
+              <h3>Phygital e interazione</h3>
+              <p>Oggetti fisici che dialogano con il digitale: supporti, interfacce e prodotti interattivi, pensati per rendere intuitiva l’esperienza d’uso.</p>
+              <a class="service-fold-link" href="progetto-centrotavola-wedge">Scopri il progetto</a>
+            </div>
+          </div>
+        </li>
+      </ul>
+      <p class="block-text">E non preoccuparti se nei casi studio <br class="br-d">non vedi quello che ti serve, contattaci <br class="br-d">e troveremo una soluzione!</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-card">
+    <div class="footer-col">
+      <p>Sito</p>
+      <a href="./">Home</a>
+      <a href="servizi">Servizi</a>
+      <a href="progetti">Progetti</a>
+    </div>
+    <div class="footer-col">
+      <p>Contatti</p>
+      <a href="mailto:info@pleom.design">Email</a>
+      <a href="https://www.linkedin.com/company/pleom.design" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://www.instagram.com/pleom.design/" target="_blank" rel="noopener">Instagram</a>
+    </div>
+    <div class="footer-col">
+      <p>Lingua</p>
+      <select data-lang aria-label="Lingua" autocomplete="off">
+        <option value="" selected>Italiano</option>
+        <option value="en/product-design-development" lang="en">English</option>
+      </select>
+    </div>
+    <div class="footer-legal">
+      <span>© 2026 Pleom</span>
+      <a href="privacy">Privacy</a>
+      <a href="privacy#cookie" data-cookie-settings aria-label="Preferenze cookie">Cookie</a>
+    </div>
+  </div>
+</footer>
+
+<div class="cookie-banner" data-cookie-banner hidden>
+  <div class="cookie-banner-inner">
+    <p>Usiamo cookie tecnici e, solo se accetti, cookie statistici di Google Analytics per capire come viene usato il sito. <a href="privacy#cookie">Scopri di più</a>.</p>
+    <div class="cookie-banner-actions">
+      <button type="button" class="btn btn-light btn-sm" data-cookie-reject>Rifiuta</button>
+      <button type="button" class="btn btn-primary btn-sm" data-cookie-accept>Accetta</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/main.js?v=43"></script>
+<script src="assets/js/blocks.js?v=63"></script>
+</body>
+</html>

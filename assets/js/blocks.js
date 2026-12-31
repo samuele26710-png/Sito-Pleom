@@ -451,18 +451,24 @@
           setMode("snap");
           // lo spazio sotto il testo (quello dal footer) può restare fuori
           if (blocks.some(function (b) {
-            return b.content.offsetHeight - parseFloat(getComputedStyle(b.content).paddingBottom) > vh + 1;
+            // Nelle pagine dei servizi la prima card deve stare per intero
+            // nel viewport; altrimenti lo scroll resta naturale.
+            var padding = b.el.classList.contains("service-intro") ? 0 : parseFloat(getComputedStyle(b.content).paddingBottom);
+            return b.content.offsetHeight - padding > vh + 1;
           })) setMode("flow");
           document.body.offsetWidth;
           document.body.classList.remove("is-measuring");
           if (size && mode === "snap") goTo(blocks[shown]);
           size = now;
         }
-        step = blocks[1].el.offsetTop || 1;
+        // Anche nelle pagine con due soli blocchi: l'ultimo inizia sotto il
+        // primo (margin-top negativo), quindi offsetTop può essere zero.
+        step = stop(blocks[1]) - stop(blocks[0]) || 1;
         if (mode === "snap") pick();
       } else {
         size = "";
-        setMode("stage");
+        // Su desktop molto basso non tagliare una scheda servizio più alta del viewport.
+        setMode(document.body.classList.contains("service-page") && blocks[0].content.offsetHeight > vh + 1 ? "flow" : "stage");
       }
       if (phases) {
         scrub = wide.matches && !still;

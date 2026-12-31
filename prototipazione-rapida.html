@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototipazione rapida e stampa 3D su misura | Pleom</title>
+<meta name="description" content="Prototipi estetici e funzionali in plastica, legno e metallo. Stampa 3D, lavorazioni CNC, taglio laser e finiture per validare rapidamente il tuo prodotto.">
+<link rel="alternate" hreflang="it" href="https://www.pleom.design/prototipazione-rapida">
+<link rel="alternate" hreflang="en" href="https://www.pleom.design/en/rapid-prototyping">
+<link rel="alternate" hreflang="x-default" href="https://www.pleom.design/prototipazione-rapida">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="canonical" href="https://www.pleom.design/prototipazione-rapida">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pleom">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Prototipazione rapida e stampa 3D su misura | Pleom">
+<meta property="og:description" content="Prototipi estetici e funzionali in plastica, legno e metallo. Stampa 3D, lavorazioni CNC, taglio laser e finiture per validare rapidamente il tuo prodotto.">
+<meta property="og:url" content="https://www.pleom.design/prototipazione-rapida">
+<meta property="og:image" content="https://www.pleom.design/assets/img/og-image.jpg?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo Pleom">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fonts/work-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css?v=353">
+<link rel="stylesheet" href="assets/css/blocks.css?v=87">
+<!-- Spazio in basso su iPhone: con Safari 26 il valore di 100svh non è affidabile
+     (sullo stesso telefono 699 o 650px, con la barra nello stesso punto). La
+     barra aperta sta sempre a 81px dal fondo dello schermo, quindi l'altezza si
+     ricava dal modello: altezza dello schermo e della barra di stato. Sta qui,
+     prima di disegnare la pagina, così niente si sposta dopo. -->
+<script>
+(function () {
+  if (!/iPhone.* Version\/(2[6-9]|[3-9]\d)/.test(navigator.userAgent)) return;
+  var h = Math.max(screen.width, screen.height);
+  var top = { 812: 50, 844: 47, 852: 59, 874: 62, 896: 48, 912: 68, 926: 47, 932: 59, 956: 62 }[h];
+  if (!top) return;
+  var css = document.documentElement.style;
+  css.setProperty("--ios-sh", h - top - 98 + "px");
+  css.setProperty("--ios-lh", h - top + "px");
+  css.setProperty("--ios-bar", "17px");
+})();
+</script>
+</head>
+<body class="new-home service-page">
+
+
+<div class="nav-wrap">
+  <nav class="navbar">
+    <a href="./" class="nav-logo"><img src="assets/img/logo.svg" alt="Pleom" width="53" height="20"></a>
+    <div class="nav-links">
+      <a href="./">Home</a>
+      <a href="servizi" class="active">Servizi</a>
+      <a href="progetti">Progetti</a>
+    </div>
+    <div class="nav-cta">
+      <a href="./#contatti" class="btn btn-primary btn-sm desktop-only">Contattaci</a>
+      <button class="nav-toggle" aria-label="Apri menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<div class="mobile-menu">
+  <a href="./">Home</a>
+  <a href="servizi" class="active">Servizi</a>
+  <a href="progetti">Progetti</a>
+  <a href="./#contatti" class="btn btn-primary">Contattaci</a>
+</div>
+
+<main>
+  <section class="block service-intro" id="servizio">
+    <div class="block-content">
+      <h1>Prototipazione rapida.</h1>
+      <div class="service-panel">
+        <img class="service-illustration" src="assets/img/servizi/prototipazione-rapida.svg" width="480" height="320" alt="Illustrazione assonometrica di una stampante 3D su un banco da lavoro" decoding="async">
+        <div class="service-copy">
+          <div class="service-paragraphs">
+              <p>Legno? Alluminio? Plastica? Qualsiasi sia il tuo prodotto, possiamo creare prototipi su misura di alta qualità.</p>
+              <p>Disponiamo dei macchinari di ultima generazione per produrre ciò che ti serve, e quando la finitura di stampa non basta, rifiniamo il prodotto utilizzando processi proprietari.</p>
+              <p>Devi solo mandarci i file!</p>
+          </div>
+          <div class="service-actions">
+              <a href="./#tecnologie" class="btn btn-light">Scopri le tecnologie</a>
+              <a href="./#contatti" class="btn btn-light">Preventivo</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block service-details" id="dettagli">
+    <div class="block-content">
+      <h2>Servizio veloce e affidabile.</h2>
+      <ul class="folds" data-folds>
+        <li class="fold is-open">
+          <button type="button" class="fold-toggle" aria-expanded="true" aria-controls="caso-1">
+            <span class="fold-name">Piantala</span>
+            <span class="fold-sign" aria-hidden="true"></span>
+          </button>
+          <div class="fold-body" id="caso-1">
+            <img src="assets/img/progetto-allestimento-piantala.webp" width="720" height="960" loading="lazy" decoding="async" alt="Insegna rosa Piantala tra le piante" style="--focus: 40%">
+            <div class="fold-text">
+              <h3>Piantala</h3>
+              <p>Un ordine di 50 oggetti effettuato di venerdì e consegnato il lunedì successivo.</p>
+              <a class="service-fold-link" href="progetto-allestimento-b2b">Scopri il progetto</a>
+            </div>
+          </div>
+        </li>
+        <li class="fold">
+          <button type="button" class="fold-toggle" aria-expanded="false" aria-controls="caso-2">
+            <span class="fold-name">QRTonic</span>
+            <span class="fold-sign" aria-hidden="true"></span>
+          </button>
+          <div class="fold-body" id="caso-2">
+            <img src="assets/img/progetto-centrotavola-wedge.webp" width="658" height="877" loading="lazy" decoding="async" alt="Segnatavolo Wedge numerato su un tavolo apparecchiato">
+            <div class="fold-text">
+              <h3>QRTonic</h3>
+              <p>Wedge: un segnatavolo numerato con QR code, realizzato in piccola serie per semplificare le ordinazioni.</p>
+              <a class="service-fold-link" href="progetto-centrotavola-wedge">Scopri il progetto</a>
+            </div>
+          </div>
+        </li>
+        <li class="fold">
+          <button type="button" class="fold-toggle" aria-expanded="false" aria-controls="caso-3">
+            <span class="fold-name">Prototipi estetici</span>
+            <span class="fold-sign" aria-hidden="true"></span>
+          </button>
+          <div class="fold-body" id="caso-3">
+            <img src="assets/img/tecnologie/sla.webp" width="720" height="720" loading="lazy" decoding="async" alt="Stampa 3D a resina (SLA)">
+            <div class="fold-text">
+              <h3>Prototipi estetici</h3>
+              <p>Verifica proporzioni, volumi, colori e finiture prima di investire nella produzione del prodotto definitivo.</p>
+            </div>
+          </div>
+        </li>
+        <li class="fold">
+          <button type="button" class="fold-toggle" aria-expanded="false" aria-controls="caso-4">
+            <span class="fold-name">Prototipi funzionali</span>
+            <span class="fold-sign" aria-hidden="true"></span>
+          </button>
+          <div class="fold-body" id="caso-4">
+            <img src="assets/img/tecnologie/fdm.webp" width="720" height="720" loading="lazy" decoding="async" alt="Stampa 3D a filamento (FDM)">
+            <div class="fold-text">
+              <h3>Prototipi funzionali</h3>
+              <p>Metti alla prova il funzionamento del tuo progetto con campioni fisici e scegli il materiale più adatto all’applicazione.</p>
+            </div>
+          </div>
+        </li>
+        <li class="fold">
+          <button type="button" class="fold-toggle" aria-expanded="false" aria-controls="caso-5">
+            <span class="fold-name">Test di assemblaggio</span>
+            <span class="fold-sign" aria-hidden="true"></span>
+          </button>
+          <div class="fold-body" id="caso-5">
+            <img src="assets/img/tecnologie/sls.webp" width="720" height="720" loading="lazy" decoding="async" alt="Stampa 3D a polvere (SLS)">
+            <div class="fold-text">
+              <h3>Test di assemblaggio</h3>
+              <p>Controlla accoppiamenti, tolleranze e ingombri con componenti reali, prima di passare alla fase produttiva.</p>
+            </div>
+          </div>
+        </li>
+        <li class="fold">
+          <button type="button" class="fold-toggle" aria-expanded="false" aria-controls="caso-6">
+            <span class="fold-name">Iterazioni rapide</span>
+            <span class="fold-sign" aria-hidden="true"></span>
+          </button>
+          <div class="fold-body" id="caso-6">
+            <img src="assets/img/prototipo-stampa-3d.webp" width="720" height="960" loading="lazy" decoding="async" alt="Prototipo nero con struttura organica in stampa su una stampante 3D">
+            <div class="fold-text">
+              <h3>Iterazioni rapide</h3>
+              <p>Modifica il modello, realizza una nuova versione e confronta le alternative senza dover rifare uno stampo.</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+      <p class="block-text">Il lead time è uno dei nostri punti forti: <br class="br-d">ti serve urgentemente un prototipo? <br class="br-d">Contattaci subito!</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-card">
+    <div class="footer-col">
+      <p>Sito</p>
+      <a href="./">Home</a>
+      <a href="servizi">Servizi</a>
+      <a href="progetti">Progetti</a>
+    </div>
+    <div class="footer-col">
+      <p>Contatti</p>
+      <a href="mailto:info@pleom.design">Email</a>
+      <a href="https://www.linkedin.com/company/pleom.design" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="https://www.instagram.com/pleom.design/" target="_blank" rel="noopener">Instagram</a>
+    </div>
+    <div class="footer-col">
+      <p>Lingua</p>
+      <select data-lang aria-label="Lingua" autocomplete="off">
+        <option value="" selected>Italiano</option>
+        <option value="en/rapid-prototyping" lang="en">English</option>
+      </select>
+    </div>
+    <div class="footer-legal">
+      <span>© 2026 Pleom</span>
+      <a href="privacy">Privacy</a>
+      <a href="privacy#cookie" data-cookie-settings aria-label="Preferenze cookie">Cookie</a>
+    </div>
+  </div>
+</footer>
+
+<div class="cookie-banner" data-cookie-banner hidden>
+  <div class="cookie-banner-inner">
+    <p>Usiamo cookie tecnici e, solo se accetti, cookie statistici di Google Analytics per capire come viene usato il sito. <a href="privacy#cookie">Scopri di più</a>.</p>
+    <div class="cookie-banner-actions">
+      <button type="button" class="btn btn-light btn-sm" data-cookie-reject>Rifiuta</button>
+      <button type="button" class="btn btn-primary btn-sm" data-cookie-accept>Accetta</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/main.js?v=43"></script>
+<script src="assets/js/blocks.js?v=63"></script>
+</body>
+</html>

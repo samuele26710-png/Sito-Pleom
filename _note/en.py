@@ -19,6 +19,11 @@ SITO = 'https://www.pleom.design/'
 PAGINE = {
     'index': 'index',
     'servizi': 'services',
+    'design-e-sviluppo': 'product-design-development',
+    'prototipazione-rapida': 'rapid-prototyping',
+    'custom-branding': 'custom-branding',
+    'consulenza-produzione': 'production-consulting',
+    'bridge-manufacturing': 'bridge-manufacturing',
     'progetti': 'projects',
     'progetto-sottobicchiere-giro': 'project-giro-coaster',
     'progetto-centrotavola-wedge': 'project-wedge-centrepiece',
