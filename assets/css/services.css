@@ -153,7 +153,11 @@
 
   .service-index .service-fold-link {
     margin-top: auto;
-    padding: calc(11 * var(--u)) calc(34 * var(--u));
+    /* Stessa altezza e stesso margine visivo attorno al testo di Preventivo:
+       la sua min-width di 180u lascia effettivamente circa 43.25u per lato. */
+    min-height: calc(56 * var(--u));
+    padding: calc(12 * var(--u)) calc(43.25 * var(--u));
+    line-height: 1.2;
   }
 
   /* La larghezza aperta cambia con il numero di card (come in home). */
