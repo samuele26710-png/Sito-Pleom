@@ -2549,7 +2549,38 @@ footer {
     font-size: min(10.8lvmin, 4.9rem);
   }
 
-  .is-flow .block:not(.block--hero) .block-content {
+  /* Distanza tra sezioni indipendente dal distacco titolo/card.
+     Il margine della navbar serve solo prima del primo blocco. */
+  .is-flow .block:not(.block--hero):not(:last-child) .block-content {
+    padding-bottom: 32px;
+  }
+
+  .is-flow .block + .block .block-content {
+    padding-top: 32px;
+  }
+
+  .is-flow .block:not(.block--hero):last-child .block-content {
     padding-bottom: var(--space);
+  }
+
+  html.landscape-cover .new-home {
+    --nav-bottom: 64px;
+  }
+
+  html.landscape-cover .new-home .nav-wrap::before {
+    content: none;
+  }
+
+  html.landscape-cover .is-snap .block-content {
+    left: var(--landscape-edge);
+    width: calc(100vw - 2 * var(--landscape-edge));
+  }
+
+  html.landscape-cover .viewer {
+    --edge: var(--landscape-edge);
+  }
+
+  html.landscape-cover .viewer button {
+    right: calc(var(--landscape-edge) + 16px);
   }
 }

@@ -87,4 +87,4 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [x] Sfumatura che nasconde i contenuti dietro e sopra la navbar (desktop e tablet)
 - [x] Arashiyama tolto dai progetti, Portachiavi per Casali Solutions in home e archivio
 - [x] Navbar più larga e più in alto, con i contenuti di tutte le pagine riallineati (desktop)
-- [x] Telefono in orizzontale: fasce nere laterali, scala tipografica del telefono in verticale e distacchi di 36px; scroll naturale dei servizi mantenuto
+- [x] Telefono in orizzontale: fasce nere fino al bordo fisico (viewport-fit=cover solo in orizzontale), scala tipografica del telefono in verticale, 36px fra titolo e card e 64px fra sezioni; scroll naturale dei servizi mantenuto

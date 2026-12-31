@@ -564,7 +564,7 @@ body.menu-open .mobile-menu {
 
 /* ---------- Mobile / schermi stretti ---------- */
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1000px) and (orientation: landscape) and (pointer: coarse) {
 
   /* banner cookie compatto: testo piccolo, pulsanti affiancati a meta' */
   .cookie-banner {
@@ -745,7 +745,7 @@ h3,
    navbar, as tall as the navbar when closed, and carries the shadow: opening
    changes its height (set by main.js), so the bottom edge and its shadow
    move together. */
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1000px) and (orientation: landscape) and (pointer: coarse) {
   .navbar,
   body.menu-open .navbar {
     box-shadow: none;
@@ -801,7 +801,7 @@ h3,
 
 /* ---------- Mobile: ritocchi (form, footer, swipe, dati, menu) ---------- */
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1000px) and (orientation: landscape) and (pointer: coarse) {
 
   .form-status:empty {
     display: none;
@@ -845,9 +845,8 @@ h3,
 /* ---------- Mobile: niente zoom sui campi ---------- */
 
 
-/* Telefono ruotato: fasce nere nella zona laterale dello schermo.
-   Il viewport rimane quello del browser, senza modifiche alla safe area
-   o all'altezza dello scroll. */
+/* Telefono ruotato: landscape.js estende il viewport fino al bordo fisico.
+   Le fasce coprono la safe area senza sottrarre spazio ai contenuti. */
 @media (max-width: 1000px) and (orientation: landscape) and (pointer: coarse) {
   html:root {
     --landscape-edge: max(12px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
@@ -887,5 +886,48 @@ h3,
 
   .nf-title {
     font-size: clamp(1.2rem, 2lvmin, 1.6rem);
+  }
+}
+
+/* Contenuti e controlli fissi all'interno delle fasce. Le misure del menu
+   sono quelle del telefono: il viewport esteso non lo rende desktop. */
+@media (max-width: 1000px) and (orientation: landscape) and (pointer: coarse) {
+  html.landscape-cover body.new-home {
+    margin-inline: var(--landscape-edge);
+    /* Mantiene nero anche lo sfondo usato da Safari fuori dal viewport. */
+    background: #000;
+  }
+
+  html.landscape-cover .new-home:not(.legal-page, .page-404) main {
+    background: var(--surface);
+  }
+
+  html.landscape-cover .new-home:is(.legal-page, .page-404) main {
+    background: var(--ink);
+  }
+
+  html.landscape-cover .nav-wrap,
+  html.landscape-cover .mobile-menu {
+    left: var(--landscape-edge);
+    right: var(--landscape-edge);
+  }
+
+  html.landscape-cover .nav-links,
+  html.landscape-cover .nav-cta .btn-sm.desktop-only {
+    display: none;
+  }
+
+  html.landscape-cover .nav-toggle {
+    display: flex;
+  }
+
+  html.landscape-cover .cookie-banner {
+    left: calc(var(--landscape-edge) + 10px);
+    right: calc(var(--landscape-edge) + 10px);
+  }
+
+  html.landscape-cover body.menu-open .mobile-menu {
+    max-height: calc(100dvh - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
   }
 }
