@@ -1,0 +1,61 @@
+/* Rifiniture delle pagine servizio: stessi allineamenti dell'archivio Progetti.
+   Non cambia il posizionamento dei blocchi né la dissolvenza. */
+@media (max-width: 1000px) {
+  .service-page .service-intro .block-content {
+    /* Lo spazio dell'archivio, indipendente dal quadrato del carosello. */
+    --service-title-space: clamp(18px, min(6.4 * var(--vh), (var(--free) - 330px) / 4), 60px);
+    padding-top: calc(var(--nav-bottom) + var(--service-title-space));
+  }
+
+  .service-page .service-panel {
+    /* Come il bordo + il rientro del testo nelle card del carosello. */
+    padding-inline: calc(var(--in) + 11px);
+  }
+
+  .service-page .service-actions .btn {
+    flex: 1 1 116px;
+    box-sizing: border-box;
+    height: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1000px) and (orientation: portrait) {
+  .service-page .service-panel {
+    --service-art-height: clamp(76px, 16 * var(--vh), 118px);
+    grid-template-rows: var(--service-art-height) minmax(min-content, 1fr);
+  }
+
+  .service-page .service-illustration {
+    width: 100%;
+    max-width: 240px;
+    height: var(--service-art-height);
+    max-height: none;
+    object-fit: contain;
+  }
+
+  .service-page.is-flow .service-panel {
+    grid-template-rows: var(--service-art-height) auto;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1000px) and (orientation: portrait) {
+  .service-page .service-panel {
+    --service-art-height: clamp(118px, 18 * var(--vh), 180px);
+  }
+
+  .service-page .service-illustration {
+    max-width: 300px;
+  }
+}
+
+@media (max-width: 1000px) and (orientation: landscape) {
+  .service-page .service-illustration {
+    width: min(100%, 240px);
+    height: clamp(70px, 29 * var(--vh), 150px);
+    max-height: none;
+  }
+}
