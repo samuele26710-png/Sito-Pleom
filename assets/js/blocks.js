@@ -190,6 +190,8 @@
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureCards);
       return;
     }
+    var servicePage = document.body.classList.contains("service-page");
+    var serviceLandscape = window.matchMedia("(max-width: 1000px) and (orientation: landscape)");
     var pos = null, idle = true, idleTimer = 0, raf = 0, last = 0, heroOn = null;
     var vh = 0, release = Infinity;
     // blocco del processo: q è la fase raggiunta, da 0 a 4 (la prima appare
@@ -364,7 +366,7 @@
         ? { x: t.clientX, y: t.clientY, on: false, done: document.body.classList.contains("menu-open") } : null;
     }, { passive: true });
     document.addEventListener("touchmove", function (e) {
-      if (!finger) return;
+      if (!finger || (servicePage && (mode !== "snap" || serviceLandscape.matches))) return;
       var dx = e.touches[0].clientX - finger.x, dy = e.touches[0].clientY - finger.y;
       if (!finger.on) {
         if (!dx && !dy) return;
@@ -438,27 +440,66 @@
       seen.observe(blocks[0].content);
     } else document.body.classList.add("no-fade");
 
+    // Una rotazione non deve lasciare una strisciata o una dissolvenza
+    // pendente nella nuova modalità. Solo le pagine dei singoli servizi.
+    function resetServiceGesture() {
+      clearTimeout(settling);
+      clearTimeout(calmTimer);
+      settling = calmTimer = 0;
+      finger = null;
+      touching = false;
+      way = 0;
+      tip = shown;
+    }
+
+    // In orizzontale si scorre liberamente: ricorda quale sezione si sta
+    // leggendo per ritrovarla tornando in verticale.
+    function rememberServiceBlock() {
+      var mark = window.innerHeight * 0.4;
+      for (var i = blocks.length - 1; i >= 0; i--) {
+        if (blocks[i].el.getBoundingClientRect().top <= mark) {
+          shown = i;
+          return;
+        }
+      }
+      shown = 0;
+    }
+
     var size = "", step = 1;
     function measure() {
       vh = ruler.offsetHeight;
       if (!wide.matches) {
         // solo se cambia davvero lo schermo, non con le barre del browser
-        var now = window.innerWidth + "x" + vh;
+        var landscape = servicePage && serviceLandscape.matches;
+        var now = window.innerWidth + "x" + vh + (landscape ? "-landscape" : "");
         if (now !== size) {
+          var previousMode = mode, anchor = shown;
+          if (servicePage) resetServiceGesture();
           measureCards();
           // misure senza transizioni, altrimenti si leggono altezze a metà
           document.body.classList.add("is-measuring");
-          setMode("snap");
-          // lo spazio sotto il testo (quello dal footer) può restare fuori
-          if (blocks.some(function (b) {
-            // Nelle pagine dei servizi la prima card deve stare per intero
-            // nel viewport; altrimenti lo scroll resta naturale.
-            var padding = b.el.classList.contains("service-intro") ? 0 : parseFloat(getComputedStyle(b.content).paddingBottom);
-            return b.content.offsetHeight - padding > vh + 1;
-          })) setMode("flow");
+          if (landscape) {
+            // Sul telefono ruotato non fissare blocchi più alti dello schermo.
+            setMode("flow");
+          } else {
+            setMode("snap");
+            // lo spazio sotto il testo (quello dal footer) può restare fuori
+            if (blocks.some(function (b) {
+              // Nelle pagine dei servizi la prima card deve stare per intero
+              // nel viewport; altrimenti lo scroll resta naturale.
+              var padding = b.el.classList.contains("service-intro") ? 0 : parseFloat(getComputedStyle(b.content).paddingBottom);
+              return b.content.offsetHeight - padding > vh + 1;
+            })) setMode("flow");
+          }
           document.body.offsetWidth;
           document.body.classList.remove("is-measuring");
-          if (size && mode === "snap") goTo(blocks[shown]);
+          if (size && mode === "snap") {
+            goTo(blocks[shown]);
+            if (servicePage) setFree(blocks[shown] === end);
+          } else if (size && landscape && previousMode === "snap") {
+            // Mantieni visibile il blocco che era attivo prima della rotazione.
+            window.scrollTo({ top: blocks[anchor].el.offsetTop, behavior: "instant" });
+          }
           size = now;
         }
         // Anche nelle pagine con due soli blocchi: l'ultimo inizia sotto il
@@ -555,6 +596,7 @@
     function wake() { if (!raf) raf = requestAnimationFrame(frame); }
 
     window.addEventListener("scroll", function () {
+      if (servicePage && mode === "flow" && serviceLandscape.matches) rememberServiceBlock();
       if (mode === "snap") { pick(); calmSoon(); }
       if (mode !== "stage") return;
       idle = false;
@@ -577,6 +619,7 @@
     });
 
     window.addEventListener("resize", measure);
+    if (servicePage && serviceLandscape.addEventListener) serviceLandscape.addEventListener("change", measure);
     if ("ResizeObserver" in window) {
       var ro = new ResizeObserver(measure);
       blocks.forEach(function (b) { ro.observe(b.content); });

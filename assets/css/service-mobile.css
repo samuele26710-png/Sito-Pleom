@@ -101,3 +101,37 @@
     --service-art-height: clamp(76px, 30.5 * var(--vh), 160px);
   }
 }
+
+/* In orizzontale il telefono ha poco spazio verticale: lo scroll è naturale.
+   Queste regole valgono anche nell'istante della rotazione, prima che JS
+   abbia rimosso le classi snap. Non toccano la modalità verticale. */
+@media (max-width: 1000px) and (orientation: landscape) {
+  html:has(body.service-page) {
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+  }
+
+  .service-page .block {
+    height: auto !important;
+    margin-top: 0 !important;
+    pointer-events: auto !important;
+    scroll-snap-align: none;
+  }
+
+  .service-page .block .block-content {
+    position: relative !important;
+    top: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    transition: none !important;
+  }
+
+  .service-page .block .block-content > * {
+    opacity: 1 !important;
+    transition: none !important;
+  }
+}
