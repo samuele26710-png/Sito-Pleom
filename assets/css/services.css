@@ -108,7 +108,7 @@
     width: calc(528 * var(--u));
     max-width: 100%;
     justify-self: start;
-    margin-inline-start: calc(-12 * var(--u));
+    margin-inline-start: calc(4 * var(--u));
   }
 
   .service-copy {
