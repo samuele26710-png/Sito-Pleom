@@ -77,9 +77,11 @@
 @media (max-width: 1000px) and (orientation: portrait) {
   .service-page .service-panel {
     --service-art-height: clamp(82px, 17.2 * var(--vh), 126px);
-    /* Soltanto i due spazi attorno al disegno: +6px, in tutte le card. */
-    padding-top: calc(var(--service-panel-in) + 6px);
-    row-gap: 18px;
+    /* Più aria soltanto sopra e sotto il disegno; su schermi bassi
+       il margine si adatta, senza stringere i testi o cambiare l'SVG. */
+    --service-art-air: clamp(12px, calc(12px + (var(--sh) - 650px) / 8), 18px);
+    padding-top: calc(var(--service-panel-in) + var(--service-art-air));
+    row-gap: calc(12px + var(--service-art-air));
     grid-template-rows: var(--service-art-height) minmax(min-content, 1fr);
   }
 
