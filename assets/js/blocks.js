@@ -862,7 +862,7 @@
         var end = o.x - (still ? 0 : velocity(o) * (minStay + REACH));
         if (covered && !o.above) return;
         if (!o.el.classList.contains("is-on") || end < -o.w * 0.3) return;
-        if (turn && o.thing.turn === turn) return; // mai lo stesso due volte di fila
+        if (o.thing.turn && o.thing.turn >= turn - 1) return; // escludi gli ultimi due prodotti
         if (o.x > W / 2 && cut(o, o.x - (still ? 0 : velocity(o) * REACH)) > 0) return;
         if (!best || (o.thing.turn || 0) < (best.thing.turn || 0)) best = o;
       });
@@ -874,7 +874,7 @@
     function startStroll() {
       var best = null, soon = Infinity;
       items.forEach(function (o) {
-        if (turn && o.thing.turn === turn) return;
+        if (o.thing.turn && o.thing.turn >= turn - 1) return;
         var at = W - 11 - pillOf(o) * 0.9 + velocity(o) * REACH; // leggibile da qui in poi
         var time = (o.x - at) / (velocity(o));
         if (time > 0 && time < soon) { soon = time; best = { x: at, y: o.y }; }
