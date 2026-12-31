@@ -5,6 +5,8 @@
     /* Lo spazio dell'archivio, indipendente dal quadrato del carosello. */
     --service-title-space: clamp(18px, min(6.4 * var(--vh), (var(--free) - 330px) / 4), 60px);
     padding-top: calc(var(--nav-bottom) + var(--service-title-space));
+    /* Stesso distacco titolo/card della home e del carosello sottostante. */
+    gap: var(--space);
   }
 
   .service-page .service-panel {
