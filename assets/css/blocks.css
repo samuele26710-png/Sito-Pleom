@@ -2237,6 +2237,12 @@ footer {
     width: calc(424 * var(--u));
   }
 
+  /* Con sette tecnologie, il testo si adatta allo spazio della card aperta,
+     mantenendo foto, margini e larghezza delle card chiuse invariati. */
+  #tecnologie .fold-text {
+    width: min(calc(424 * var(--u)), calc(100% - 445 * var(--u)));
+  }
+
   .fold-text h3 {
     font-size: calc(20 * var(--u));
   }
