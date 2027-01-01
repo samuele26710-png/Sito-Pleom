@@ -185,6 +185,24 @@ section {
   font-size: 0.85rem;
 }
 
+/* Misure delle pillole desktop: il riferimento è Contattaci nella navbar. */
+@media (min-width: 1001px) {
+  :root {
+    --desktop-button-height: 42px;
+    --desktop-button-padding: 22px;
+    --desktop-button-font: 0.85rem;
+    --desktop-button-radius: calc(var(--desktop-button-height) / 2);
+  }
+
+  .btn {
+    height: var(--desktop-button-height);
+    padding: 0 var(--desktop-button-padding);
+    border-radius: var(--desktop-button-radius);
+    font-size: var(--desktop-button-font);
+    line-height: 1.5;
+  }
+}
+
 /* ---------- Navbar ---------- */
 
 .nav-wrap {

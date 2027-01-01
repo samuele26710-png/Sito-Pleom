@@ -124,18 +124,20 @@
     gap: calc(24 * var(--u));
   }
 
-  .service-actions .btn {
-    min-height: calc(56 * var(--u));
-    min-width: calc(180 * var(--u));
-    max-width: 100%;
-    padding: calc(12 * var(--u)) calc(25 * var(--u));
-    font-size: inherit;
-    white-space: normal;
+  /* Stesse misure di Contattaci, anche se ci sono due pulsanti affiancati. */
+  .service-actions .btn,
+  .service-index .service-fold-link {
+    height: var(--desktop-button-height);
+    min-height: var(--desktop-button-height);
+    padding: 0 var(--desktop-button-padding);
+    border-radius: var(--desktop-button-radius);
+    font-size: var(--desktop-button-font);
+    line-height: 1.5;
+    white-space: nowrap;
   }
 
-  .service-actions:has(.btn + .btn) .btn {
-    flex: 1 1 0;
-    max-width: calc(250 * var(--u));
+  .service-actions .btn {
+    max-width: 100%;
   }
 
   .service-fold-link {
@@ -153,11 +155,8 @@
 
   .service-index .service-fold-link {
     margin-top: auto;
-    /* Stessa altezza e stesso margine visivo attorno al testo di Preventivo:
-       la sua min-width di 180u lascia effettivamente circa 43.25u per lato. */
-    min-height: calc(56 * var(--u));
-    padding: calc(12 * var(--u)) calc(43.25 * var(--u));
-    line-height: 1.2;
+    justify-content: center;
+    border: 1px solid transparent;
   }
 
   /* La larghezza aperta cambia con il numero di card (come in home). */

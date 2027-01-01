@@ -1152,7 +1152,7 @@ html:has(.viewer[open]) {
 .new-home .nav-links a,
 .new-home .nav-cta .btn {
   box-sizing: border-box;
-  height: 42px;
+  height: var(--desktop-button-height, 42px);
   padding-top: 0;
   padding-bottom: 0;
 }
@@ -2330,7 +2330,8 @@ footer {
   }
 
   .contact-form {
-    grid-template: 68fr 68fr 118fr 68fr / 1fr 1fr;
+    /* Mantiene spazio per la pillola da 42px anche sui desktop più bassi. */
+    grid-template: 68fr 68fr 118fr minmax(calc(var(--desktop-button-height) + 24 * var(--u)), 68fr) / 1fr 1fr;
     gap: calc(25 * var(--u));
   }
 
@@ -2354,7 +2355,7 @@ footer {
   /* una pillola sola: casella e testo a sinistra, a destra il pulsante bianco */
   .contact-last {
     grid-column: 1 / -1;
-    grid-template-columns: 1fr calc(230 * var(--u));
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: calc(12 * var(--u));
     box-sizing: border-box;
     padding: calc(12 * var(--u));
@@ -2381,6 +2382,19 @@ footer {
   }
 
   .contact-last button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    justify-self: end;
+    width: fit-content;
+    height: var(--desktop-button-height);
+    padding: 0 var(--desktop-button-padding);
+    border: 1px solid transparent;
+    border-radius: var(--desktop-button-radius);
+    font-size: var(--desktop-button-font);
+    line-height: 1.5;
+    white-space: nowrap;
     background: #ffffff;
     color: #000000;
   }

@@ -89,3 +89,4 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [x] Navbar più larga e più in alto, con i contenuti di tutte le pagine riallineati (desktop)
 - [x] Telefono in orizzontale: fasce nere fino al bordo fisico (viewport-fit=cover solo in orizzontale), scala tipografica del telefono in verticale, 36px fra titolo e card e 64px fra sezioni; scroll naturale dei servizi mantenuto
 - [x] Servizi desktop: illustrazioni più grandi verso sinistra, CTA delle card in basso con margini simmetrici e pillola più larga; pulsante invio form con peso normale
+- [x] Pillole desktop uniformate a Contattaci: 42px di altezza, 22px di padding laterale e stesso corpo tipografico, larghezza secondo il testo, pesi e colori invariati
