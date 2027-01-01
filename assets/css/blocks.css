@@ -799,6 +799,22 @@
   object-position: 50% var(--focus, 50%);
 }
 
+/* Copertine scontornate nell'archivio Progetti: oggetto per intero,
+   stesso riquadro chiaro già usato per il portachiavi personalizzato. */
+.archive--works .project-card img.is-cut {
+  padding: 12%;
+  background: #f1f1f1;
+  object-fit: contain;
+  object-position: center;
+}
+
+@media (max-width: 1000px) and (orientation: landscape) {
+  .archive--works .project-card img.is-cut {
+    /* Evita padding percentuale calcolato sulla larga card orizzontale. */
+    padding: calc(1.5 * var(--in));
+  }
+}
+
 .project-card h2 {
   font-size: inherit;
   font-weight: 600;
@@ -2393,6 +2409,7 @@ footer {
     border: 1px solid transparent;
     border-radius: var(--desktop-button-radius);
     font-size: var(--desktop-button-font);
+    font-weight: var(--desktop-button-weight);
     line-height: 1.5;
     white-space: nowrap;
     background: #ffffff;

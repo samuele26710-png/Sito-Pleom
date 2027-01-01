@@ -132,6 +132,7 @@
     padding: 0 var(--desktop-button-padding);
     border-radius: var(--desktop-button-radius);
     font-size: var(--desktop-button-font);
+    font-weight: var(--desktop-button-weight);
     line-height: 1.5;
     white-space: nowrap;
   }

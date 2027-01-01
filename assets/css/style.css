@@ -191,6 +191,7 @@ section {
     --desktop-button-height: 42px;
     --desktop-button-padding: 22px;
     --desktop-button-font: 0.85rem;
+    --desktop-button-weight: 600;
     --desktop-button-radius: calc(var(--desktop-button-height) / 2);
   }
 
@@ -199,6 +200,7 @@ section {
     padding: 0 var(--desktop-button-padding);
     border-radius: var(--desktop-button-radius);
     font-size: var(--desktop-button-font);
+    font-weight: var(--desktop-button-weight);
     line-height: 1.5;
   }
 }
