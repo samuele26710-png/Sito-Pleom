@@ -91,3 +91,4 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [x] Servizi desktop: illustrazioni più grandi verso sinistra, CTA delle card in basso con margini simmetrici e pillola più larga; pulsante invio form con peso normale
 - [x] Pillole desktop uniformate a Contattaci: 42px di altezza, 22px di padding laterale e stesso corpo tipografico, larghezza secondo il testo, semibold (600) e colori invariati
 - [x] Archivio Progetti: copertine WebP trasparenti ove disponibili (sei progetti), su desktop e mobile; foto originali mantenute per Globulo e Twist
+- [x] Home: nomi delle quattro fasi del processo in regular (400), desktop e mobile, italiano e inglese
