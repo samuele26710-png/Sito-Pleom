@@ -97,3 +97,4 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [x] Globulo: aggiunte due foto di dettaglio in WebP; rimossa dalla galleria la foto con Arashiyama (restano tre foto).
 - [x] Casali Solutions: aggiunta una foto ambientata dell’organizer in WebP, in terza posizione della galleria.
 - [x] Archivio Progetti desktop: padding delle card uniformato a 30u come le fisarmoniche; mobile invariato.
+- [x] Globulo: WebP trasparente nella rotazione Hero (pillola Globulo), copertina archivio e prima foto nella scheda; versione leggera per Hero e miniature, originale per lo zoom.
