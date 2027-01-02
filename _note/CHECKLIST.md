@@ -94,3 +94,4 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [x] Home: nomi delle quattro fasi del processo in regular (400), desktop e mobile, italiano e inglese
 - [x] Archivio Progetti: sfondo bianco per le sole copertine WebP scontornate.
 - [x] Schede dei progetti: WebP scontornato come foto iniziale e prima miniatura, ove disponibile (sei progetti); le foto ambientate restano nella galleria.
+- [x] Globulo: aggiunte due foto di dettaglio in WebP; rimossa dalla galleria la foto con Arashiyama (restano tre foto).
