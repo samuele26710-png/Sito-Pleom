@@ -101,3 +101,4 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [x] Globulo: rimossa dalla scheda la vecchia foto non scontornata; restano WebP trasparente e due foto di dettaglio.
 - [x] Schede Wedge, Decorazioni natalizie e Globulo: dati di produzione, anno, descrizioni e meta description aggiornati in IT/EN.
 - [x] Schede Twist, Piantala, Casali Solutions e FKA 059: specifiche e testi aggiornati in IT/EN.
+- [x] Globulo: WebP trasparente sostituito con versione dai toni più caldi; margini trasparenti rifilati, cache aggiornata.
