@@ -93,3 +93,4 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [x] Archivio Progetti: copertine WebP trasparenti ove disponibili (sei progetti), su desktop e mobile; foto originali mantenute per Globulo e Twist
 - [x] Home: nomi delle quattro fasi del processo in regular (400), desktop e mobile, italiano e inglese
 - [x] Archivio Progetti: sfondo bianco per le sole copertine WebP scontornate.
+- [x] Schede dei progetti: WebP scontornato come foto iniziale e prima miniatura, ove disponibile (sei progetti); le foto ambientate restano nella galleria.
