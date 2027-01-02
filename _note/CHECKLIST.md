@@ -100,3 +100,4 @@ Le modifiche vanno sul branch `main` e sono subito online.
 - [x] Globulo: WebP trasparente nella rotazione Hero (pillola Globulo), copertina archivio e prima foto nella scheda; versione leggera per Hero e miniature, originale per lo zoom.
 - [x] Globulo: rimossa dalla scheda la vecchia foto non scontornata; restano WebP trasparente e due foto di dettaglio.
 - [x] Schede Wedge, Decorazioni natalizie e Globulo: dati di produzione, anno, descrizioni e meta description aggiornati in IT/EN.
+- [x] Schede Twist, Piantala, Casali Solutions e FKA 059: specifiche e testi aggiornati in IT/EN.
