@@ -800,10 +800,10 @@
 }
 
 /* Copertine scontornate nell'archivio Progetti: oggetto per intero,
-   stesso riquadro chiaro già usato per il portachiavi personalizzato. */
+   su sfondo bianco. */
 .archive--works .project-card img.is-cut {
   padding: 12%;
-  background: #f1f1f1;
+  background: #fff;
   object-fit: contain;
   object-position: center;
 }
